@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025 Official Nominees | 文化映像賞 Cultural Film Awards</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    color: #333;
+    overflow-x: hidden;
+  }
+
+  /* --- SITE NAVBAR --- */
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background-color: #16181c;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .site-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 1px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .site-brand span {
+    font-size: 12px;
+    font-weight: 400;
+    color: #b5bcc7;
+    letter-spacing: 2px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .nav-links a {
+    color: #d6dbe3;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding-bottom: 3px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: #fff;
+    border-bottom-color: #d4af37;
+  }
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  /* --- HERO BANNER --- */
+  .hero {
+    position: relative;
+    color: #fff;
+    text-align: center;
+    padding: 72px 20px 60px;
+    overflow: hidden;
+    /* To use the original star-trails photo, save it as images/hero.jpg and replace this background with:
+       linear-gradient(rgba(10,14,24,0.45), rgba(10,14,24,0.72)), url('images/hero.jpg') center/cover no-repeat; */
+    background: radial-gradient(ellipse at top, #1f2b47 0%, #0d121d 60%, #07090f 100%);
+  }
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-repeat: repeat;
+  }
+  .hero::before {
+    background-image:
+      radial-gradient(1.6px 1.6px at 20px 30px, rgba(255,255,255,0.9), transparent 60%),
+      radial-gradient(1.6px 1.6px at 90px 120px, rgba(255,255,255,0.7), transparent 60%),
+      radial-gradient(2.2px 2.2px at 160px 60px, rgba(255,255,255,0.85), transparent 60%),
+      radial-gradient(1.6px 1.6px at 230px 170px, rgba(255,255,255,0.6), transparent 60%),
+      radial-gradient(1.6px 1.6px at 50px 200px, rgba(255,255,255,0.75), transparent 60%),
+      radial-gradient(1.6px 1.6px at 270px 20px, rgba(212,175,55,0.8), transparent 60%);
+    background-size: 300px 230px;
+    opacity: 0.8;
+  }
+  .hero::after {
+    background-image:
+      radial-gradient(1.6px 1.6px at 40px 80px, rgba(255,255,255,0.5), transparent 60%),
+      radial-gradient(1.6px 1.6px at 130px 20px, rgba(255,255,255,0.45), transparent 60%),
+      radial-gradient(1.6px 1.6px at 180px 140px, rgba(255,255,255,0.55), transparent 60%);
+    background-size: 210px 170px;
+    opacity: 0.6;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-year {
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #d4af37;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .hero-title-jp {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 0 0 10px 0;
+  }
+  .hero-subtitle {
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    color: #dfe4ed;
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* --- PAGE SUBHEADER --- */
+  .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 34px 20px;
+    background-color: #fff;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .page-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #2c3e50;
+    text-transform: uppercase;
+  }
+
+  /* --- NOMINEES WRAPPER --- */
+  #nominee-wrapper {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .category-header {
+    text-align: center;
+    margin-top: 70px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 20px;
+  }
+  .jp-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 5px 0;
+    color: #222;
+  }
+  .sub-title {
+    font-size: 14px;
+    color: #666;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .nominee-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 30px;
+    margin-bottom: 20px;
+  }
+
+  .movie-card {
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+
+  .poster-container {
+    width: 100%;
+    height: 270px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    cursor: pointer;
+    background-color: #f0f0f0;
+  }
+  .poster-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .poster-container img:hover {
+    transform: scale(1.05);
+  }
+
+  .movie-title-box {
+    margin: 8px 0 5px 0;
+    height: 45px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    line-height: 1.35;
+    overflow: hidden;
+  }
+  .title-jp {
+    font-size: 12px;
+    font-weight: bold;
+    color: #000;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    padding: 0 5px;
+  }
+  .title-en {
+    font-size: 11px;
+    color: #666;
+    font-weight: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    padding: 0 5px;
+  }
+
+  .director-name { font-size: 12px; margin: 2px 0; color: #666; }
+  .country-tag { font-size: 10px; color: #999; font-weight: bold; margin-top: 4px; text-transform: uppercase; }
+
+  .trailer-btn {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    color: #666666;
+    text-decoration: none;
+    border: 1px solid #666666;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 4px;
+    margin-bottom: 5px;
+    transition: all 0.2s ease;
+    background-color: white;
+  }
+  .trailer-btn:hover {
+    background-color: #666666;
+    color: white;
+  }
+
+  /* --- MODAL STYLES --- */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+    padding: 20px;
+  }
+  .modal-content {
+    background-color: #fff;
+    display: flex;
+    max-width: 700px;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    animation: fadeIn 0.3s;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .modal-img-container {
+    width: 40%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-img-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .modal-info {
+    width: 60%;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 80vh;
+  }
+  .modal-movie-title {
+    margin-top: 0;
+    color: #222;
+    font-size: 20px;
+    border-bottom: 2px solid #f4c542;
+    display: inline-block;
+    padding-bottom: 5px;
+  }
+  .story-box { font-size: 13px; line-height: 1.6; color: #444; margin-top: 15px; }
+  .story-divider { height: 1px; background-color: #eee; margin: 15px 0; }
+  .story-text-en { font-style: italic; color: #666; }
+
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    color: #888;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    z-index: 10;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+  }
+  .modal-close:hover { color: #000; background: #fff; }
+
+  /* --- FOOTER --- */
+  .site-footer {
+    text-align: center;
+    padding: 36px 20px;
+    background-color: #16181c;
+    color: #9aa3b2;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .site-footer a {
+    color: #d6dbe3;
+    text-decoration: none;
+    margin: 0 10px;
+  }
+  .site-footer a:hover { color: #d4af37; }
+
+  @media (max-width: 768px) {
+    .site-nav { padding: 12px 18px; }
+    .nav-toggle { display: block; }
+    .nav-links {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background-color: #16181c;
+      padding: 14px 20px 20px;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav-links.open { display: flex; }
+
+    .hero { padding: 56px 18px 46px; }
+    .hero-title-jp { font-size: 26px; letter-spacing: 2px; }
+  }
+
+  @media (max-width: 600px) {
+    .modal { padding: 10px; align-items: flex-start; overflow-y: scroll; }
+    .modal-content { flex-direction: column; width: 100%; height: auto; margin-top: 20px; margin-bottom: 50px; }
+    .modal-img-container { width: 100%; height: 250px; }
+    .modal-img-container img { object-fit: contain; }
+    .modal-info { width: 100%; padding: 20px; height: auto; max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="site-brand">文化映像賞 <span>CFA</span></a>
+  <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Toggle menu">&#9776;</button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">2025 Winners</a>
+    <a href="nominees.html" class="active">2025 Official Nominees</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-year">2025</div>
+  <h1 class="hero-title-jp">文化映像賞</h1>
+  <p class="hero-subtitle">Cultural Film Awards<br>文化影像獎</p>
+</header>
+
+<div class="header-container">
+  <div class="page-title">2025 OFFICIAL NOMINEES</div>
+</div>
+
+<div id="nominee-wrapper">
+
+  <div class="category-header">
+    <h2 class="jp-title">最優秀文化芸術賞</h2>
+    <p class="sub-title">Best Cultural &amp; Artistic Film &nbsp;|&nbsp; 最佳文化藝術</p>
+  </div>
+  <div id="cat-cultural" class="nominee-grid"></div>
+
+  <div class="category-header">
+    <h2 class="jp-title">最優秀社会課題賞</h2>
+    <p class="sub-title">Best Film on Social Issues &nbsp;|&nbsp; 最佳社會議題</p>
+  </div>
+  <div id="cat-social" class="nominee-grid"></div>
+
+  <div class="category-header">
+    <h2 class="jp-title">最優秀視覚美術賞</h2>
+    <p class="sub-title">Best Visual &amp; Aesthetic Design &nbsp;|&nbsp; 最佳視覺美術</p>
+  </div>
+  <div id="cat-visual" class="nominee-grid"></div>
+
+  <div class="category-header">
+    <h2 class="jp-title">ジェンダー・身体表現賞</h2>
+    <p class="sub-title">Best Film on Gender &amp; Body &nbsp;|&nbsp; 最佳性別議題</p>
+  </div>
+  <div id="cat-gender" class="nominee-grid"></div>
+
+  <div class="category-header">
+    <h2 class="jp-title">最優秀ドキュメンタリー賞</h2>
+    <p class="sub-title">Best Documentary Film &nbsp;|&nbsp; 最佳紀錄片</p>
+  </div>
+  <div id="cat-docu" class="nominee-grid"></div>
+
+  <div class="category-header">
+    <h2 class="jp-title">実験映画賞</h2>
+    <p class="sub-title">Best Experimental Film &nbsp;|&nbsp; 最佳實驗電影</p>
+  </div>
+  <div id="cat-experimental" class="nominee-grid"></div>
+
+  <div class="category-header">
+    <h2 class="jp-title">クラシック・リバイバル賞</h2>
+    <p class="sub-title">Classic Re-Release Prize &nbsp;|&nbsp; 最佳經典重映</p>
+  </div>
+  <div id="cat-classic" class="nominee-grid"></div>
+
+  <div class="category-header">
+    <h2 class="jp-title">最優秀長編アニメーション賞</h2>
+    <p class="sub-title">Best Animated Feature &nbsp;|&nbsp; 最佳長編動畫電影</p>
+  </div>
+  <div id="cat-animation" class="nominee-grid"></div>
+
+</div>
+
+<div id="movie-modal" class="modal" onclick="closeModal(event)">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal(event)">&times;</span>
+    <div class="modal-img-container">
+      <img id="modal-img" src="" alt="Movie Poster">
+    </div>
+    <div class="modal-info">
+      <h3 id="modal-title" class="modal-movie-title"></h3>
+      <div class="story-box">
+        <div id="modal-story" class="story-text"></div>
+        <div class="story-divider"></div>
+        <div id="modal-story-en" class="story-text-en"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>文化映像賞 &nbsp;|&nbsp; Cultural Film Awards &nbsp;|&nbsp; 文化影像獎</p>
+  <p>
+    <a href="index.html">2025 Winners</a>
+    <a href="nominees.html">2025 Official Nominees</a>
+  </p>
+</footer>
+
+<script>
+  const allMovies = [
+    // --- 1. Cultural & Artistic ---
+    {
+      title: "アイム・スティル・ヒア (I'm Still Here)",
+      director: "Walter Salles",
+      country: "Brazil / France",
+      category: "最優秀文化芸術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/baxwoU9dtzwDVm0RL2Ya61f6smT.jpg",
+      synopsis_jp: "軍事政権下のブラジルで、連行された夫の行方を追う妻が、抑圧の中で希望を捨てず声を上げ続ける。実話に基づく力強いドラマ。",
+      synopsis_en: "In Brazil under the military dictatorship, a wife searches for the whereabouts of her husband who was taken away, continuing to raise her voice without losing hope amidst oppression. A powerful drama based on a true story."
+    },
+    {
+      title: "ザ・ルーム・ネクスト・ドア (The Room Next Door)",
+      director: "Pedro Almodóvar",
+      country: "Spain / USA",
+      category: "最優秀文化芸術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/4KBNgmgH2tQnVWA6dCvDiHG9ZiH.jpg",
+      synopsis_jp: "重い病を抱える女性と最期を支えようとする旧友の数日間を描く静かなドラマ。寄り添う時間の尊さが胸に残る。",
+      synopsis_en: "A quiet drama depicting the final few days of a woman with a severe illness and an old friend who supports her. The preciousness of the time spent together remains in the heart."
+    },
+    {
+      title: "校庭 (Playground)",
+      director: "Laura Wandel",
+      country: "Belgium",
+      category: "最優秀文化芸術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/lTAfmBEaTYyPf3bre8hdIYiE3RB.jpg",
+      synopsis_jp: "人見知りの少女が学校生活で居場所を探す姿を描く繊細なドラマ。",
+      synopsis_en: "A delicate drama depicting a shy girl searching for her place in school life."
+    },
+    {
+      title: "けものがいる (The Beast)",
+      director: "Bertrand Bonello",
+      country: "France / Canada",
+      category: "最優秀文化芸術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/bHsbuuvCNnBSwnQRgdlVYDf7rdm.jpg",
+      synopsis_jp: "感情を消去することで仕事を得る近未来。浄化を選んだ女性は前世の記憶へと遡り、時代を越えて同じ男と出会う。愛と恐れのどちらを選ぶのかを問うSFドラマ。",
+      synopsis_en: "A near-future where getting a job requires erasing emotions. A woman who chose purification traces back past life memories and meets the same man across eras. A sci-fi drama asking whether to choose love or fear."
+    },
+    {
+      title: "ミステリアス・スキン (Mysterious Skin)",
+      director: "Gregg Araki",
+      country: "USA",
+      category: "最優秀文化芸術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/wgSwDqhl6Rt3cuSCwt5sNpPna3x.jpg",
+      synopsis_jp: "1981年、リトルリーグの少年ブライアンとニールは、コーチからの虐待によって深い傷を負う。10年後、記憶を封じ宇宙人に誘拐されたと信じるブライアンと、過去に囚われながら生きるニール。やがて2人は再びつながり、長く閉ざされていた真実に向き合うことになる。",
+      synopsis_en: "1981, Little League boys Brian and Neil suffer deep wounds from abuse by their coach. 10 years later, Brian who sealed his memory and believes he was abducted by aliens, and Neil who lives while trapped by the past. Eventually the two connect again and face the long-closed truth."
+    },
+
+    // --- 2. Social Issues ---
+    {
+      title: "アイム・スティル・ヒア (I'm Still Here)",
+      director: "Walter Salles",
+      country: "Brazil / France",
+      category: "最優秀社会課題賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/baxwoU9dtzwDVm0RL2Ya61f6smT.jpg",
+      synopsis_jp: "軍事政権下のブラジルで、連行された夫の行方を追う妻が、抑圧の中で希望を捨てず声を上げ続ける。実話に基づく力強いドラマ。",
+      synopsis_en: "In Brazil under the military dictatorship, a wife searches for the whereabouts of her husband who was taken away, continuing to raise her voice without losing hope amidst oppression. A powerful drama based on a true story."
+    },
+    {
+      title: "ドマーニ！ 愛のことづて／まだ明日がある (C'è ancora domani／There's Still Tomorrow)",
+      director: "Paola Cortellesi",
+      country: "Italy",
+      category: "最優秀社会課題賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/fnQ9jrRMK9GFnJA1pquaDxfXZyr.jpg",
+      synopsis_jp: "暴力的な夫に耐える母が、届いた手紙をきっかけに未来へ踏み出す物語。",
+      synopsis_en: "A story of a mother enduring an abusive husband who takes a step toward the future triggered by a letter she receives."
+    },
+    {
+      title: "聖なるイチジクの種 (The Seed of the Sacred Fig)",
+      director: "Mohammad Rasoulof",
+      country: "Iran / Germany / France",
+      category: "最優秀社会課題賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/rKKKbdDYASFSIwutjgBfab7Hl5v.jpg",
+      synopsis_jp: "長年の忠勤を評価され昇進したイランの公務員イマン。しかし支給された拳銃が家庭から消え、妻や姉妹に疑いの目が向けられる。家族をむしばむ不信を描くサスペンス。",
+      synopsis_en: "Iman, an Iranian civil servant promoted for his long service. However, a supplied pistol disappears from his home, and suspicion falls on his wife and daughters. A suspense depicting distrust gnawing at a family."
+    },
+
+    // --- 3. Visual & Aesthetic ---
+    {
+      title: "サブスタンス (The Substance)",
+      director: "Coralie Fargeat",
+      country: "UK / USA / France",
+      category: "最優秀視覚美術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/zygz0JMoPLlxim7ItD3cRpTMBuO.jpg",
+      synopsis_jp: "50代を迎えた元人気女優が再生医療に手を出したことで予期せぬ事態を招く。名声と自己像の揺らぎを描く心理劇。",
+      synopsis_en: "A former star actress approaching her 50s turns to regenerative medicine, inviting unexpected consequences. A psychological drama depicting the wavering of fame and self-image."
+    },
+    {
+      title: "ラ・コシーナ / 厨房 (La Cocina)",
+      director: "Alonso Ruizpalacios",
+      country: "Mexico / USA",
+      category: "最優秀視覚美術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/5Hnlt0KY7OtYRLIDPaR4oDS3Ajo.jpg",
+      synopsis_jp: "NYレストランの厨房で盗難疑惑が発生し、混沌の一日が始まる群像劇。",
+      synopsis_en: "A theft suspicion arises in the kitchen of a NY restaurant, starting a chaotic day for the ensemble cast."
+    },
+    {
+      title: "メイデン (The Maiden)",
+      director: "Graham Foy",
+      country: "Canada",
+      category: "最優秀視覚美術賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/43j8vKhmbmcGRl8b971RQR7wEs4.jpg",
+      synopsis_jp: "郊外に暮らす高校生カイルとコルトンは親友として夏を過ごしていたが、立入禁止の線路でカイルが事故に遭い、コルトンは深い喪失に沈む。彼は二人の思い出の渓谷に通うようになり、同時期に行方不明になった同級生ホイットニーの残した日記から、彼女の抱えていた苦悩を知ることになる。",
+      synopsis_en: "High school students Kyle and Colton were spending the summer as close friends living in the suburbs, but Kyle meets with an accident on forbidden railroad tracks, sinking Colton into deep loss. He begins visiting the ravine of their memories, and through a diary left by a classmate Whitney who went missing around the same time, learns of the suffering she held."
+    },
+
+    // --- 4. Gender & Body ---
+    {
+      title: "ドマーニ！ 愛のことづて／まだ明日がある (C'è ancora domani／There's Still Tomorrow)",
+      director: "Paola Cortellesi",
+      country: "Italy",
+      category: "ジェンダー・身体表現賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/fnQ9jrRMK9GFnJA1pquaDxfXZyr.jpg",
+      synopsis_jp: "暴力的な夫に耐える母が、届いた手紙をきっかけに未来へ踏み出す物語。",
+      synopsis_en: "A story of a mother enduring an abusive husband who takes a step toward the future triggered by a letter she receives."
+    },
+    {
+      title: "私たちが光と想うすべて (All We Imagine as Light)",
+      director: "Payal Kapadia",
+      country: "France / India",
+      category: "ジェンダー・身体表現賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/eOiDN8szeZDlariWwiN3OzP87Js.jpg",
+      synopsis_jp: "ムンバイで働く看護師プラバとアヌが、立ち退きを迫られた同僚を見送る旅に出る。海辺の村での経験を通じて、自分の人生を選び取ろうとするロードムービー。",
+      synopsis_en: "Nurse Prabha and Anu, working in Mumbai, go on a trip to see off a colleague facing eviction. A road movie about choosing one's own life through experiences in a seaside village."
+    },
+    {
+      title: "FEMME フェム (Femme)",
+      director: "Sam H. Freeman",
+      country: "UK",
+      category: "ジェンダー・身体表現賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/ys0tzA5J0qW2mfMlrzJJdvipbmN.jpg",
+      synopsis_jp: "ヘイトクライム被害に遭ったドラァグクイーンが、加害者の一人と再会し復讐か揺れる心理劇。",
+      synopsis_en: "A psychological drama where a drag queen who was a victim of a hate crime reunites with one of the perpetrators and wavers between revenge."
+    },
+
+    // --- 5. Documentary ---
+    {
+      title: "どうすればよかったか？ (What Should We Have Done?)",
+      director: "Fujino Tomoaki",
+      country: "Japan",
+      category: "最優秀ドキュメンタリー賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/bCIkCxbwpE5lOLvslkgf63Nxf4D.jpg",
+      synopsis_jp: "統合失調症の疑いを持つ姉を記録し続けた弟が、20年にわたり家族の痛みと向き合うドキュメンタリー。",
+      synopsis_en: "A documentary in which a younger brother, who kept recording his sister suspected of having schizophrenia, faces his family's pain over 20 years."
+    },
+    {
+      title: "キムズビデオ (Kim's Video)",
+      director: "Ashley Sabin, David Redmon",
+      country: "USA",
+      category: "最優秀ドキュメンタリー賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/rqMNKFY5RpbavDAiPd3jgNzd6fP.jpg",
+      synopsis_jp: "NYの名物ビデオ店コレクションの奪還に挑む映画愛溢れるドキュメント。",
+      synopsis_en: "A documentary overflowing with love for cinema, taking on the challenge of reclaiming the collection of a famous NY video store."
+    },
+
+    // --- 6. Experimental ---
+    {
+      title: "テレビの中に入りたい (I Saw the TV Glow)",
+      director: "Jane Schoenbrun",
+      country: "USA",
+      category: "実験映画賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/tZWz3jjrRWBA8va6NYEpANNCtQD.jpg",
+      synopsis_jp: "深夜番組に没頭する少年が、自分の存在と向き合い始める青春物語。孤独と成長が繊細に描かれる。",
+      synopsis_en: "A youth story about a boy obsessed with a late-night show who begins to face his own existence. Loneliness and growth are delicately depicted."
+    },
+    {
+      title: "蟲 (Insects / Hmyz)",
+      director: "Jan Švankmajer",
+      country: "Czech / Slovakia",
+      category: "実験映画賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/49f7MXGPrTiewMRvHJxsqP2yXPA.jpg",
+      synopsis_jp: "チャペック兄弟の有名な戯曲『虫の生活』の第二幕「捕食生物たち」に取り組む、小さな町のアマチュア劇団。遅刻や欠席するメンバーたちのやる気の無さに、コオロギ役兼任の演出家は怒りが収まらない。そしてやはりコオロギ役を務める彼の妻ルージェナはハチ役の男と明らかに不倫中……。不穏な空気でリハーサルが進むなか、やがて劇の展開と役者たちの行動が交錯し、ついに舞台に惨劇が訪れる！",
+      synopsis_en: "A small town amateur theater troupe tackling the second act 'The Parasites' of the Capek brothers' famous play 'The Insect Play'. Amidst the members' lack of motivation with lateness and absences, the director also playing the cricket is furious. And his wife, also playing a cricket, is clearly having an affair with the man playing the fly... As the rehearsal proceeds in a disquieting atmosphere, eventually the play's development and the actors' actions intersect, and finally a tragedy visits the stage!",
+      manual_trailer: "https://www.youtube.com/results?search_query=Jan+Svankmajer+Insects+trailer"
+    },
+
+    // --- 7. Classic Re-Release ---
+    {
+      title: "マルホランド・ドライブ 4K (Mulholland Dr.)",
+      director: "David Lynch",
+      country: "USA",
+      category: "クラシック・リバイバル賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/2OAYHObh12cRuwoGMCqsGVEF8gQ.jpg",
+      synopsis_jp: "記憶を失った美女と女優志望の少女が迷宮的な謎に巻き込まれるスリラー。",
+      synopsis_en: "A thriller in which a beauty who lost her memory and a girl aspiring to be an actress get caught up in a labyrinthine mystery."
+    },
+    {
+      title: "牯嶺街少年殺人事件 (A Brighter Summer Day)",
+      director: "Edward Yang",
+      country: "Taiwan",
+      category: "クラシック・リバイバル賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/76mMBmxmDap1gBHC443A6xJf4Su.jpg",
+      synopsis_jp: "1960年代台北。夜間中学に通う少年が、不良グループや少女との出会い、抗争に巻き込まれる中で暴力に向かっていく。青春の行き場のなさを描く群像劇。",
+      synopsis_en: "1960s Taipei. A boy attending night school turns to violence amidst encounters with delinquent groups and a girl, and getting caught up in conflicts. An ensemble drama depicting the lack of outlet for youth."
+    },
+
+    // --- 8. Animation ---
+    {
+      title: "Flow",
+      director: "Gints Zilbalodis",
+      country: "Latvia / France / Belgium",
+      category: "最優秀長編アニメーション賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/zME0Ul0w48MKkYBnFRn40M5qgLh.jpg",
+      synopsis_jp: "大洪水で街が沈む世界を旅する猫と動物たちが、思いがけない冒険の中で絆を育む物語。試練を越えながら未来を切り開こうとする姿を描く。",
+      synopsis_en: "In a world where cities are submerged by a great flood, a cat and other animals travel together. A story of bonding through unexpected adventures, depicting the struggle to carve out a future while overcoming trials."
+    },
+    {
+      title: "ロボット・ドリームズ (Robot Dreams)",
+      director: "Pablo Berger",
+      country: "Spain / France",
+      category: "最優秀長編アニメーション賞",
+      status: "Nominee",
+      image: "https://image.tmdb.org/t/p/original/43ZVm39EmBxru66yWzfQSnTf3Hc.jpg",
+      synopsis_jp: "孤独な犬とロボットが友情を育む、切なく温かなアニメーション。",
+      synopsis_en: "A lonely dog and a robot nurture a friendship in this sad yet warm animation."
+    }
+  ];
+
+  function escapeAttr(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderNominees(categoryName, containerId) {
+    const container = document.getElementById(containerId);
+    const nominees = allMovies.filter(movie => movie.category === categoryName && movie.status === 'Nominee');
+    container.innerHTML = "";
+
+    nominees.forEach(movie => {
+      const trailerLink = movie.manual_trailer || `https://www.youtube.com/results?search_query=${encodeURIComponent(movie.title)}+trailer`;
+      const storyJp = movie.synopsis_jp || "あらすじは近日公開";
+      const storyEn = movie.synopsis_en || "";
+
+      let titleHTML = "";
+      if (movie.title.includes(" (")) {
+        const parts = movie.title.split(" (");
+        const titleJP = parts[0];
+        const titleEN = parts[1].replace(")", "");
+        titleHTML = `<div class="title-jp" title="${escapeAttr(titleJP)}">${titleJP}</div><div class="title-en" title="${escapeAttr(titleEN)}">${titleEN}</div>`;
+      } else {
+        titleHTML = `<div class="title-jp" title="${escapeAttr(movie.title)}">${movie.title}</div>`;
+      }
+
+      container.innerHTML += `
+        <div class="movie-card"
+             data-story="${escapeAttr(storyJp)}"
+             data-story-en="${escapeAttr(storyEn)}"
+             data-title="${escapeAttr(movie.title)}"
+             data-image="${escapeAttr(movie.image)}">
+          <div class="poster-container" onclick="openModal(this)">
+            <img src="${escapeAttr(movie.image)}" alt="${escapeAttr(movie.title)}">
+          </div>
+          <div class="movie-title-box">${titleHTML}</div>
+          <a href="${escapeAttr(trailerLink)}" target="_blank" rel="noopener noreferrer" class="trailer-btn">▶ Trailer</a>
+          <p class="director-name">${movie.director}</p>
+          <p class="country-tag">${movie.country}</p>
+        </div>
+      `;
+    });
+  }
+
+  function openModal(element) {
+    const card = element.closest('.movie-card');
+    document.getElementById('modal-title').innerText = card.getAttribute('data-title');
+    document.getElementById('modal-img').src = card.getAttribute('data-image');
+    document.getElementById('modal-story').innerText = card.getAttribute('data-story');
+    document.getElementById('modal-story-en').innerText = card.getAttribute('data-story-en');
+    document.getElementById('movie-modal').style.display = 'flex';
+  }
+
+  function closeModal(event) {
+    if (!event || event.target.classList.contains('modal') || event.target.classList.contains('modal-close')) {
+      document.getElementById('movie-modal').style.display = 'none';
+    }
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      closeModal();
+    }
+  });
+
+  renderNominees("最優秀文化芸術賞", "cat-cultural");
+  renderNominees("最優秀社会課題賞", "cat-social");
+  renderNominees("最優秀視覚美術賞", "cat-visual");
+  renderNominees("ジェンダー・身体表現賞", "cat-gender");
+  renderNominees("最優秀ドキュメンタリー賞", "cat-docu");
+  renderNominees("実験映画賞", "cat-experimental");
+  renderNominees("クラシック・リバイバル賞", "cat-classic");
+  renderNominees("最優秀長編アニメーション賞", "cat-animation");
+</script>
+
+</body>
+</html>

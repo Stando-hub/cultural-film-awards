@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025 Award Winners | 文化映像賞 Cultural Film Awards</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: #ffffff;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* --- SITE NAVBAR --- */
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background-color: #16181c;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .site-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 1px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .site-brand span {
+    font-size: 12px;
+    font-weight: 400;
+    color: #b5bcc7;
+    letter-spacing: 2px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .nav-links a {
+    color: #d6dbe3;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding-bottom: 3px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: #fff;
+    border-bottom-color: #d4af37;
+  }
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  /* --- HERO BANNER --- */
+  .hero {
+    position: relative;
+    color: #fff;
+    text-align: center;
+    padding: 88px 20px 76px;
+    /* Optional: save star-trails image to images/hero.jpg and uncomment the line below */
+    overflow: hidden;
+    /* To use the original star-trails photo, save it as images/hero.jpg and replace this background with:
+       linear-gradient(rgba(10,14,24,0.45), rgba(10,14,24,0.72)), url('images/hero.jpg') center/cover no-repeat; */
+    background: radial-gradient(ellipse at top, #1f2b47 0%, #0d121d 60%, #07090f 100%);
+  }
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-repeat: repeat;
+  }
+  .hero::before {
+    background-image:
+      radial-gradient(1.6px 1.6px at 20px 30px, rgba(255,255,255,0.9), transparent 60%),
+      radial-gradient(1.6px 1.6px at 90px 120px, rgba(255,255,255,0.7), transparent 60%),
+      radial-gradient(2.2px 2.2px at 160px 60px, rgba(255,255,255,0.85), transparent 60%),
+      radial-gradient(1.6px 1.6px at 230px 170px, rgba(255,255,255,0.6), transparent 60%),
+      radial-gradient(1.6px 1.6px at 50px 200px, rgba(255,255,255,0.75), transparent 60%),
+      radial-gradient(1.6px 1.6px at 270px 20px, rgba(212,175,55,0.8), transparent 60%);
+    background-size: 300px 230px;
+    opacity: 0.8;
+  }
+  .hero::after {
+    background-image:
+      radial-gradient(1.6px 1.6px at 40px 80px, rgba(255,255,255,0.5), transparent 60%),
+      radial-gradient(1.6px 1.6px at 130px 20px, rgba(255,255,255,0.45), transparent 60%),
+      radial-gradient(1.6px 1.6px at 180px 140px, rgba(255,255,255,0.55), transparent 60%);
+    background-size: 210px 170px;
+    opacity: 0.6;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-year {
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #d4af37;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .hero-title-jp {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 0 0 10px 0;
+  }
+  .hero-subtitle {
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    color: #dfe4ed;
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* --- PAGE SUBHEADER --- */
+  .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background-color: #fff;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .page-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #2c3e50;
+    text-transform: uppercase;
+  }
+
+  /* --- MAIN CONTENT --- */
+  .main-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* --- CATEGORY HEADER --- */
+  .category-header-box {
+    text-align: center;
+    margin-bottom: 25px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+  }
+  .category-header-box:first-child {
+    border-top: none;
+  }
+  .jp-cat-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 20px 0 5px 0;
+    color: #222;
+  }
+  .sub-cat-title {
+    font-size: 13px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 20px 0;
+    font-family: sans-serif;
+  }
+
+  /* --- WINNER CARD --- */
+  .winner-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    margin-bottom: 80px;
+    border: 1px solid #f0f0f0;
+  }
+  .grand-prix-card {
+    border: 2px solid #d4af37;
+    background: linear-gradient(180deg, #fffff8 0%, #ffffff 100%);
+  }
+  .cat-body {
+    display: flex;
+    padding: 30px;
+  }
+  .cat-poster {
+    width: 140px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+    background-color: #f0f0f0;
+  }
+  .cat-info {
+    margin-left: 35px;
+    flex-grow: 1;
+    min-width: 0;
+  }
+  .winner-label {
+    display: inline-block;
+    background-color: #d4af37;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* --- TITLES STYLE --- */
+  .cat-title-jp {
+    font-size: 26px;
+    font-weight: 800;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .cat-title-en {
+    font-size: 15px;
+    color: #7f8c8d;
+    font-style: italic;
+    margin-top: 4px;
+    margin-bottom: 10px;
+    font-family: 'Georgia', serif;
+  }
+
+  /* Metadata Style */
+  .movie-meta {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 3px;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .meta-cast {
+    font-style: italic;
+    color: #888;
+  }
+  .cat-director {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 14px;
+    margin-top: 5px;
+    margin-bottom: 25px;
+  }
+
+  /* JURY CITATION BOX */
+  .jury-comment {
+    text-align: left;
+    background-color: #f9f9f9;
+    padding: 25px;
+    border-left: 4px solid #d4af37;
+    border-radius: 4px;
+  }
+  .jury-name {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 11px;
+    margin-bottom: 12px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.8;
+  }
+  .comment-text {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #444;
+    margin-bottom: 15px;
+    text-align: justify;
+  }
+  .comment-text:last-child {
+    margin-bottom: 0;
+  }
+  .lang-divider {
+    height: 1px;
+    background-color: #ddd;
+    margin: 20px 0;
+  }
+  .comment-en {
+    font-style: italic;
+    color: #555;
+    font-family: 'Georgia', serif;
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: justify;
+    margin-bottom: 15px;
+  }
+
+  /* --- FOOTER --- */
+  .site-footer {
+    text-align: center;
+    padding: 36px 20px;
+    background-color: #16181c;
+    color: #9aa3b2;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-top: 20px;
+  }
+  .site-footer a {
+    color: #d6dbe3;
+    text-decoration: none;
+    margin: 0 10px;
+  }
+  .site-footer a:hover {
+    color: #d4af37;
+  }
+
+  /* Mobile Adjustments */
+  @media (max-width: 768px) {
+    .site-nav { padding: 12px 18px; }
+    .nav-toggle { display: block; }
+    .nav-links {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background-color: #16181c;
+      padding: 14px 20px 20px;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav-links.open { display: flex; }
+
+    .hero { padding: 64px 18px 54px; }
+    .hero-title-jp { font-size: 28px; letter-spacing: 2px; }
+    .cat-body { flex-direction: column; align-items: center; text-align: center; padding: 25px 20px; }
+    .cat-info { margin-left: 0; margin-top: 25px; text-align: left; width: 100%; }
+    .cat-title-jp, .cat-title-en, .cat-director, .movie-meta { text-align: center; }
+    .cat-poster { width: 160px; height: auto; margin-bottom: 5px; }
+    .jury-comment { padding: 20px; }
+    .header-container { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="site-brand">文化映像賞 <span>CFA</span></a>
+  <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Toggle menu">&#9776;</button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html" class="active">2025 Winners</a>
+    <a href="nominees.html">2025 Official Nominees</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-year">2025</div>
+  <h1 class="hero-title-jp">文化映像賞</h1>
+  <p class="hero-subtitle">Cultural Film Awards<br>文化影像獎</p>
+</header>
+
+<div class="header-container">
+  <div class="page-title">2025 AWARD WINNERS</div>
+</div>
+
+<main class="main-content">
+
+  <!-- 1. CULTURAL ARTS (GRAND PRIX) -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">最優秀文化芸術賞</h2>
+    <p class="sub-cat-title">BEST CULTURAL &amp; ARTISTIC FILM | 最佳文化藝術</p>
+  </div>
+
+  <div class="winner-card grand-prix-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/lTAfmBEaTYyPf3bre8hdIYiE3RB.jpg" class="cat-poster" alt="Playground / 校庭">
+      <div class="cat-info">
+        <div class="winner-label">Grand Prix Winner</div>
+        <div class="cat-title-jp">校庭</div>
+        <div class="cat-title-en">Playground</div>
+        <div class="movie-meta">Belgium | 72 min</div>
+        <div class="movie-meta meta-cast">Cast: Maya Vanderbeque, Günter Duret</div>
+        <div class="cat-director">Dir. Laura Wandel</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Kouta</span>
+          <div class="comment-text">
+            『校庭』は比較的簡潔で定型的な物語構造を採りながらも、映画映像の形式的次元において高い自覚と明確な突破性を示した作品である。本作は全編を通じて小学生の目線の高さに映像を組織し、さらに音楽を排した音響設計によって、観客の視線と知覚を子どもの身体的スケールおよび学校空間へと強く固定している。物語や言説によって立場を提示するのではなく、純粋な映像と音によって一貫した〈見ること〉の経験を構築している点において、映画を「映像芸術」として捉える際の形式的深度と理論的価値を体現しており、最優秀文化芸術映像賞の理念に最もふさわしい作品であると評価された。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            Although Playground adopts a relatively concise and conventional narrative structure, it demonstrates a high degree of self-awareness and formal innovation at the level of cinematic expression. The film consistently organizes its imagery at the eye level of elementary school children, and through a deliberate absence of musical scoring, anchors the viewer’s perception firmly within the bodily scale of the child and the spatial confines of the school environment. Rather than relying on plot development or discursive argumentation to articulate its position, the work constructs a singular and coherent viewing experience through the pure interaction of image and sound. In doing so, it embodies the formal depth and theoretical significance that cinema, as an art of moving images, is capable of achieving, and fully aligns with the spirit and intent of the Best Cultural &amp; Arts Film Award.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            《校庭》雖採用相對簡潔、標準的敘事結構，卻在電影映像的形式層面展現出高度自覺與突破性。影片全片以小學生目線高度組織影像，並以去配樂化的聲音策略，將觀眾的觀看與感知牢牢固定在兒童的身體尺度與校園空間之中。作品不依賴情節或論述來傳達立場，而是透過純粹的影像與聲音建構一種獨特而一致的觀看經驗，體現了電影作為「映像藝術」本身所能達到的形式深度與理論價值，充分符合最佳文化藝術映像獎的精神。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SOCIAL ISSUE -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">最優秀社会課題賞</h2>
+    <p class="sub-cat-title">BEST FILM ON SOCIAL ISSUES | 最佳社會議題</p>
+  </div>
+
+  <div class="winner-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/baxwoU9dtzwDVm0RL2Ya61f6smT.jpg" class="cat-poster" alt="I'm Still Here / アイム・スティル・ヒア">
+      <div class="cat-info">
+        <div class="cat-title-jp">アイム・スティル・ヒア</div>
+        <div class="cat-title-en">I'm Still Here</div>
+        <div class="movie-meta">Brazil, France | 137 min</div>
+        <div class="movie-meta meta-cast">Cast: Fernanda Torres, Selton Mello, Fernanda Montenegro</div>
+        <div class="cat-director">Dir. Walter Salles</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Kouta</span>
+          <div class="comment-text">
+            『アイム・スティル・ヒア』は、軍事独裁体制下において、日常生活がいかにして政治権力によって浸食され、崩壊していくのか、そしてその中で人々がどのように自己を保ち、生き延びようとするのかを描いた作品である。レコード、家庭映像、パーティー、食事といった生活の断片と、軍用車両、戦車、軍人、秘密警察、独裁者の肖像といった独裁体制を象徴する要素が交錯することで、政治は抽象的な背景ではなく、生活の内部へと直接入り込む現実として提示される。本作は、生活と政治が交差する領域において社会問題を可視化し、その現在進行形の重みを観客に突きつけた点において、最優秀社会問題賞にふさわしい作品であると評価された。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            I Am Still Here is a work set under a military dictatorship that depicts how everyday life is gradually infiltrated and dismantled by political power, and how individuals strive to preserve themselves and survive under conditions of oppression. The film interweaves fragments of daily life—such as records, home movies, parties, and shared meals—with elements that symbolize authoritarian rule, including military vehicles, tanks, soldiers, secret police, and portraits of the dictator. Through this juxtaposition, politics is no longer presented as an abstract backdrop, but as a concrete reality that penetrates the very interior of lived experience. Situated at the intersection where daily life and political power collide, the film renders social issues clearly visible and confronts the audience with their ongoing and unresolved weight. For its ability to visualize these realities with clarity and urgency, I Am Still Here has been recognized as a work most deserving of the Best Social Issue Award.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            《我依然在此》是一部置身於軍事獨裁體制之下，描繪日常生活如何被政治權力逐步侵蝕、瓦解，以及人們又如何在壓迫之中維持自我、努力存活的作品。影片將唱片、家庭影像、派對、飲食等生活片段，與軍用車輛、坦克、軍人、秘密警察、獨裁者肖像等象徵獨裁體制的元素相互交織，使政治不再只是抽象的背景，而是作為一種現實，直接滲入生活的內部。本作正是在生活與政治交會的地帶，將社會問題清楚地可視化，並將其仍在進行中的重量直面地呈現在觀眾眼前，因此被評價為最適合獲得最佳社會議題獎的作品。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. VISUAL ARTS -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">最優秀視覚美術賞</h2>
+    <p class="sub-cat-title">BEST VISUAL &amp; AESTHETIC DESIGN | 最佳視覺美術</p>
+  </div>
+
+  <div class="winner-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/43j8vKhmbmcGRl8b971RQR7wEs4.jpg" class="cat-poster" alt="The Maiden / メイデン">
+      <div class="cat-info">
+        <div class="cat-title-jp">メイデン</div>
+        <div class="cat-title-en">The Maiden</div>
+        <div class="movie-meta">Canada | 117 min</div>
+        <div class="movie-meta meta-cast">Cast: Jackson Sluis, Marcel T. Jiménez</div>
+        <div class="cat-director">Dir. Graham Foy</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Ken</span>
+          <div class="comment-text">
+            監督のカメラワークには、言葉では言い表しがたい引力がある。柔らかな光、低コントラストの映像、そして冷たく内省的な色調は、登場人物の孤独感と高度に呼応している。遠景に広がる空虚さや、画面の端に配置される人物の存在は、どこにも属せない疎外感を一層強調する。カナダの自然風景は単なる背景ではなく、登場人物の心理の一部として取り込まれている。長回しのショットがゆっくりと風景を捉えていくとき、画面は瞑想的な質感を帯び、観客は直接、人物の感情の内側へと導かれていく。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            The director’s camera possesses an ineffable sense of allure. Soft lighting, low-contrast imagery, and a cool, restrained color palette resonate deeply with the characters’ sense of loneliness. The emptiness of the wide shots and the figures positioned at the edges of the frame intensify a feeling of alienation and non-belonging. Canada’s natural landscapes are not merely backdrops, but are integrated into the characters’ psychological states. As long takes slowly move through the scenery, the images take on a meditative quality, drawing the viewer directly into the emotional interior of the characters.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            導演的鏡頭帶有一種難以言喻的吸引力。光線柔和、畫面低對比，色調偏冷、內斂，與角色的孤獨感形成高度一致。遠景的空曠、人物在畫面中的邊緣位置，強化一種無法融入疏遠的狀態。加拿大的自然景色不只是背景，而是被納入角色心理的一部分。長鏡頭緩慢推進風景時，畫面具有冥想性，觀眾直接被帶進角色的情緒裡。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. GENDER & BODY -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">ジェンダー・身体表現賞</h2>
+    <p class="sub-cat-title">BEST FILM ON GENDER &amp; BODY | 最佳性別議題</p>
+  </div>
+
+  <div class="winner-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/fnQ9jrRMK9GFnJA1pquaDxfXZyr.jpg" class="cat-poster" alt="There's Still Tomorrow / ドマーニ！ 愛のことづて／まだ明日がある">
+      <div class="cat-info">
+        <div class="cat-title-jp">ドマーニ！ 愛のことづて／まだ明日がある</div>
+        <div class="cat-title-en">C'è ancora domani／There's Still Tomorrow</div>
+        <div class="movie-meta">Italy | 118 min</div>
+        <div class="movie-meta meta-cast">Cast: Paola Cortellesi, Valerio Mastandrea</div>
+        <div class="cat-director">Dir. Paola Cortellesi</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Sizhuo</span>
+          <div class="comment-text">
+            『ドマーニ！ まだ明日がある』は、誇張されたユーモアと力強い語り口によって、ジェンダーの問題を日常生活の隙間へと巧みに織り込んでいく作品である。家庭、結婚、社会構造の中で女性が沈黙し、選択を迫られる姿を通して、抑圧がいかに「当たり前のもの」として正当化されてきたのかを可視化する。物語が進むにつれ、女性たちの関係性や立場の変化は、従来の物語構造やジェンダー表象の消費的なあり方を超えていく。ラストに提示される希望は、王子による救済や世俗的な成功といったおとぎ話的結末ではなく、自己覚醒の始まりとして静かに立ち上がるものである。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            There’s Still Tomorrow employs exaggerated humor and a forceful narrative approach to situate gender issues within the fissures of everyday life. Through women’s silence and choices within the structures of family, marriage, and society, the film reveals how oppression becomes normalized under the guise of the ordinary. As the narrative unfolds, shifts in the female characters and their relationships break away from conventional storytelling expectations and resist the reductive consumption of gendered symbols. The hope articulated in the film’s conclusion is neither a fairy-tale rescue by a prince nor a form of success defined by social convention, but rather the beginning of self-awareness and personal awakening.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            《我們還有明天》以誇張幽默而有力的敘事，將性別議題置入日常生活的縫隙之中，透過女性在家庭、婚姻與社會結構中的沉默與選擇，展現壓迫如何被「正常化」。隨著劇情推進，女性角色與其關係的變化，突破了對傳統敘事的想像，以及對性別符號的消費。結尾所呈現的希望，並非傳統童話式的被王子拯救，或世俗意義上的成功，而是一種自我覺醒的開始。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. DOCUMENTARY -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">最優秀ドキュメンタリー賞</h2>
+    <p class="sub-cat-title">BEST DOCUMENTARY FILM | 最佳紀錄片</p>
+  </div>
+
+  <div class="winner-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/bCIkCxbwpE5lOLvslkgf63Nxf4D.jpg" class="cat-poster" alt="どうすればよかったか？ / What Should We Have Done?">
+      <div class="cat-info">
+        <div class="cat-title-jp">どうすればよかったか？</div>
+        <div class="cat-title-en">What Should We Have Done?</div>
+        <div class="movie-meta">Japan | 114 min</div>
+        <div class="movie-meta meta-cast">Documentary (The Fujino Family)</div>
+        <div class="cat-director">Dir. Fujino Tomoaki</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Stando</span>
+          <div class="comment-text">
+            『どうすればよかったか？』は、明確で揺るぎない監督の視点によって、精神疾患という高度に複雑で、長らく誤解されてきた社会問題に真正面から向き合った作品である。二十年に及ぶ撮影期間を通して、本作は一貫して被写体への敬意と高い倫理的自覚を保ち、感情に訴える演出を拒みながらも、混乱や痛みから目を背けることはない。厳格かつ抑制された構成によって、きわめて私的な家族の経験を公共的意義を持つ映像的問いへと昇華させ、観る者に理解、ケア、そして共存の可能性をあらためて考えさせる。撮影者と被写体の関係性の扱いは誠実かつ節度を保っており、非フィクション映像が備えうる主題の深度と形式的完成度において、極めて高い成熟を示している。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            What Should Have Been Done? confronts the highly complex and long-misunderstood social issue of mental illness with clarity and conviction through the director’s resolute perspective. Over the course of twenty years of filming, the work consistently upholds respect for its subjects and a strong ethical awareness, rejecting sensationalism while never turning away from disorder and pain. Through a rigorous and restrained structure, the director transforms an intensely private family experience into a question of public significance, allowing viewers to reconsider the possibilities of understanding, care, and coexistence. The relationship between filmmaker and subject is handled with honesty and restraint, demonstrating a high level of maturity in both thematic depth and formal execution within non-fiction cinema.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            《我們到底做了什麼？》以清晰而堅定的導演視角，直面精神疾病這一高度複雜且長期被誤解的社會議題。在長達二十年的拍攝過程中，影片始終保持對被攝對象的尊重與倫理自覺，拒絕煽情，也不迴避失序與痛苦。導演以嚴謹而節制的結構，將極為私人的家庭經驗轉化為具有公共意義的影像提問，使觀者得以重新思考理解、照護與共存的可能性。拍攝者與被攝者之間的關係處理誠實而克制，展現了非虛構影像在議題深度與形式完成度上的高度成熟。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. EXPERIMENTAL -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">実験映画賞</h2>
+    <p class="sub-cat-title">BEST EXPERIMENTAL FILM | 最佳實驗電影</p>
+  </div>
+
+  <div class="winner-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/49f7MXGPrTiewMRvHJxsqP2yXPA.jpg" class="cat-poster" alt="蟲 / Insects (Hmyz)">
+      <div class="cat-info">
+        <div class="cat-title-jp">蟲</div>
+        <div class="cat-title-en">Insects (Hmyz)</div>
+        <div class="movie-meta">Czech Republic | 98 min</div>
+        <div class="movie-meta meta-cast">Cast: Jaromír Dulava, Kamila Magálová</div>
+        <div class="cat-director">Dir. Jan Švankmajer</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Ken</span>
+          <div class="comment-text">
+            『蟲（Hmyz）』は、ヤン・シュヴァンクマイエルの後期長編作品として、従来の創作スタイルを意図的に破壊し、ストップモーション・アニメーションを実写映像と粗暴に接合することで、線形的な語りの構造を崩壊させている。本作は舞台稽古を描く映画であると同時に、その撮影過程自体をドキュメンタリー形式で捉えており、フィクションと現実、演技と記録の境界は完全に消去される。そこでは〈稽古＝撮影＝演技〉が同一の次元に置かれ、三者はもはや分離不可能となる。『蟲』という作品は、物語を理解することを目的とする映画ではなく、制御不能で無秩序な感覚そのものを体験させる映画である。意味に先立つ形式、理解に先立つ知覚——それこそが本作の核心である。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            Insects (Hmyz), as one of Jan Švankmajer’s later feature films, deliberately breaks away from his earlier stylistic conventions by forcefully splicing stop-motion animation with live-action footage, dismantling linear narrative structures in the process. The film presents the story of a stage rehearsal, while simultaneously employing documentary techniques to depict the making of the film itself. In doing so, the boundary between reality and performance is erased, achieving a state in which rehearsal, filming, and acting become one and inseparable. Insects is not a film that demands an understanding of story, but one that asks the viewer to confront and inhabit a sense of loss of control and disorder. Here, form precedes meaning, and perception comes before comprehension.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            《蟲》 這部電影作為史雲梅耶後期的長篇電影，他打破了以往的創作風格，將定格動畫粗暴地与真人影像拼接，打破了線性的敘述方式。在電影講述舞臺排練的故事，而在拍攝中又運用了紀錄片的形式去講述這部電影的拍攝。真實與表演的界線被消除，做到了排練＝拍攝＝表演，三者無法分離。蟲這部電影不在於理解故事，而且理解失控無序的感受。形式先於意義，感知先於理解。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. CLASSIC RE-RELEASE -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">クラシック・リバイバル賞</h2>
+    <p class="sub-cat-title">CLASSIC RE-RELEASE PRIZE | 最佳經典重映</p>
+  </div>
+
+  <div class="winner-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/2OAYHObh12cRuwoGMCqsGVEF8gQ.jpg" class="cat-poster" alt="マルホランド・ドライブ / Mulholland Drive">
+      <div class="cat-info">
+        <div class="cat-title-jp">マルホランド・ドライブ</div>
+        <div class="cat-title-en">Mulholland Drive</div>
+        <div class="movie-meta">USA | 147 min</div>
+        <div class="movie-meta meta-cast">Cast: Naomi Watts, Laura Harring</div>
+        <div class="cat-director">Dir. David Lynch</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Chiaming</span>
+          <div class="comment-text">
+            『マルホランド・ドライブ』は、全編を通して〈時間‐イメージ〉の迷宮のような映画である。そこでは因果関係はもはや中心的な原理ではなく、記憶、欲望、想像力が相互に「生成」し続ける流動そのものが前景化される。登場人物は固定されたアイデンティティを持つ存在ではなく、複数の可能世界のあいだで解体され、再構成されていく。まるで夢と覚醒が絶えず相互浸透しているかのようである。本作は単一の解釈経路を提示することを拒み、むしろ絶えず変形を続けるアッサンブラージュとして機能し、観客に断裂や空白のあいだを自ら接続することを強いる。そうした亀裂の中で、現実と虚構は折り重なり、映画はもはや世界を再現するものではなく、感覚が流動し続け、決して完全には説明し尽くされない世界を生成する装置となる。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            Mulholland Drive unfolds as a labyrinth of the “time-image,” in which causality no longer functions as the organizing principle. Instead, it is the continuous becoming of memory, desire, and imagination that propels the film forward. Characters are no longer stable identities, but are dismantled and reassembled across multiple possible worlds, as if dream and waking consciousness were perpetually permeating one another. The film refuses to offer a single interpretive path; rather, it operates as a constantly mutating assemblage that compels the viewer to forge connections within its ruptures and voids. It is precisely within these fissures that reality and fiction fold into one another: cinema ceases to merely represent the world and instead creates a world in which sensation remains in constant flux, forever resisting complete explanation.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            《穆赫蘭道》整部電影就像一座「時間‐影像」的迷宮：因果關係不再是主角，取而代之的是記憶、欲望與想像之間不斷「生成」的流動。角色不再是固定的身份，而是在多重可能世界之間被拆解、重組，彷彿夢境與清醒不停滲透。電影拒絕提供單一路徑的解讀，它更像是一個持續變形的組裝體，逼迫觀眾在斷裂與空白之間自行連線。就在這些裂隙裡，現實與虛構彼此摺疊：電影不再只是再現世界，而是創造一個讓感覺持續流動、永遠難以被完全說明的世界。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. ANIMATION -->
+  <div class="category-header-box">
+    <h2 class="jp-cat-title">最優秀長編アニメーション賞</h2>
+    <p class="sub-cat-title">BEST ANIMATED FEATURE | 最佳長編動畫電影</p>
+  </div>
+
+  <div class="winner-card">
+    <div class="cat-body">
+      <img src="https://image.tmdb.org/t/p/original/43ZVm39EmBxru66yWzfQSnTf3Hc.jpg" class="cat-poster" alt="ロボット・ドリームズ / Robot Dreams">
+      <div class="cat-info">
+        <div class="cat-title-jp">ロボット・ドリームズ</div>
+        <div class="cat-title-en">Robot Dreams</div>
+        <div class="movie-meta">Spain, France | 102 min</div>
+        <div class="movie-meta meta-cast">Cast: Ivan Labanda (Voice)</div>
+        <div class="cat-director">Dir. Pablo Berger</div>
+
+        <div class="jury-comment">
+          <span class="jury-name">Jury Citation by Kouta</span>
+          <div class="comment-text">
+            『ロボット・ドリームズ』は、成熟し抑制の効いたアニメーション表現によって、孤独、伴走、喪失といった普遍的でありながら深い感情の経験を描き出した作品である。本作は台詞にほとんど依存せず、映像のリズム、キャラクターの動き、そして音楽の反復的な用法を通じて、登場人物同士の感情的関係性と時間の感覚を繊細に構築している。一見簡潔に見えるアニメーション様式は、構図、編集、感情のコントロールにおいて極めて高い完成度を示し、情感を過度に煽ることなく自然に流動させている。本作は、長編アニメーションが物語を語るだけでなく、純粋な視聴覚言語によって成熟した複雑な感情を担いうることを明確に示した点が高く評価され、最優秀長編アニメーション賞を受賞した。
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-en">
+            Robot Dreams employs a highly mature and restrained approach to animated storytelling to explore universal yet deeply resonant emotional experiences such as loneliness, companionship, and loss. The film relies minimally on dialogue, instead using visual rhythm, character movement, and the repeated use of music to delicately construct emotional relationships and a sense of time. While its animation style appears simple at first glance, it demonstrates exceptional refinement in composition, editing, and emotional modulation, allowing feelings to unfold naturally without resorting to sentimentality. The work powerfully affirms that feature-length animation is not only capable of telling stories, but can also carry complex and mature emotions through purely audiovisual language, earning it the Best Feature-Length Animation Award.
+          </div>
+          <div class="lang-divider"></div>
+          <div class="comment-text">
+            《機器人之夢》以高度成熟而克制的動畫敘事，描繪孤獨、陪伴與失去等普遍而深刻的情感經驗。影片幾乎不依賴對白，而是透過影像節奏、角色動作與音樂的反覆運用，細膩地建構角色之間的情感關係與時間感受。動畫風格看似簡潔，卻在構圖、剪接與情緒調度上展現出極高完成度，使情感自然流動而不流於煽情。作品成功證明長篇動畫不僅能講述故事，更能以純粹的視聽語言承載複雜而成熟的情感，因此獲頒最佳長篇動畫獎。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <p>文化映像賞 &nbsp;|&nbsp; Cultural Film Awards &nbsp;|&nbsp; 文化影像獎</p>
+  <p>
+    <a href="index.html">2025 Winners</a>
+    <a href="nominees.html">2025 Official Nominees</a>
+  </p>
+</footer>
+
+</body>
+</html>
