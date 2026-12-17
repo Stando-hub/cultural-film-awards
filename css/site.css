@@ -280,3 +280,38 @@
   .hero-title-jp { font-size: 34px; letter-spacing: 6px; }
   .hero-subtitle .en { font-size: 20px; }
 }
+
+/* ---------- BANNER COLOURS AND DETAILS (v3) ---------- */
+.hero-art { color: var(--ink); }
+.hero-art .hero-cap {
+  font-family: var(--font-en), 'Amiri', 'Noto Serif Devanagari', var(--font-jp);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  fill: currentColor;
+  opacity: 0.6;
+}
+.hero-motto {
+  margin: 18px 0 0;
+  font-family: var(--font-jp);
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #4a4a4e;
+}
+.hero-motto span + span::before { content: "·"; margin: 0 12px; font-style: normal; }
+.hero-motto .en { font-family: var(--font-en); font-style: italic; font-size: 16px; letter-spacing: 1px; }
+.hero-art--tall { display: none; }
+
+/* 2025 archive: greyscale, darker */
+.hero--archive { background: #2a2a2d; color: #f2f2f2; }
+.hero--archive .hero-art { color: #cfcfd3; }
+.hero--archive .hero-subtitle .zh { color: #c8c8cc; }
+.hero--archive .hero-tag { border-color: #f2f2f2; }
+
+@media (max-width: 768px) {
+  .hero--2026 { height: 480px; }
+  .hero-art--wide { display: none; }
+  .hero-art--tall { display: block; }
+  .hero-motto span { display: block; line-height: 1.7; }
+  .hero-motto span + span::before { content: none; }
+}
