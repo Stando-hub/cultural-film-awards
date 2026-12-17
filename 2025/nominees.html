@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2025 Official Nominees | Archive | 文化映像賞 Cultural Film Awards</title>
+<script>(function(){var k=['ja','en','zh-Hant','zh-Hans'],l=null;try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('cfa-lang')}catch(e){}if(k.indexOf(l)<0)l='ja';var h=document.documentElement;h.setAttribute('data-lang',l);h.lang=l;})();</script>
 <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
 <style>
   * { box-sizing: border-box; }
 
@@ -253,97 +255,86 @@
 </head>
 <body>
 
-<nav class="site-nav">
+<nav class="site-nav" id="siteNav">
   <a href="../index.html" class="site-brand" aria-label="文化映像賞 CFA — Cultural Film Awards">
     <img src="../images/logo.svg" class="brand-logo" alt="" width="40" height="34">
     <span class="brand-jp">文化映像賞</span><span class="brand-sep"></span><span class="brand-en">CFA</span>
   </a>
-  <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Toggle menu">&#9776;</button>
-  <div class="nav-links" id="navLinks">
-    <a href="../index.html">2026<small>第2回</small></a>
-    <div class="nav-group" id="archiveMenu">
-      <button class="nav-group-btn active" type="button" aria-haspopup="true"
-        onclick="document.getElementById('archiveMenu').classList.toggle('open')">Archive<small>アーカイブ</small></button>
-      <div class="nav-menu">
-        <span class="nav-menu-label">2025 · 第1回</span>
-        <a href="../2025/index.html">Award Winners</a>
-        <a href="../2025/nominees.html" class="active">Official Nominees</a>
+  <div class="nav-right">
+    <div class="nav-links" id="navLinks">
+      <a href="../index.html">2026<small><span data-l="ja">第2回</span><span data-l="en">2nd</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></small></a>
+      <div class="nav-group" id="archiveMenu">
+        <button class="nav-group-btn active" type="button" aria-haspopup="true"><span data-l="ja">アーカイブ</span><span data-l="en">Archive</span><span data-l="zh-Hant">歷屆回顧</span><span data-l="zh-Hans">历届回顾</span></button>
+        <div class="nav-menu">
+          <span class="nav-menu-label">2025 · <span data-l="ja">第1回</span><span data-l="en">1st Edition</span><span data-l="zh-Hant">第一屆</span><span data-l="zh-Hans">第一届</span></span>
+          <a href="../2025/index.html"><span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></a>
+          <a href="../2025/nominees.html" class="active"><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></a>
+        </div>
       </div>
     </div>
+    <div class="lang-switch" id="langMenu">
+      <button class="lang-btn" type="button" aria-haspopup="true" aria-label="Language / 言語 / 語言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="lang-long"><span data-l="ja">日本語</span><span data-l="en">English</span><span data-l="zh-Hant">繁體中文</span><span data-l="zh-Hans">简体中文</span></span><span class="lang-short"><span data-l="ja">JA</span><span data-l="en">EN</span><span data-l="zh-Hant">繁</span><span data-l="zh-Hans">简</span></span></button>
+      <div class="lang-menu" role="menu">
+        <button type="button" data-set-lang="ja" lang="ja">日本語</button>
+        <button type="button" data-set-lang="zh-Hant" lang="zh-Hant">繁體中文 <small>台灣</small></button>
+        <button type="button" data-set-lang="zh-Hans" lang="zh-Hans">简体中文 <small>中国大陆</small></button>
+        <button type="button" data-set-lang="en" lang="en">English</button>
+      </div>
+    </div>
+    <button class="nav-toggle" type="button" aria-label="Menu">&#9776;</button>
   </div>
 </nav>
 
 <header class="hero hero--archive">
-  <svg class="hero-art" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs>
-      <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
-        <line x1="0" y1="0" x2="0" y2="9" stroke="currentColor" stroke-width="1.1"/>
-      </pattern>
-    </defs>
-      <g style="font-family:'Cormorant Garamond', serif;font-size:700px;font-weight:300" text-anchor="middle">
-        <text x="800" y="560" fill="url(#hatch)" opacity="0.15">2025</text>
-        <text x="800" y="560" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.38">2025</text>
-        <text x="834" y="580" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.14">2025</text>
-        <text x="764" y="536" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.09">2025</text>
-      </g>
-  </svg>
-  <div class="hero-year"><span class="jp">第1回</span> &nbsp;·&nbsp; 2025</div>
-  <h1 class="hero-title-jp">文化映像賞</h1>
-  <p class="hero-subtitle"><span class="en">Cultural Film Awards</span><span class="zh">文化影像獎</span></p>
-  <div class="hero-tag">Archive &nbsp;·&nbsp; アーカイブ</div>
+  <svg class="hero-art" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><line x1="0" y1="0" x2="0" y2="9" stroke="currentColor" stroke-width="1.1"/></pattern></defs><g class="gl-static"><g style="font-family:'Cormorant Garamond', serif;font-size:700px;font-weight:300" text-anchor="middle"><text x="800" y="560" fill="url(#hatch)" class="fill" opacity="0.15">2025</text><text x="800" y="560" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">2025</text><text x="834" y="580" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">2025</text><text x="764" y="536" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">2025</text></g></g></svg>
+  <div class="hero-year"><span data-l="ja">第1回</span><span data-l="en">1st Edition</span><span data-l="zh-Hant">第一屆</span><span data-l="zh-Hans">第一届</span> &nbsp;·&nbsp; 2025</div>
+  <h1 class="hero-title"><span class="t" data-l="ja">文化映像賞</span><span class="t" data-l="en">Cultural Film Awards</span><span class="t" data-l="zh-Hant">文化影像獎</span><span class="t" data-l="zh-Hans">文化影像奖</span></h1>
+  <div class="hero-tag"><span data-l="ja">アーカイブ</span><span data-l="en">Archive</span><span data-l="zh-Hant">歷屆回顧</span><span data-l="zh-Hans">历届回顾</span></div>
 </header>
 
 <div class="header-container">
-  <div class="page-title">2025 OFFICIAL NOMINEES</div>
+  <div class="page-title">2025 · <span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></div>
 </div>
 
 <div id="nominee-wrapper">
 
   <div class="category-header">
-    <h2 class="jp-title">最優秀文化芸術賞</h2>
-    <p class="sub-title">Best Cultural &amp; Artistic Film &nbsp;|&nbsp; 最佳文化藝術</p>
+    <h2 class="jp-title"><span data-l="ja">最優秀文化芸術賞</span><span data-l="en">Best Cultural &amp; Artistic Film</span><span data-l="zh-Hant">最佳文化藝術</span><span data-l="zh-Hans">最佳文化艺术</span></h2>
   </div>
   <div id="cat-cultural" class="nominee-grid"></div>
 
   <div class="category-header">
-    <h2 class="jp-title">最優秀社会課題賞</h2>
-    <p class="sub-title">Best Film on Social Issues &nbsp;|&nbsp; 最佳社會議題</p>
+    <h2 class="jp-title"><span data-l="ja">最優秀社会課題賞</span><span data-l="en">Best Film on Social Issues</span><span data-l="zh-Hant">最佳社會議題</span><span data-l="zh-Hans">最佳社会议题</span></h2>
   </div>
   <div id="cat-social" class="nominee-grid"></div>
 
   <div class="category-header">
-    <h2 class="jp-title">最優秀視覚美術賞</h2>
-    <p class="sub-title">Best Visual &amp; Aesthetic Design &nbsp;|&nbsp; 最佳視覺美術</p>
+    <h2 class="jp-title"><span data-l="ja">最優秀視覚美術賞</span><span data-l="en">Best Visual &amp; Aesthetic Design</span><span data-l="zh-Hant">最佳視覺美術</span><span data-l="zh-Hans">最佳视觉美术</span></h2>
   </div>
   <div id="cat-visual" class="nominee-grid"></div>
 
   <div class="category-header">
-    <h2 class="jp-title">ジェンダー・身体表現賞</h2>
-    <p class="sub-title">Best Film on Gender &amp; Body &nbsp;|&nbsp; 最佳性別議題</p>
+    <h2 class="jp-title"><span data-l="ja">ジェンダー・身体表現賞</span><span data-l="en">Best Film on Gender &amp; Body</span><span data-l="zh-Hant">最佳性別議題</span><span data-l="zh-Hans">最佳性别议题</span></h2>
   </div>
   <div id="cat-gender" class="nominee-grid"></div>
 
   <div class="category-header">
-    <h2 class="jp-title">最優秀ドキュメンタリー賞</h2>
-    <p class="sub-title">Best Documentary Film &nbsp;|&nbsp; 最佳紀錄片</p>
+    <h2 class="jp-title"><span data-l="ja">最優秀ドキュメンタリー賞</span><span data-l="en">Best Documentary Film</span><span data-l="zh-Hant">最佳紀錄片</span><span data-l="zh-Hans">最佳纪录片</span></h2>
   </div>
   <div id="cat-docu" class="nominee-grid"></div>
 
   <div class="category-header">
-    <h2 class="jp-title">実験映画賞</h2>
-    <p class="sub-title">Best Experimental Film &nbsp;|&nbsp; 最佳實驗電影</p>
+    <h2 class="jp-title"><span data-l="ja">実験映画賞</span><span data-l="en">Best Experimental Film</span><span data-l="zh-Hant">最佳實驗電影</span><span data-l="zh-Hans">最佳实验电影</span></h2>
   </div>
   <div id="cat-experimental" class="nominee-grid"></div>
 
   <div class="category-header">
-    <h2 class="jp-title">クラシック・リバイバル賞</h2>
-    <p class="sub-title">Classic Re-Release Prize &nbsp;|&nbsp; 最佳經典重映</p>
+    <h2 class="jp-title"><span data-l="ja">クラシック・リバイバル賞</span><span data-l="en">Classic Re-Release Prize</span><span data-l="zh-Hant">最佳經典重映</span><span data-l="zh-Hans">最佳经典重映</span></h2>
   </div>
   <div id="cat-classic" class="nominee-grid"></div>
 
   <div class="category-header">
-    <h2 class="jp-title">最優秀長編アニメーション賞</h2>
-    <p class="sub-title">Best Animated Feature &nbsp;|&nbsp; 最佳長編動畫電影</p>
+    <h2 class="jp-title"><span data-l="ja">最優秀長編アニメーション賞</span><span data-l="en">Best Animated Feature</span><span data-l="zh-Hant">最佳長編動畫電影</span><span data-l="zh-Hans">最佳长编动画电影</span></h2>
   </div>
   <div id="cat-animation" class="nominee-grid"></div>
 
@@ -358,24 +349,25 @@
     <div class="modal-info">
       <h3 id="modal-title" class="modal-movie-title"></h3>
       <div class="story-box">
-        <div id="modal-story" class="story-text"></div>
-        <div class="story-divider"></div>
-        <div id="modal-story-en" class="story-text-en"></div>
+        <div id="modal-story-ja" class="story-text" data-l="ja"></div>
+        <div id="modal-story-en" class="story-text story-text-en" data-l="en"></div>
+        <div id="modal-story-zh-Hant" class="story-text" data-l="zh-Hant"></div>
+        <div id="modal-story-zh-Hans" class="story-text" data-l="zh-Hans"></div>
       </div>
     </div>
   </div>
 </div>
 
 <footer class="site-footer">
-  <p class="footer-brand">文化映像賞 &nbsp;·&nbsp; <span class="en">Cultural Film Awards</span> &nbsp;·&nbsp; 文化影像獎</p>
+  <p class="footer-brand"><span data-l="ja">文化映像賞</span><span data-l="en">Cultural Film Awards</span><span data-l="zh-Hant">文化影像獎</span><span data-l="zh-Hans">文化影像奖</span> &nbsp;·&nbsp; <span class="en">CFA</span></p>
   <p>
-    <a href="../index.html">2026 第2回</a>
-    <a href="../2025/index.html">2025 Award Winners</a>
-    <a href="../2025/nominees.html">2025 Official Nominees</a>
+    <a href="../index.html">2026 · <span data-l="ja">第2回</span><span data-l="en">2nd Edition</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></a>
+    <a href="../2025/index.html">2025 · <span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></a>
+    <a href="../2025/nominees.html">2025 · <span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></a>
   </p>
-  <p class="footer-credit">Film poster images are provided by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
+  <p class="footer-credit"><span data-l="ja">映画ポスター画像の提供：</span><span data-l="en">Film poster images provided by </span><span data-l="zh-Hant">電影海報圖片來源：</span><span data-l="zh-Hans">电影海报图片来源：</span><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
   This product uses the TMDB API but is not endorsed or certified by TMDB.
-  Posters remain the property of their respective studios and distributors.</p>
+  <span data-l="ja">ポスターの権利は各製作・配給会社に帰属します。</span><span data-l="en">Posters remain the property of their respective studios and distributors.</span><span data-l="zh-Hant">海報版權歸各製作及發行公司所有。</span><span data-l="zh-Hans">海报版权归各制作及发行公司所有。</span></p>
 </footer>
 
 <script>
@@ -389,7 +381,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/baxwoU9dtzwDVm0RL2Ya61f6smT.jpg",
       synopsis_jp: "軍事政権下のブラジルで、連行された夫の行方を追う妻が、抑圧の中で希望を捨てず声を上げ続ける。実話に基づく力強いドラマ。",
-      synopsis_en: "In Brazil under the military dictatorship, a wife searches for the whereabouts of her husband who was taken away, continuing to raise her voice without losing hope amidst oppression. A powerful drama based on a true story."
+      synopsis_en: "In Brazil under the military dictatorship, a wife searches for the whereabouts of her husband who was taken away, continuing to raise her voice without losing hope amidst oppression. A powerful drama based on a true story.",
+      synopsis_zh: "在軍政府統治下的巴西，一名妻子追尋被帶走的丈夫下落，在壓迫之中始終不放棄希望、持續發聲。改編自真實故事的動人劇情片。",
+      synopsis_zhs: "在军政府统治下的巴西，一名妻子追寻被带走的丈夫下落，在压迫之中始终不放弃希望、持续发声。改编自真实故事的动人剧情片。"
     },
     {
       title: "ザ・ルーム・ネクスト・ドア (The Room Next Door)",
@@ -399,7 +393,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/4KBNgmgH2tQnVWA6dCvDiHG9ZiH.jpg",
       synopsis_jp: "重い病を抱える女性と最期を支えようとする旧友の数日間を描く静かなドラマ。寄り添う時間の尊さが胸に残る。",
-      synopsis_en: "A quiet drama depicting the final few days of a woman with a severe illness and an old friend who supports her. The preciousness of the time spent together remains in the heart."
+      synopsis_en: "A quiet drama depicting the final few days of a woman with a severe illness and an old friend who supports her. The preciousness of the time spent together remains in the heart.",
+      synopsis_zh: "描寫一名身患重病的女子，與想陪她走完最後一程的老友共度數日的靜謐劇情片。相伴時光的珍貴，久久留在心中。",
+      synopsis_zhs: "描写一名身患重病的女子，与想陪她走完最后一程的老友共度数日的静谧剧情片。相伴时光的珍贵，久久留在心中。"
     },
     {
       title: "校庭 (Playground)",
@@ -409,7 +405,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/lTAfmBEaTYyPf3bre8hdIYiE3RB.jpg",
       synopsis_jp: "人見知りの少女が学校生活で居場所を探す姿を描く繊細なドラマ。",
-      synopsis_en: "A delicate drama depicting a shy girl searching for her place in school life."
+      synopsis_en: "A delicate drama depicting a shy girl searching for her place in school life.",
+      synopsis_zh: "描寫怕生的少女在校園生活中尋找容身之處的細膩劇情片。",
+      synopsis_zhs: "描写怕生的少女在校园生活中寻找容身之处的细腻剧情片。"
     },
     {
       title: "けものがいる (The Beast)",
@@ -419,7 +417,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/bHsbuuvCNnBSwnQRgdlVYDf7rdm.jpg",
       synopsis_jp: "感情を消去することで仕事を得る近未来。浄化を選んだ女性は前世の記憶へと遡り、時代を越えて同じ男と出会う。愛と恐れのどちらを選ぶのかを問うSFドラマ。",
-      synopsis_en: "A near-future where getting a job requires erasing emotions. A woman who chose purification traces back past life memories and meets the same man across eras. A sci-fi drama asking whether to choose love or fear."
+      synopsis_en: "A near-future where getting a job requires erasing emotions. A woman who chose purification traces back past life memories and meets the same man across eras. A sci-fi drama asking whether to choose love or fear.",
+      synopsis_zh: "在必須抹除情感才能找到工作的近未來，選擇「淨化」的女子回溯前世記憶，跨越不同時代與同一名男子相遇。一部探問該選擇愛還是恐懼的科幻劇情片。",
+      synopsis_zhs: "在必须抹除情感才能找到工作的近未来，选择「净化」的女子回溯前世记忆，跨越不同时代与同一名男子相遇。一部探问该选择爱还是恐惧的科幻剧情片。"
     },
     {
       title: "ミステリアス・スキン (Mysterious Skin)",
@@ -429,7 +429,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/wgSwDqhl6Rt3cuSCwt5sNpPna3x.jpg",
       synopsis_jp: "1981年、リトルリーグの少年ブライアンとニールは、コーチからの虐待によって深い傷を負う。10年後、記憶を封じ宇宙人に誘拐されたと信じるブライアンと、過去に囚われながら生きるニール。やがて2人は再びつながり、長く閉ざされていた真実に向き合うことになる。",
-      synopsis_en: "1981, Little League boys Brian and Neil suffer deep wounds from abuse by their coach. 10 years later, Brian who sealed his memory and believes he was abducted by aliens, and Neil who lives while trapped by the past. Eventually the two connect again and face the long-closed truth."
+      synopsis_en: "1981, Little League boys Brian and Neil suffer deep wounds from abuse by their coach. 10 years later, Brian who sealed his memory and believes he was abducted by aliens, and Neil who lives while trapped by the past. Eventually the two connect again and face the long-closed truth.",
+      synopsis_zh: "1981年，少棒隊男孩布萊恩與尼爾因教練的虐待而留下深刻創傷。十年後，封存記憶、深信自己曾被外星人綁架的布萊恩，與困在過去中生活的尼爾再度相連，一同面對長久封閉的真相。",
+      synopsis_zhs: "1981年，少棒队男孩布莱恩与尼尔因教练的虐待而留下深刻创伤。十年后，封存记忆、深信自己曾被外星人绑架的布莱恩，与困在过去中生活的尼尔再度相连，一同面对长久封闭的真相。"
     },
 
     // --- 2. Social Issues ---
@@ -441,7 +443,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/baxwoU9dtzwDVm0RL2Ya61f6smT.jpg",
       synopsis_jp: "軍事政権下のブラジルで、連行された夫の行方を追う妻が、抑圧の中で希望を捨てず声を上げ続ける。実話に基づく力強いドラマ。",
-      synopsis_en: "In Brazil under the military dictatorship, a wife searches for the whereabouts of her husband who was taken away, continuing to raise her voice without losing hope amidst oppression. A powerful drama based on a true story."
+      synopsis_en: "In Brazil under the military dictatorship, a wife searches for the whereabouts of her husband who was taken away, continuing to raise her voice without losing hope amidst oppression. A powerful drama based on a true story.",
+      synopsis_zh: "在軍政府統治下的巴西，一名妻子追尋被帶走的丈夫下落，在壓迫之中始終不放棄希望、持續發聲。改編自真實故事的動人劇情片。",
+      synopsis_zhs: "在军政府统治下的巴西，一名妻子追寻被带走的丈夫下落，在压迫之中始终不放弃希望、持续发声。改编自真实故事的动人剧情片。"
     },
     {
       title: "ドマーニ！ 愛のことづて／まだ明日がある (C'è ancora domani／There's Still Tomorrow)",
@@ -451,7 +455,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/fnQ9jrRMK9GFnJA1pquaDxfXZyr.jpg",
       synopsis_jp: "暴力的な夫に耐える母が、届いた手紙をきっかけに未来へ踏み出す物語。",
-      synopsis_en: "A story of a mother enduring an abusive husband who takes a step toward the future triggered by a letter she receives."
+      synopsis_en: "A story of a mother enduring an abusive husband who takes a step toward the future triggered by a letter she receives.",
+      synopsis_zh: "忍受暴力丈夫的母親，因一封寄來的信而踏出邁向未來的一步。",
+      synopsis_zhs: "忍受暴力丈夫的母亲，因一封寄来的信而踏出迈向未来的一步。"
     },
     {
       title: "聖なるイチジクの種 (The Seed of the Sacred Fig)",
@@ -461,7 +467,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/rKKKbdDYASFSIwutjgBfab7Hl5v.jpg",
       synopsis_jp: "長年の忠勤を評価され昇進したイランの公務員イマン。しかし支給された拳銃が家庭から消え、妻や姉妹に疑いの目が向けられる。家族をむしばむ不信を描くサスペンス。",
-      synopsis_en: "Iman, an Iranian civil servant promoted for his long service. However, a supplied pistol disappears from his home, and suspicion falls on his wife and daughters. A suspense depicting distrust gnawing at a family."
+      synopsis_en: "Iman, an Iranian civil servant promoted for his long service. However, a supplied pistol disappears from his home, and suspicion falls on his wife and daughters. A suspense depicting distrust gnawing at a family.",
+      synopsis_zh: "因多年忠勤而獲得升遷的伊朗公務員伊曼，配發的手槍卻從家中消失，懷疑的目光落在妻子與女兒身上。描寫猜疑侵蝕家庭的懸疑片。",
+      synopsis_zhs: "因多年忠勤而获得升迁的伊朗公务员伊曼，配发的手枪却从家中消失，怀疑的目光落在妻子与女儿身上。描写猜疑侵蚀家庭的悬疑片。"
     },
 
     // --- 3. Visual & Aesthetic ---
@@ -473,7 +481,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/zygz0JMoPLlxim7ItD3cRpTMBuO.jpg",
       synopsis_jp: "50代を迎えた元人気女優が再生医療に手を出したことで予期せぬ事態を招く。名声と自己像の揺らぎを描く心理劇。",
-      synopsis_en: "A former star actress approaching her 50s turns to regenerative medicine, inviting unexpected consequences. A psychological drama depicting the wavering of fame and self-image."
+      synopsis_en: "A former star actress approaching her 50s turns to regenerative medicine, inviting unexpected consequences. A psychological drama depicting the wavering of fame and self-image.",
+      synopsis_zh: "年近五十的前當紅女星涉足再生醫療，引發意想不到的後果。描寫名聲與自我形象動搖的心理劇。",
+      synopsis_zhs: "年近五十的前当红女星涉足再生医疗，引发意想不到的后果。描写名声与自我形象动摇的心理剧。"
     },
     {
       title: "ラ・コシーナ / 厨房 (La Cocina)",
@@ -483,7 +493,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/5Hnlt0KY7OtYRLIDPaR4oDS3Ajo.jpg",
       synopsis_jp: "NYレストランの厨房で盗難疑惑が発生し、混沌の一日が始まる群像劇。",
-      synopsis_en: "A theft suspicion arises in the kitchen of a NY restaurant, starting a chaotic day for the ensemble cast."
+      synopsis_en: "A theft suspicion arises in the kitchen of a NY restaurant, starting a chaotic day for the ensemble cast.",
+      synopsis_zh: "紐約一家餐廳的廚房爆發竊盜疑雲，混亂的一天就此展開的群像劇。",
+      synopsis_zhs: "纽约一家餐厅的厨房爆发窃盗疑云，混乱的一天就此展开的群像剧。"
     },
     {
       title: "メイデン (The Maiden)",
@@ -493,7 +505,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/43j8vKhmbmcGRl8b971RQR7wEs4.jpg",
       synopsis_jp: "郊外に暮らす高校生カイルとコルトンは親友として夏を過ごしていたが、立入禁止の線路でカイルが事故に遭い、コルトンは深い喪失に沈む。彼は二人の思い出の渓谷に通うようになり、同時期に行方不明になった同級生ホイットニーの残した日記から、彼女の抱えていた苦悩を知ることになる。",
-      synopsis_en: "High school students Kyle and Colton were spending the summer as close friends living in the suburbs, but Kyle meets with an accident on forbidden railroad tracks, sinking Colton into deep loss. He begins visiting the ravine of their memories, and through a diary left by a classmate Whitney who went missing around the same time, learns of the suffering she held."
+      synopsis_en: "High school students Kyle and Colton were spending the summer as close friends living in the suburbs, but Kyle meets with an accident on forbidden railroad tracks, sinking Colton into deep loss. He begins visiting the ravine of their memories, and through a diary left by a classmate Whitney who went missing around the same time, learns of the suffering she held.",
+      synopsis_zh: "住在郊區的高中生凱爾與柯爾頓是共度夏天的好友，但凱爾在禁止進入的鐵軌上發生意外，柯爾頓陷入深深的失落。他開始前往兩人回憶中的溪谷，並從同一時期失蹤的同學惠特妮留下的日記裡，得知她曾承受的痛苦。",
+      synopsis_zhs: "住在郊区的高中生凯尔与柯尔顿是共度夏天的好友，但凯尔在禁止进入的铁轨上发生意外，柯尔顿陷入深深的失落。他开始前往两人回忆中的溪谷，并从同一时期失踪的同学惠特妮留下的日记里，得知她曾承受的痛苦。"
     },
 
     // --- 4. Gender & Body ---
@@ -505,7 +519,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/fnQ9jrRMK9GFnJA1pquaDxfXZyr.jpg",
       synopsis_jp: "暴力的な夫に耐える母が、届いた手紙をきっかけに未来へ踏み出す物語。",
-      synopsis_en: "A story of a mother enduring an abusive husband who takes a step toward the future triggered by a letter she receives."
+      synopsis_en: "A story of a mother enduring an abusive husband who takes a step toward the future triggered by a letter she receives.",
+      synopsis_zh: "忍受暴力丈夫的母親，因一封寄來的信而踏出邁向未來的一步。",
+      synopsis_zhs: "忍受暴力丈夫的母亲，因一封寄来的信而踏出迈向未来的一步。"
     },
     {
       title: "私たちが光と想うすべて (All We Imagine as Light)",
@@ -515,7 +531,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/eOiDN8szeZDlariWwiN3OzP87Js.jpg",
       synopsis_jp: "ムンバイで働く看護師プラバとアヌが、立ち退きを迫られた同僚を見送る旅に出る。海辺の村での経験を通じて、自分の人生を選び取ろうとするロードムービー。",
-      synopsis_en: "Nurse Prabha and Anu, working in Mumbai, go on a trip to see off a colleague facing eviction. A road movie about choosing one's own life through experiences in a seaside village."
+      synopsis_en: "Nurse Prabha and Anu, working in Mumbai, go on a trip to see off a colleague facing eviction. A road movie about choosing one's own life through experiences in a seaside village.",
+      synopsis_zh: "在孟買工作的護理師普拉芭與阿努，踏上旅程送別被迫搬離的同事。透過在海邊村落的經歷，試圖選擇自己人生的公路電影。",
+      synopsis_zhs: "在孟买工作的护理师普拉芭与阿努，踏上旅程送别被迫搬离的同事。透过在海边村落的经历，试图选择自己人生的公路电影。"
     },
     {
       title: "FEMME フェム (Femme)",
@@ -525,7 +543,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/ys0tzA5J0qW2mfMlrzJJdvipbmN.jpg",
       synopsis_jp: "ヘイトクライム被害に遭ったドラァグクイーンが、加害者の一人と再会し復讐か揺れる心理劇。",
-      synopsis_en: "A psychological drama where a drag queen who was a victim of a hate crime reunites with one of the perpetrators and wavers between revenge."
+      synopsis_en: "A psychological drama where a drag queen who was a victim of a hate crime reunites with one of the perpetrators and wavers between revenge.",
+      synopsis_zh: "遭受仇恨犯罪的變裝皇后，與加害者之一重逢，在復仇與否之間動搖的心理劇。",
+      synopsis_zhs: "遭受仇恨犯罪的变装皇后，与加害者之一重逢，在复仇与否之间动摇的心理剧。"
     },
 
     // --- 5. Documentary ---
@@ -537,7 +557,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/bCIkCxbwpE5lOLvslkgf63Nxf4D.jpg",
       synopsis_jp: "統合失調症の疑いを持つ姉を記録し続けた弟が、20年にわたり家族の痛みと向き合うドキュメンタリー。",
-      synopsis_en: "A documentary in which a younger brother, who kept recording his sister suspected of having schizophrenia, faces his family's pain over 20 years."
+      synopsis_en: "A documentary in which a younger brother, who kept recording his sister suspected of having schizophrenia, faces his family's pain over 20 years.",
+      synopsis_zh: "弟弟持續記錄疑似罹患思覺失調症的姊姊，歷時二十年直面家庭之痛的紀錄片。",
+      synopsis_zhs: "弟弟持续记录疑似罹患精神分裂症的姊姊，历时二十年直面家庭之痛的纪录片。"
     },
     {
       title: "キムズビデオ (Kim's Video)",
@@ -547,7 +569,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/rqMNKFY5RpbavDAiPd3jgNzd6fP.jpg",
       synopsis_jp: "NYの名物ビデオ店コレクションの奪還に挑む映画愛溢れるドキュメント。",
-      synopsis_en: "A documentary overflowing with love for cinema, taking on the challenge of reclaiming the collection of a famous NY video store."
+      synopsis_en: "A documentary overflowing with love for cinema, taking on the challenge of reclaiming the collection of a famous NY video store.",
+      synopsis_zh: "挑戰奪回紐約傳奇錄影帶店收藏、洋溢電影之愛的紀錄片。",
+      synopsis_zhs: "挑战夺回纽约传奇录像带店收藏、洋溢电影之爱的纪录片。"
     },
 
     // --- 6. Experimental ---
@@ -559,7 +583,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/tZWz3jjrRWBA8va6NYEpANNCtQD.jpg",
       synopsis_jp: "深夜番組に没頭する少年が、自分の存在と向き合い始める青春物語。孤独と成長が繊細に描かれる。",
-      synopsis_en: "A youth story about a boy obsessed with a late-night show who begins to face his own existence. Loneliness and growth are delicately depicted."
+      synopsis_en: "A youth story about a boy obsessed with a late-night show who begins to face his own existence. Loneliness and growth are delicately depicted.",
+      synopsis_zh: "沉迷於深夜電視節目的少年，開始面對自身存在的青春故事。細膩描繪孤獨與成長。",
+      synopsis_zhs: "沉迷于深夜电视节目的少年，开始面对自身存在的青春故事。细腻描绘孤独与成长。"
     },
     {
       title: "蟲 (Insects / Hmyz)",
@@ -570,6 +596,8 @@
       image: "https://image.tmdb.org/t/p/original/49f7MXGPrTiewMRvHJxsqP2yXPA.jpg",
       synopsis_jp: "チャペック兄弟の有名な戯曲『虫の生活』の第二幕「捕食生物たち」に取り組む、小さな町のアマチュア劇団。遅刻や欠席するメンバーたちのやる気の無さに、コオロギ役兼任の演出家は怒りが収まらない。そしてやはりコオロギ役を務める彼の妻ルージェナはハチ役の男と明らかに不倫中……。不穏な空気でリハーサルが進むなか、やがて劇の展開と役者たちの行動が交錯し、ついに舞台に惨劇が訪れる！",
       synopsis_en: "A small town amateur theater troupe tackling the second act 'The Parasites' of the Capek brothers' famous play 'The Insect Play'. Amidst the members' lack of motivation with lateness and absences, the director also playing the cricket is furious. And his wife, also playing a cricket, is clearly having an affair with the man playing the fly... As the rehearsal proceeds in a disquieting atmosphere, eventually the play's development and the actors' actions intersect, and finally a tragedy visits the stage!",
+      synopsis_zh: "小鎮的業餘劇團正在排練恰佩克兄弟名劇《昆蟲的生活》第二幕〈掠食者〉。面對團員遲到、缺席的散漫態度，兼演蟋蟀的導演怒不可遏；同樣飾演蟋蟀的妻子露熱娜，顯然正與飾演蜂的男子偷情……排練在不安的氣氛中持續，戲中情節與演員的行動終於交錯，悲劇降臨舞台！",
+      synopsis_zhs: "小镇的业余剧团正在排练恰佩克兄弟名剧《昆虫的生活》第二幕〈掠食者〉。面对团员迟到、缺席的散漫态度，兼演蟋蟀的导演怒不可遏；同样饰演蟋蟀的妻子露热娜，显然正与饰演蜂的男子偷情……排练在不安的气氛中持续，戏中情节与演员的行动终于交错，悲剧降临舞台！",
       manual_trailer: "https://www.youtube.com/results?search_query=Jan+Svankmajer+Insects+trailer"
     },
 
@@ -582,7 +610,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/2OAYHObh12cRuwoGMCqsGVEF8gQ.jpg",
       synopsis_jp: "記憶を失った美女と女優志望の少女が迷宮的な謎に巻き込まれるスリラー。",
-      synopsis_en: "A thriller in which a beauty who lost her memory and a girl aspiring to be an actress get caught up in a labyrinthine mystery."
+      synopsis_en: "A thriller in which a beauty who lost her memory and a girl aspiring to be an actress get caught up in a labyrinthine mystery.",
+      synopsis_zh: "失去記憶的美女與立志成為演員的少女，捲入迷宮般謎團的驚悚片。",
+      synopsis_zhs: "失去记忆的美女与立志成为演员的少女，卷入迷宫般谜团的惊悚片。"
     },
     {
       title: "牯嶺街少年殺人事件 (A Brighter Summer Day)",
@@ -592,7 +622,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/76mMBmxmDap1gBHC443A6xJf4Su.jpg",
       synopsis_jp: "1960年代台北。夜間中学に通う少年が、不良グループや少女との出会い、抗争に巻き込まれる中で暴力に向かっていく。青春の行き場のなさを描く群像劇。",
-      synopsis_en: "1960s Taipei. A boy attending night school turns to violence amidst encounters with delinquent groups and a girl, and getting caught up in conflicts. An ensemble drama depicting the lack of outlet for youth."
+      synopsis_en: "1960s Taipei. A boy attending night school turns to violence amidst encounters with delinquent groups and a girl, and getting caught up in conflicts. An ensemble drama depicting the lack of outlet for youth.",
+      synopsis_zh: "1960年代的台北。就讀夜間部的少年，在與幫派少年及少女相遇、捲入衝突的過程中，逐步走向暴力。描繪青春無處可去的群像劇。",
+      synopsis_zhs: "1960年代的台北。就读夜间部的少年，在与帮派少年及少女相遇、卷入冲突的过程中，逐步走向暴力。描绘青春无处可去的群像剧。"
     },
 
     // --- 8. Animation ---
@@ -604,7 +636,9 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/zME0Ul0w48MKkYBnFRn40M5qgLh.jpg",
       synopsis_jp: "大洪水で街が沈む世界を旅する猫と動物たちが、思いがけない冒険の中で絆を育む物語。試練を越えながら未来を切り開こうとする姿を描く。",
-      synopsis_en: "In a world where cities are submerged by a great flood, a cat and other animals travel together. A story of bonding through unexpected adventures, depicting the struggle to carve out a future while overcoming trials."
+      synopsis_en: "In a world where cities are submerged by a great flood, a cat and other animals travel together. A story of bonding through unexpected adventures, depicting the struggle to carve out a future while overcoming trials.",
+      synopsis_zh: "在大洪水淹沒城市的世界裡，一隻貓與其他動物結伴旅行，在意想不到的冒險中培養羈絆，描繪牠們克服考驗、開創未來的故事。",
+      synopsis_zhs: "在大洪水淹没城市的世界里，一只猫与其他动物结伴旅行，在意想不到的冒险中培养羁绊，描绘牠们克服考验、开创未来的故事。"
     },
     {
       title: "ロボット・ドリームズ (Robot Dreams)",
@@ -614,12 +648,24 @@
       status: "Nominee",
       image: "https://image.tmdb.org/t/p/original/43ZVm39EmBxru66yWzfQSnTf3Hc.jpg",
       synopsis_jp: "孤独な犬とロボットが友情を育む、切なく温かなアニメーション。",
-      synopsis_en: "A lonely dog and a robot nurture a friendship in this sad yet warm animation."
+      synopsis_en: "A lonely dog and a robot nurture a friendship in this sad yet warm animation.",
+      synopsis_zh: "孤單的狗與機器人之間萌生友誼，令人揪心又溫暖的動畫。",
+      synopsis_zhs: "孤单的狗与机器人之间萌生友谊，令人揪心又温暖的动画。"
     }
   ];
 
   function escapeAttr(str) {
     return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  const COUNTRY = {"Belgium": ["ベルギー", "比利時", "比利时"], "Brazil": ["ブラジル", "巴西", "巴西"], "France": ["フランス", "法國", "法国"], "Canada": ["カナダ", "加拿大", "加拿大"], "Italy": ["イタリア", "義大利", "意大利"], "Japan": ["日本", "日本", "日本"], "Czech Republic": ["チェコ", "捷克", "捷克"], "Czech": ["チェコ", "捷克", "捷克"], "USA": ["アメリカ", "美國", "美国"], "Spain": ["スペイン", "西班牙", "西班牙"], "UK": ["イギリス", "英國", "英国"], "Mexico": ["メキシコ", "墨西哥", "墨西哥"], "India": ["インド", "印度", "印度"], "Iran": ["イラン", "伊朗", "伊朗"], "Germany": ["ドイツ", "德國", "德国"], "Slovakia": ["スロバキア", "斯洛伐克", "斯洛伐克"], "Taiwan": ["台湾", "台灣", "台湾"], "Latvia": ["ラトビア", "拉脫維亞", "拉脱维亚"]};
+  function L4(ja, en, zht, zhs) {
+    return `<span data-l="ja">${ja}</span><span data-l="en">${en}</span><span data-l="zh-Hant">${zht}</span><span data-l="zh-Hans">${zhs}</span>`;
+  }
+  function countryL(str) {
+    const parts = str.split(/\s*\/\s*/);
+    const pick = i => parts.map(c => (COUNTRY[c] || [c, c, c])[i]);
+    return L4(pick(0).join('・'), parts.join(' / '), pick(1).join('、'), pick(2).join('、'));
   }
 
   function renderNominees(categoryName, containerId) {
@@ -646,15 +692,17 @@
         <div class="movie-card"
              data-story="${escapeAttr(storyJp)}"
              data-story-en="${escapeAttr(storyEn)}"
+             data-story-zh-hant="${escapeAttr(movie.synopsis_zh || storyEn)}"
+             data-story-zh-hans="${escapeAttr(movie.synopsis_zhs || storyEn)}"
              data-title="${escapeAttr(movie.title)}"
              data-image="${escapeAttr(movie.image)}">
           <div class="poster-container" onclick="openModal(this)">
             <img src="${escapeAttr(movie.image)}" alt="${escapeAttr(movie.title)}">
           </div>
           <div class="movie-title-box">${titleHTML}</div>
-          <a href="${escapeAttr(trailerLink)}" target="_blank" rel="noopener noreferrer" class="trailer-btn">▶ Trailer</a>
+          <a href="${escapeAttr(trailerLink)}" target="_blank" rel="noopener noreferrer" class="trailer-btn">▶ ${L4("予告編", "Trailer", "預告片", "预告片")}</a>
           <p class="director-name">${movie.director}</p>
-          <p class="country-tag">${movie.country}</p>
+          <p class="country-tag">${countryL(movie.country)}</p>
         </div>
       `;
     });
@@ -664,8 +712,10 @@
     const card = element.closest('.movie-card');
     document.getElementById('modal-title').innerText = card.getAttribute('data-title');
     document.getElementById('modal-img').src = card.getAttribute('data-image');
-    document.getElementById('modal-story').innerText = card.getAttribute('data-story');
+    document.getElementById('modal-story-ja').innerText = card.getAttribute('data-story');
     document.getElementById('modal-story-en').innerText = card.getAttribute('data-story-en');
+    document.getElementById('modal-story-zh-Hant').innerText = card.getAttribute('data-story-zh-hant');
+    document.getElementById('modal-story-zh-Hans').innerText = card.getAttribute('data-story-zh-hans');
     document.getElementById('movie-modal').style.display = 'flex';
   }
 
