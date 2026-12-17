@@ -81,8 +81,12 @@
   .hero {
     position: relative;
     text-align: center;
-    padding: 115px 20px 120px;
-    min-height: 470px;
+    /* Keep the banner at the artwork's own 8:3 shape so nothing is cropped on wide screens */
+    height: max(400px, 37.5vw);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 20px 4%;
     /* 2nd edition (2026) artwork: an editorial collage of the year's news, politics, climate and AI */
     background: url('images/hero.jpg') center center / cover no-repeat;
     background-color: #f1ece2;
@@ -362,7 +366,7 @@
     }
     .nav-links.open { display: flex; }
 
-    .hero { min-height: 400px; padding: 95px 18px 110px; }
+    .hero { padding: 0 18px 40px; }
     .hero-title-jp { font-size: 26px; letter-spacing: 2px; }
   }
 
