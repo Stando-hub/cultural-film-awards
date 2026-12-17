@@ -351,11 +351,12 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0) 35%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 65%, transparent 100%);
-  background-size: 40% 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,1) 50%, rgba(255,255,255,0) 70%, transparent 100%);
+  background-size: 45% 100%;
+  filter: drop-shadow(0 0 3px rgba(255,255,255,0.8));
   background-repeat: no-repeat;
-  animation: cfa-sweep 7s ease-in-out infinite;
+  animation: cfa-sweep 5s ease-in-out infinite;
   pointer-events: none;
 }
 /* and a very faint sheen drifts across the bar */
@@ -363,7 +364,7 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.045) 50%, transparent 60%);
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.08) 50%, transparent 62%);
   background-size: 250% 100%;
   animation: cfa-sheen 11s linear infinite;
   pointer-events: none;
@@ -457,38 +458,32 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
 .hero-about [data-l="en"] { font-family: var(--font-en); font-size: 16px; letter-spacing: 2px; }
 
 /* ---------- banner animation: the year keeps passing between scripts ---------- */
+/* 4 phases x 4s = 16s cycle. Delays are written out per phase (no calc/var) for older phone browsers. */
 .hero-art--tall { display: none; }
-.hero--2026 .gl {
-  opacity: 0;
-  animation: cfa-cycle 24s linear infinite;
-  animation-delay: calc(var(--p) * 6s - 24s);
-}
-.hero--2026 .gl .draw {
-  stroke-dasharray: 3200;
-  animation: cfa-draw 24s ease-out infinite;
-  animation-delay: calc(var(--p) * 6s - 24s);
-}
-.hero--2026 .gl .fill {
-  animation: cfa-fill 24s ease-out infinite;
-  animation-delay: calc(var(--p) * 6s - 24s);
-}
-.hero-art .echo { animation: cfa-drift 9s ease-in-out infinite alternate; }
-.hero-art .e2 { animation-duration: 13s; animation-direction: alternate-reverse; }
-@keyframes cfa-cycle { 0% { opacity: 0; } 4% { opacity: 1; } 21% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes cfa-draw  { 0% { stroke-dashoffset: 3200; } 13% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
-@keyframes cfa-fill  { 0%, 6% { opacity: 0; } 14% { opacity: 0.15; } 100% { opacity: 0.15; } }
-@keyframes cfa-drift { from { transform: translate(-10px, -6px); } to { transform: translate(12px, 8px); } }
+.hero--2026 .gl { opacity: 0; animation: cfa-cycle 16s linear infinite; }
+.hero--2026 .gl .draw { stroke-dasharray: 3200; animation: cfa-draw 16s ease-out infinite; }
+.hero--2026 .gl .fill { animation: cfa-fill 16s ease-out infinite; }
+.hero--2026 .gl.p0, .hero--2026 .gl.p0 .draw, .hero--2026 .gl.p0 .fill { animation-delay: -16s; }
+.hero--2026 .gl.p1, .hero--2026 .gl.p1 .draw, .hero--2026 .gl.p1 .fill { animation-delay: -12s; }
+.hero--2026 .gl.p2, .hero--2026 .gl.p2 .draw, .hero--2026 .gl.p2 .fill { animation-delay: -8s; }
+.hero--2026 .gl.p3, .hero--2026 .gl.p3 .draw, .hero--2026 .gl.p3 .fill { animation-delay: -4s; }
+.hero-art .echo { animation: cfa-drift 7s ease-in-out infinite alternate; }
+.hero-art .e2 { animation-duration: 10s; animation-direction: alternate-reverse; }
+@keyframes cfa-cycle { 0% { opacity: 0; } 5% { opacity: 1; } 21% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes cfa-draw  { 0% { stroke-dashoffset: 3200; } 15% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
+@keyframes cfa-fill  { 0%, 7% { opacity: 0; } 16% { opacity: 0.15; } 100% { opacity: 0.15; } }
+@keyframes cfa-drift { from { transform: translate(-12px, -8px); } to { transform: translate(14px, 10px); } }
 
 /* archive banner: drawn once, then still */
 .hero--archive .gl-static .draw { stroke-dasharray: 3200; animation: cfa-draw-once 3.2s ease-out both; }
 @keyframes cfa-draw-once { from { stroke-dashoffset: 3200; } to { stroke-dashoffset: 0; } }
 
+/* "Reduce motion" on the device: no movement, but the scripts still cross-fade gently */
 @media (prefers-reduced-motion: reduce) {
-  .hero--2026 .gl, .hero--2026 .gl .draw, .hero--2026 .gl .fill, .hero-art .echo,
-  .hero--archive .gl-static .draw, .site-nav::after, .site-nav::before { animation: none !important; }
-  .hero--2026 .gl { opacity: 0; }
-  .hero--2026 .gl.p0 { opacity: 1; }
-  .hero--2026 .gl .draw { stroke-dasharray: none; }
+  .hero--2026 .gl .draw { animation: none; stroke-dasharray: none; }
+  .hero--2026 .gl .fill { animation: none; opacity: 0.15; }
+  .hero-art .echo, .hero--archive .gl-static .draw { animation: none !important; stroke-dasharray: none; }
+  .site-nav::before { animation: none; }
 }
 
 /* ---------- small screens ---------- */
