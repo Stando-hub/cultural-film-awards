@@ -16,8 +16,7 @@ export async function kick(env, origin, items) {
 // one step: look up one film, rebuild the list, and hand on to the next step
 export async function fillStep(env, origin) {
   await ensureTable(env);
-  const row = await env.DB.prepare('SELECT json FROM pub_cache WHERE id = 1').first();
-  const items = row ? JSON.parse(row.json).items : (await build(env)).items;
+  const items = (await build(env)).items; // always refresh the public list first (repairs a missed update)
   const it = await nextPending(env, items);
   if (!it) return;
   await enrichOne(env, it);
@@ -41,7 +40,11 @@ async function build(env) {
     let row = null;
     try { row = await env.DB.prepare('SELECT json FROM film_pages WHERE instr(json, ?) > 0 LIMIT 1').bind('"t":' + JSON.stringify(t)).first(); } catch (e) {}
     if (!row) continue;
-    const f = JSON.parse(row.json).find(x => x.t === t);
+    // parse only this film's record, not the whole page (keeps CPU low when many films are published at once)
+    const j = row.json, at = j.indexOf('"t":' + JSON.stringify(t)), a = j.lastIndexOf('{"id":', at), b = j.indexOf('}', at);
+    let f = null;
+    try { f = a >= 0 && b > at ? JSON.parse(j.slice(a, b + 1)) : null; } catch (e) {}
+    if (!f || f.t !== t) { try { f = JSON.parse(j).find(x => x.t === t); } catch (e) { f = null; } }
     if (f) info.set(t, f);
   }
   for (const i of items) {

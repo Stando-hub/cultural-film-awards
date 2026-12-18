@@ -11,7 +11,12 @@ export async function onRequestGet({ request, env, waitUntil }) {
   let row = null;
   try { row = await env.DB.prepare('SELECT json FROM pub_cache WHERE id = 1').first(); } catch (e) {}
   if (!row) return new Response(JSON.stringify(await buildPublic(env, url.origin)), { headers });
-  // a visit also restarts the look-up if something is still waiting (e.g. a failed attempt from yesterday)
-  waitUntil(kick(env, url.origin, JSON.parse(row.json).items).catch(() => {}));
+  // a visit also restarts the look-up if something is still waiting, and repairs the list if a submission's update was missed
+  const cached = JSON.parse(row.json);
+  waitUntil((async () => {
+    const n = await env.DB.prepare('SELECT COUNT(DISTINCT cat_no || char(31) || film) AS n FROM entries WHERE deleted_at IS NULL').first();
+    if (n && n.n > cached.items.length) await fetch(url.origin + '/api/nominations?fill=' + Date.now());
+    else await kick(env, url.origin, cached.items);
+  })().catch(() => {}));
   return new Response(row.json, { headers });
 }
