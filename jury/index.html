@@ -20,6 +20,8 @@
   .brand small { font-family: var(--en); font-weight: 500; letter-spacing: 2px; margin-left: 8px; color: #9aa3b2; font-size: 14px; }
   header.top a.home { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; }
   header.top a.back { color: #fff; text-decoration: none; font-size: 12px; letter-spacing: 1px; border: 1px solid rgba(255,255,255,.35); padding: 6px 12px; border-radius: 999px; transition: background .2s, border-color .2s; }
+  header.top a.back .sm { display: none; }
+  .brand { white-space: nowrap; }
   header.top a.back:hover { background: rgba(255,255,255,.1); border-color: #fff; }
   .who { margin-left: auto; font-size: 12px; color: #c4cad4; letter-spacing: .5px; }
   .who a { color: #c4cad4; margin-left: 12px; }
@@ -89,7 +91,7 @@
   @media (max-width: 760px) { .nf-row { grid-template-columns: 1fr; } .nf-row .more { grid-column: 1; } .nf-name input.f { width: 100%; } }
   [hidden] { display: none !important; }
   @media (max-width: 760px) {
-    .who { display: none; } header.top .brand small { display: none; } header.top a.back { margin-left: auto; font-size: 11px; padding: 5px 10px; }
+    .who { display: none; } header.top .brand small { display: none; } header.top a.back { margin-left: auto; font-size: 12px; padding: 5px 12px; } header.top a.back .lg { display: none; } header.top a.back .sm { display: inline; }
     table, tbody, tr, td { display: block; } thead { display: none; }
     tr { border-bottom: 1px solid #ece8df; padding: 8px 0; } td { border: 0; padding: 4px 12px; }
     .tools { margin-left: 0; width: 100%; }
@@ -103,7 +105,7 @@
 <body>
 <header class="top">
   <a class="home" href="/" title="公式サイト · 官方網站 · Official site"><img src="../images/logo.svg" alt=""><span class="brand">文化映像賞<small>CFA</small></span></a>
-  <a class="back" href="/">← 公式サイトへ戻る · 返回官網 · Back to site</a>
+  <a class="back" href="/"><span class="lg">← 公式サイトへ戻る · 返回官網 · Back to site</span><span class="sm">← 官網 · Site</span></a>
   <span class="who" id="who"></span>
 </header>
 
