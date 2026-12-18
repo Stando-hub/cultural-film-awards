@@ -94,6 +94,15 @@
   .nf-deadline .cd { margin-left: auto; font-family: "Courier New", monospace; font-size: 15px; }
   .nf-closed { background: #fff; border: 2px solid var(--ink); padding: 26px 22px; text-align: center; margin-bottom: 22px; line-height: 1.9; }
   .nf-closed b { display: block; font-family: var(--jp); font-size: 18px; letter-spacing: 3px; margin-bottom: 4px; }
+  .join { max-width: 520px; margin: 30px auto; background: #fff; border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 28px 28px 24px; text-align: left; color: var(--ink); }
+  .join h2 { margin: 0 0 8px; font-family: var(--jp); font-size: 19px; letter-spacing: 3px; }
+  .join p { margin: 0 0 16px; font-size: 13px; line-height: 1.8; color: #4a463f; }
+  .join label { display: block; font-size: 12px; letter-spacing: 1px; color: var(--mute); margin: 12px 0 4px; }
+  .join .go { margin-top: 18px; font: inherit; font-size: 15px; letter-spacing: 2px; padding: 11px 24px; background: var(--ink); color: #fff; border: 0; cursor: pointer; width: 100%; }
+  .join .go:disabled { opacity: .5; }
+  .join .msg { margin-top: 12px; font-size: 13px; min-height: 1em; }
+  .join .msg.err { color: #a12a1a; }
+  .join .meta { margin-top: 14px; font-size: 11px; color: var(--mute); }
   [hidden] { display: none !important; }
   @media (max-width: 760px) {
     .who { display: none; } header.top .brand small { display: none; } header.top a.back { margin-left: auto; font-size: 12px; padding: 5px 12px; } header.top a.back .lg { display: none; } header.top a.back .sm { display: inline; }
@@ -129,6 +138,7 @@
       <button class="tab" role="tab" data-tab="cats" aria-selected="false">部門別 · By category</button>
       <button class="tab" role="tab" data-tab="letters" aria-selected="false">推薦書 · Letters</button>
       <button class="tab" role="tab" data-tab="votes" aria-selected="false">最終投票 · Final votes</button>
+      <button class="tab" role="tab" data-tab="jurors" aria-selected="false">評審名單 · Jurors</button>
       <div class="tools">
         <button class="btn" id="csv" type="button">CSV ダウンロード</button>
         <button class="btn" type="button" onclick="window.print()">印刷 · Print</button>
@@ -139,6 +149,7 @@
     <section id="cats" hidden></section>
     <section id="letters" hidden></section>
     <section id="votes" hidden></section>
+    <section id="jurors" hidden></section>
   </div>
 </main>
 
@@ -152,16 +163,57 @@ let DATA = null, ALL = [];
 
 function load() {
   return fetch('/jury/api', { credentials: 'same-origin', cache: 'no-store' })
-    .then(r => r.status === 401 ? Promise.reject('auth') : r.ok ? r.json() : Promise.reject('http'))
+    .then(r => r.status === 401 ? Promise.reject('auth')
+      : r.status === 403 ? r.json().then(j => Promise.reject(j.error === 'not_registered' ? { join: j } : 'http'))
+      : r.ok ? r.json() : Promise.reject('http'))
     .then(d => { DATA = d; render(); })
     .catch(e => {
       document.getElementById('state').hidden = false;
+      if (e && e.join) { showJoin(e.join); return; }
       document.getElementById('state').innerHTML = e === 'auth'
         ? 'ログインが必要です。<a href="./">再読み込み</a>してください。<br>Please sign in — <a href="./">reload this page</a>.'
         : '記録を読み込めませんでした。この頁は cultural-film-awards.pages.dev/jury/ でのみ利用できます。<br>Records could not be loaded. This page works only at cultural-film-awards.pages.dev/jury/.';
     });
 }
 load();
+
+function showJoin(j) {
+  document.getElementById('app').hidden = true;
+  document.getElementById('who').innerHTML = esc(j.user) + ' <a href="/cdn-cgi/access/logout">ログアウト</a>';
+  const locked = j.tries_left <= 0;
+  const st = document.getElementById('state');
+  st.innerHTML = `<div class="join">
+    <h2>評審登記 · 評審登記 · Jury registration</h2>
+    <p>初回のみ、評審グループで共有された<b>評審パスコード</b>を入力してください。<br>
+       首次登入請輸入評審群組內公布的<b>評審通行碼</b>，完成登記後即可使用。<br>
+       First time only: enter the jury passcode shared in the jury group.</p>
+    ${locked ? '<p class="msg err">入力回数の上限に達しました。· 已超過輸入次數上限，請在群組內聯絡主辦單位。· Too many attempts — please contact the organiser.</p>' : `
+    <label for="jName">お名前 · 姓名 · Your name</label><input class="f" id="jName" maxlength="60" autocomplete="name">
+    <label for="jCode">評審パスコード · 評審通行碼 · Jury passcode</label><input class="f" id="jCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CFA-XXXXXX">
+    <button type="button" class="go" id="jGo">登記する · 完成登記 · Register</button>
+    <div class="msg" id="jMsg"></div>
+    <div class="meta">ログイン中 · 目前登入：${esc(j.user)} · 残り ${j.tries_left} 回 · 剩餘 ${j.tries_left} 次</div>`}
+  </div>`;
+  const go = document.getElementById('jGo');
+  if (!go) return;
+  const submit = async () => {
+    const msg = document.getElementById('jMsg'), code = document.getElementById('jCode').value.trim();
+    if (!code) { msg.className = 'msg err'; msg.textContent = 'パスコードを入力してください。· 請輸入通行碼。'; return; }
+    go.disabled = true; msg.className = 'msg'; msg.textContent = '確認中… · 確認中…';
+    try {
+      const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'join', passcode: code, name: document.getElementById('jName').value.trim() }) });
+      const d = await r.json();
+      if (d.ok) { try { localStorage.setItem('cfa-jury-name', document.getElementById('jName').value.trim()); } catch (e) {} st.innerHTML = '登記完了 · 登記完成 ✓'; load(); return; }
+      if (d.error === 'locked' || d.tries_left === 0) { showJoin({ user: j.user, tries_left: 0 }); return; }
+      msg.className = 'msg err'; msg.textContent = `パスコードが違います（残り ${d.tries_left} 回）· 通行碼錯誤（剩餘 ${d.tries_left} 次）· Wrong passcode`;
+      document.querySelector('.join .meta').textContent = `ログイン中 · 目前登入：${j.user} · 残り ${d.tries_left} 回 · 剩餘 ${d.tries_left} 次`;
+    } catch (e) { msg.className = 'msg err'; msg.textContent = '通信エラー · 連線錯誤，請再試一次。'; }
+    finally { go.disabled = false; }
+  };
+  go.addEventListener('click', submit);
+  document.getElementById('jCode').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+}
 
 function groupFilms(list) {
   const groups = [];
@@ -233,6 +285,11 @@ function render() {
     ? `<table><thead><tr><th>部門</th><th>作品</th><th>審査員</th><th>コメント</th><th>日付</th></tr></thead><tbody>` +
       d.votes.map(v => `<tr><td><span class="cat">${pad(v.cat_no)}</span> ${esc(CATS[v.cat_no - 1])}</td><td class="t-jp">${esc(v.film_jp)}</td><td><span class="who-tag">${esc(v.juror)}</span></td><td class="reason">${esc(v.comment)}</td><td>${esc(v.voted_at)}</td></tr>`).join('') + `</tbody></table>`
     : '<div class="empty">最終投票の記録はまだありません。投票が始まり次第ここに記録されます。<br>No final votes recorded yet.</div>';
+
+  // jurors
+  const js = d.jurors || [];
+  document.getElementById('jurors').innerHTML = `<table><thead><tr><th>#</th><th>お名前 · 姓名 · Name</th>${d.admin ? '<th>Email</th><th>登記方法</th>' : ''}<th>登記日時 · Registered</th></tr></thead><tbody>` +
+    js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? '管理者' : '通行碼'}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + `</tbody></table>`;
 
   renderForm();
   document.getElementById('state').hidden = true;
@@ -337,7 +394,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('.tab'); if (!t) return; e.stopPropagation();
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b === t));
-  ['nominate', 'films', 'cats', 'letters', 'votes'].forEach(id => document.getElementById(id).hidden = id !== t.dataset.tab);
+  ['nominate', 'films', 'cats', 'letters', 'votes', 'jurors'].forEach(id => document.getElementById(id).hidden = id !== t.dataset.tab);
 });
 document.getElementById('csv').addEventListener('click', () => {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';

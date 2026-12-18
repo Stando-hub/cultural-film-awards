@@ -39,6 +39,17 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
 });
 
+const MAX_JOIN_TRIES = 5;
+async function isJuror(env, email) {
+  return !!(await env.DB.prepare('SELECT 1 FROM jurors WHERE email = ?').bind(email).first());
+}
+function safeEqual(a, b) {
+  a = String(a || '').trim().toUpperCase(); b = String(b || '').trim().toUpperCase();
+  if (!a || !b || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
 async function auth(request, env) {
   try { return await verifyAccess(request, env); } catch (e) { return null; }
 }
@@ -46,6 +57,10 @@ async function auth(request, env) {
 export async function onRequestGet({ request, env }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
+  if (!(await isJuror(env, user))) {
+    const t = await env.DB.prepare('SELECT COUNT(*) AS n FROM join_attempts WHERE email = ? AND ok = 0').bind(user).first();
+    return json({ error: 'not_registered', user, tries_left: Math.max(0, MAX_JOIN_TRIES - (t ? t.n : 0)) }, 403);
+  }
   const all = sql => env.DB.prepare(sql).all().then(r => r.results);
   const [letters, nominations, pending, votes, entries, me] = await Promise.all([
     all('SELECT * FROM letters ORDER BY submitted, id'),
@@ -55,7 +70,10 @@ export async function onRequestGet({ request, env }) {
     all('SELECT e.id, e.email, COALESCE(NULLIF(e.name, \'\'), j.name, e.email) AS name, e.cat_no, e.film, e.film_orig, e.reason, e.created_at FROM entries e LEFT JOIN judges j ON j.email = e.email WHERE e.deleted_at IS NULL ORDER BY e.cat_no, e.id'),
     env.DB.prepare('SELECT name FROM judges WHERE email = ?').bind(user).first(),
   ]);
-  return json({ user, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries, generated: new Date().toISOString() });
+  const isAdmin = user === env.JURY_ADMIN;
+  const jurors = await all('SELECT j.email, COALESCE(j.name, g.name) AS name, j.registered_at, j.via FROM jurors j LEFT JOIN judges g ON g.email = j.email ORDER BY j.registered_at');
+  const jurorList = jurors.map(j => isAdmin ? j : { name: j.name || '—', registered_at: j.registered_at });
+  return json({ user, admin: isAdmin, jurors: jurorList, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries, generated: new Date().toISOString() });
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -69,9 +87,29 @@ export async function onRequestPost({ request, env }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
   if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
-  if (!nominationsOpen()) return json({ error: 'closed' }, 403);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+
+  // Self-registration with the jury passcode
+  if (body.action === 'join') {
+    if (await isJuror(env, user)) return json({ ok: true, already: true });
+    const t = await env.DB.prepare('SELECT COUNT(*) AS n FROM join_attempts WHERE email = ? AND ok = 0').bind(user).first();
+    const fails = t ? t.n : 0;
+    if (fails >= MAX_JOIN_TRIES) return json({ error: 'locked', tries_left: 0 }, 429);
+    const now = new Date().toISOString();
+    const good = !!env.JURY_PASSCODE && safeEqual(body.passcode, env.JURY_PASSCODE);
+    await env.DB.prepare('INSERT INTO join_attempts (email, ok, at) VALUES (?, ?, ?)').bind(user, good ? 1 : 0, now).run();
+    if (!good) return json({ error: 'wrong_passcode', tries_left: Math.max(0, MAX_JOIN_TRIES - fails - 1) }, 403);
+    const name = clean(body.name, 60) || null;
+    await env.DB.batch([
+      env.DB.prepare('INSERT OR IGNORE INTO jurors (email, name, registered_at, via) VALUES (?, ?, ?, ?)').bind(user, name, now, 'passcode'),
+      ...(name ? [env.DB.prepare('INSERT INTO judges (email, name, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at').bind(user, name, now)] : []),
+    ]);
+    return json({ ok: true });
+  }
+
+  if (!(await isJuror(env, user))) return json({ error: 'not_registered' }, 403);
+  if (!nominationsOpen()) return json({ error: 'closed' }, 403);
   const name = clean(body.name, 60);
   const items = (Array.isArray(body.items) ? body.items : []).slice(0, 200)
     .map(i => ({ cat: parseInt(i.cat_no, 10), film: clean(i.film, 200), orig: clean(i.film_orig, 200), reason: String(i.reason ?? '').replace(/\u0000/g, '').trim().slice(0, 3000) }))
@@ -90,6 +128,7 @@ export async function onRequestDelete({ request, env }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
   if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
+  if (!(await isJuror(env, user))) return json({ error: 'not_registered' }, 403);
   if (!nominationsOpen()) return json({ error: 'closed' }, 403);
   const id = parseInt(new URL(request.url).searchParams.get('id'), 10);
   if (!id) return json({ error: 'bad id' }, 400);
