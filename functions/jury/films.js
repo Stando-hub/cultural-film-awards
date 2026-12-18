@@ -30,6 +30,10 @@ async function fetchPage(key) {
           const m = (e.getAttribute('href') || '').match(/^(?:https:\/\/eiga\.com)?\/movie\/(\d+)\/$/);
           if (m) tokens.push({ id: m[1] });
         }
+        if (e.tagName === 'img') {
+          const src = ['data-src', 'data-original', 'src'].map(a => e.getAttribute(a)).find(v => v && /^(https?:)?\/\//.test(v) && /\.(jpe?g|png|webp)(\?|$)/i.test(v) && !/noimage|blank|spacer|logo|icon|banner/i.test(v));
+          if (src) tokens.push({ img: src.startsWith('//') ? 'https:' + src : src });
+        }
       },
       text(t) {
         if (!started) {

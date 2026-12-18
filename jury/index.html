@@ -151,6 +151,7 @@
   .fl-month { font-family: var(--jp); font-size: 18px; letter-spacing: 3px; margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; }
   .fl-month small { font-family: "Courier New", monospace; font-size: 12px; letter-spacing: 1px; color: var(--mute); }
   .fl-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 4px 12px; padding: 10px 4px; border-bottom: 1px solid #e4dfd4; align-items: center; background: #fff; }
+  .fl-poster { display: block; width: 56px; height: 80px; object-fit: cover; background: #e9e4d9; margin-bottom: 4px; border: 1px solid #d8d2c4; }
   .fl-date { font-family: "Courier New", monospace; font-size: 12px; color: var(--mute); }
   .fl-t { font-family: var(--jp); font-weight: 700; font-size: 15px; line-height: 1.45; }
   .fl-t a { color: inherit; text-decoration: none; } .fl-t a:hover { text-decoration: underline; }
@@ -166,7 +167,7 @@
   @media print { section#list { display: none !important; } }
   @media (max-width: 760px) {
     .fl-bar { grid-template-columns: 1fr 1fr; } .fl-bar .q { grid-column: 1 / -1; }
-    .fl-row { grid-template-columns: 1fr auto; } .fl-row .fl-date { grid-column: 1 / -1; }
+    .fl-row { grid-template-columns: 60px 1fr auto; } .fl-poster { width: 52px; height: 74px; }
     .fl-count { margin-left: 0; width: 100%; }
   }
 </style>
@@ -533,7 +534,7 @@ function drawList() {
   list.slice(0, FL.shown).forEach((f, i) => {
     if (f.m !== lastM) { lastM = f.m; html += `<div class="fl-month">${f.m}月 · ${['','January','February','March','April','May','June','July','August','September','October','November','December'][f.m]}<small>${byM[f.m]} 作品</small></div>`; }
     const idx = FL.films.indexOf(f);
-    html += `<div class="fl-row"><div class="fl-date">${f.m}/${f.d}</div>
+    html += `<div class="fl-row"><div class="fl-date">${f.p ? `<img class="fl-poster" src="${esc(f.p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${f.m}/${f.d}</div>
       <div><div class="fl-t"><a href="https://eiga.com/movie/${f.id}/" target="_blank" rel="noopener">${esc(f.t)}</a></div>
       <div class="fl-m">${f.re ? '<span class="fl-tag re">リバイバル · 重映</span>' : ''}${f.k === 'stream' ? '<span class="fl-tag st">配信 · 串流</span>' : ''}${f.g.map(x => `<span class="fl-tag">${esc(x)}</span>`).join('')}
         ${esc(f.c.join('・'))}${f.y ? ' · ' + f.y + '年製作' : ''}${f.fj && f.re ? '（日本初公開 ' + f.fj + '）' : ''}${f.min ? ' · ' + f.min + '分' : ''}${f.dir ? ' · 監督 ' + esc(f.dir) : ''}</div></div>

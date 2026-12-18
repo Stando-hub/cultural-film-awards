@@ -26,10 +26,11 @@ const SKIP = /^(劇場公開日|配信開始日|作品情報|映画館を探す|
 export function parseTokens(tokens) {
   // group into items: a new item starts at a movie link whose id differs from the current item's
   const items = [];
-  let cur = null;
+  let cur = null, pendingImg = null;
   for (const t of tokens) {
+    if (typeof t === 'object' && t.img) { if (cur && !cur.img) cur.img = t.img; else if (!cur) pendingImg = t.img; continue; }
     if (typeof t === 'object') {
-      if (!cur || cur.id !== t.id) { cur = { id: t.id, lines: [], linkText: [] }; items.push(cur); }
+      if (!cur || cur.id !== t.id) { cur = { id: t.id, lines: [], linkText: [], img: pendingImg }; pendingImg = null; items.push(cur); }
       cur.lines.push({ link: true });
     } else if (cur) {
       for (const raw of t.split('\n')) {
@@ -71,7 +72,7 @@ export function parseTokens(tokens) {
     out.push({
       id: +it.id, t: title, m: month, d: day, k: kind, y: year, min: mins, c: countries, dir,
       fj: firstJP, re: !!(firstJP && firstJP <= 2024) || !!(year && year <= 2016 && kind === 'theater'),
-      g: genresOf(title + ' ' + syn), s: syn,
+      g: genresOf(title + ' ' + syn), s: syn, p: it.img || '',
     });
   }
   return out;
