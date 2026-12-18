@@ -22,6 +22,7 @@ export async function fillStep(env, origin) {
   if (!it) return;
   await enrichOne(env, it);
   const out = await build(env);
+  await new Promise(r => setTimeout(r, 3000)); // pause before the next film
   await kick(env, origin, out.items);
 }
 

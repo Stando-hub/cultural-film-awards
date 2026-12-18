@@ -4,7 +4,8 @@
 const UA = { 'User-Agent': 'Mozilla/5.0 (CFA Cultural Film Awards nomination list; https://cultural-film-awards.pages.dev)', 'Accept-Language': 'ja,en;q=0.8' };
 const WD_UA = 'CFA-jury/1.0 (https://cultural-film-awards.pages.dev; film award nomination list)';
 export const nk = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·:：\-–—_'"“”‘’!！?？.,、。()（）［］\[\]〜~]/g, '');
-const RETRY_MS = 24 * 3600e3;
+const RETRY_MS = 15 * 60e3; // a failed look-up (e.g. TMDB busy) is tried again after 15 minutes
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function ensureTable(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_extra (k TEXT PRIMARY KEY, json TEXT, ok INTEGER NOT NULL DEFAULT 0, checked_at TEXT NOT NULL)').run();
@@ -20,9 +21,13 @@ export async function nextPending(env, items) {
 
 const dec = s => String(s || '').replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
 async function page(url) {
-  const r = await fetch(url, { headers: UA, redirect: 'follow' });
-  if (!r.ok) throw new Error('tmdb ' + r.status);
-  return r.text();
+  for (let i = 0; ; i++) {
+    await sleep(1200); // keep a gentle pace on TMDB
+    const r = await fetch(url, { headers: UA, redirect: 'follow' });
+    if (r.ok) return r.text();
+    if (r.status !== 429 || i >= 2) throw new Error('tmdb ' + r.status);
+    await sleep(4000 * (i + 1));
+  }
 }
 async function searchIds(q) {
   if (!q) return [];
@@ -84,18 +89,23 @@ export async function lookup(it) {
   const out = { tmdb: +hit.id, img: hit.img };
   if (it.revival || !it.year) out.year = hit.year || (wd && wd.year) || null;
   if (wd && wd.orig) out.orig = wd.orig;
-  // directors: Wikidata labels, falling back to the 映画.com (Japanese) and TMDB (original/English) names
-  const jaDirs = String(it.dir || '').split(/[、,／/]/).map(s => s.trim()).filter(Boolean);
-  const n = Math.max(wd ? wd.dirs.length : 0, hit.dirs.length, jaDirs.length);
-  if (n) {
-    const per = [];
-    for (let i = 0; i < n; i++) {
-      const w = (wd && wd.dirs[i]) || {}, ja = jaDirs[i] || w.ja || hit.dirs[i] || '', en = w.en || hit.dirs[i] || ja;
+  // directors: Wikidata labels when it knows them; otherwise the 映画.com (Japanese) names, with TMDB's names
+  // for English only when both sites list the same number of directors
+  const N = t => String(t || '').normalize('NFKC').trim();
+  const latin = t => /^[\p{Script=Latin}\s.'’-]+$/u.test(t);
+  const jaDirs = N(it.dir).split(/[、,／/]/).map(N).filter(Boolean);
+  const tDirs = hit.dirs.map(N);
+  let per = [];
+  if (wd && wd.dirs.length && (!jaDirs.length || jaDirs.length === wd.dirs.length)) {
+    per = wd.dirs.map((w, i) => { const ja = jaDirs[i] || N(w.ja) || N(w.en), en = N(w.en) || (latin(tDirs[i]) ? tDirs[i] : ja);
       const kanji = /^[\u3400-\u9fff\s]+$/.test(ja) ? ja : '';
-      per.push({ ja: ja || en, en, 'zh-Hant': w['zh-Hant'] || kanji || en, 'zh-Hans': w['zh-Hans'] || kanji || en });
-    }
-    out.dir = { ja: per.map(p => p.ja).join('、'), en: per.map(p => p.en).join(', '), 'zh-Hant': per.map(p => p['zh-Hant']).join('、'), 'zh-Hans': per.map(p => p['zh-Hans']).join('、') };
+      return { ja, en, 'zh-Hant': N(w['zh-Hant']) || kanji || en, 'zh-Hans': N(w['zh-Hans']) || kanji || en }; });
+  } else if (jaDirs.length || tDirs.length) {
+    const base = jaDirs.length ? jaDirs : tDirs, same = tDirs.length === base.length;
+    per = base.map((ja, i) => { const en = same && latin(tDirs[i]) ? tDirs[i] : ja, kanji = /^[\u3400-\u9fff\s]+$/.test(ja) ? ja : '';
+      return { ja, en, 'zh-Hant': kanji || en, 'zh-Hans': kanji || en }; });
   }
+  if (per.length) out.dir = { ja: per.map(p => p.ja).join('、'), en: per.map(p => p.en).join(', '), 'zh-Hant': per.map(p => p['zh-Hant']).join('、'), 'zh-Hans': per.map(p => p['zh-Hans']).join('、') };
   if (wd && wd.ctrs.length && !(it.countries || []).length) out.countries = { ja: wd.ctrs.map(c => c.ja || c.en), en: wd.ctrs.map(c => c.en), 'zh-Hant': wd.ctrs.map(c => c['zh-Hant'] || c.en), 'zh-Hans': wd.ctrs.map(c => c['zh-Hans'] || c.en) };
   return out;
 }
