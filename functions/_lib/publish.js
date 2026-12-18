@@ -27,11 +27,15 @@ export async function fillStep(env, origin) {
 
 async function build(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS pub_cache (id INTEGER PRIMARY KEY, json TEXT NOT NULL, updated_at TEXT NOT NULL)').run();
-  const rows = (await env.DB.prepare('SELECT cat_no, film, film_orig, MIN(created_at) AS first FROM entries WHERE deleted_at IS NULL GROUP BY cat_no, film ORDER BY cat_no, first').all()).results || [];
-  const seen = new Set(), items = [];
+  // one row per nomination; reasons are published without any name or email
+  const rows = (await env.DB.prepare('SELECT cat_no, film, film_orig, reason, created_at FROM entries WHERE deleted_at IS NULL ORDER BY cat_no, created_at').all()).results || [];
+  const byKey = new Map(), items = [];
   for (const r of rows) {
-    const k = r.cat_no + ':' + nk(r.film); if (seen.has(k)) continue; seen.add(k);
-    items.push({ cat: r.cat_no, jp: r.film, orig: r.film_orig || '', date: (r.first || '').slice(0, 10) });
+    const k = r.cat_no + ':' + nk(r.film);
+    let it = byKey.get(k);
+    if (!it) { it = { cat: r.cat_no, jp: r.film, orig: r.film_orig || '', date: (r.created_at || '').slice(0, 10), reasons: [] }; byKey.set(k, it); items.push(it); }
+    const t = String(r.reason || '').trim();
+    if (t && !it.reasons.some(x => x.r === t)) it.reasons.push({ r: t.slice(0, 1200), d: (r.created_at || '').slice(0, 10) });
   }
   // enrich from the 映画.com film list (poster, year, country, director) and the stored original / Chinese titles
   const titles = [...new Set(items.map(i => i.jp))];
@@ -61,7 +65,13 @@ async function build(env) {
     const ex = new Map(((await env.DB.prepare('SELECT k, json FROM film_extra WHERE json IS NOT NULL').all()).results || []).map(r => [r.k, r.json]));
     for (const i of items) { const j = ex.get(nk(i.jp)); if (j) { const x = JSON.parse(j); if (!x.none) i.x = x; } }
   } catch (e) {}
-  const out = { updated: new Date().toISOString(), items };
+  // total number of distinct nominated films (letters + jury page), for the home page counter
+  const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
+  const keys = [];
+  const addKey = (cat, title) => { const t = nk(title); if (t && !keys.some(([c, x]) => c === cat && same(x, t))) keys.push([cat, t]); };
+  try { for (const r of ((await env.DB.prepare('SELECT cat_no, film_jp FROM nominations').all()).results || [])) addKey(r.cat_no, r.film_jp); } catch (e) {}
+  for (const i of items) addKey(i.cat, i.jp);
+  const out = { updated: new Date().toISOString(), total: keys.length, items };
   await env.DB.prepare('INSERT INTO pub_cache (id, json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at')
     .bind(JSON.stringify(out), out.updated).run();
   return out;

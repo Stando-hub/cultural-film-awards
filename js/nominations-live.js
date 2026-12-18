@@ -31,16 +31,29 @@
   const same = s => ({ ja: s, en: s, 'zh-Hant': s, 'zh-Hans': s });
   const PH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3"><rect width="2" height="3" fill="#2a2c31"/></svg>');
   const JURY = { ja: '審査員推薦', en: 'Jury nomination', 'zh-Hant': '評審提名', 'zh-Hans': '评审提名' };
-  const origSrc = srcLine;
-  window.srcLine = srcLine = function (f, l) { return f.web ? `${esc(JURY[l])} · ${f.webDate}` : origSrc(f, l); };
+  // the line under each film: the letter that recommended it and/or 「評審提名 · date」 (never a juror's name)
+  window.srcLine = srcLine = function (f, l) {
+    const parts = [];
+    for (const r of f.recs) {
+      const p = r.web ? `${esc(JURY[l])} · ${r.date}` : (() => { const s = listOf(r.list); return esc(UI.rec[l]) + '：' + esc(s.by[l]) + ' · ' + s.date; })();
+      if (!parts.includes(p)) parts.push(p);
+    }
+    if (f.web && !f.recs.some(r => r.web)) parts.push(`${esc(JURY[l])} · ${f.webDate}`);
+    return parts.join(' / ');
+  };
+  const TR = window.REASON_I18N || {};
+  const webRecs = it => (it.reasons || []).map(x => ({ web: true, date: (x.d || it.date || '').replace(/-/g, '.'),
+    r: Object.assign({ ja: x.r, en: x.r, 'zh-Hant': x.r, 'zh-Hans': x.r }, TR[x.r] || {}) }));
+  const sameFilm = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
 
   fetch(API, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !Array.isArray(d.items)) return;
-    const have = new Set(FILMS.map(f => f.cat + ':' + nk(f.jp)));
     let id = 1000, added = 0;
     for (const it of d.items) {
       const cat = KEYS[it.cat - 1]; if (!cat) continue;
-      const k = cat + ':' + nk(it.jp); if (have.has(k)) continue; have.add(k);
+      // already listed (e.g. in a recommendation letter): add the jury's reasons to that film instead of a second card
+      const known = FILMS.find(f => f.cat === cat && sameFilm(nk(f.jp), nk(it.jp)));
+      if (known) { for (const r of webRecs(it)) if (!known.recs.some(x => x.r && x.r.ja === r.r.ja)) known.recs.push(r); if (!known.web) known.webDate = (it.date || '').replace(/-/g, '.'); added++; continue; }
       const zh = it.zh || [];
       // hand-checked details (film-details.js) first, then those found automatically (TMDB / Wikidata), then 映画.com
       const a = it.x || {};
@@ -50,7 +63,7 @@
       const f = { id: id++, web: true, webDate: (it.date || '').replace(/-/g, '.'), cat, jp: x.jp || it.jp,
         orig: x.orig || it.orig || zh.filter(Boolean)[0] || '', year: x.year || it.year || '—', dir: x.dir || same(it.dir || '—'),
         country: x.country || ctry(it.countries), img: x.img || it.img || PH,
-        tr: x.tr || 'https://www.youtube.com/results?search_query=' + encodeURIComponent((x.jp || it.jp) + ' ' + (x.year || it.year || '') + ' 予告'), recs: [] };
+        tr: x.tr || 'https://www.youtube.com/results?search_query=' + encodeURIComponent((x.jp || it.jp) + ' ' + (x.year || it.year || '') + ' 予告'), recs: webRecs(it) };
       if (x.tag) f.tag = x.tag;
       FILMS.push(f);
       added++;

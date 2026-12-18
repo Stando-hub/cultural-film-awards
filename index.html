@@ -296,7 +296,7 @@
   <div class="cards">
     <a class="card card--live" href="2026/submissions.html">
       <h3><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">提名影片</span><span data-l="zh-Hans">提名影片</span></h3>
-      <div class="status status--live"><span data-l="ja">公開中 · 6作品</span><span data-l="en">Now open · 6 films</span><span data-l="zh-Hant">已公開 · 6部</span><span data-l="zh-Hans">已公开 · 6部</span></div>
+      <div class="status status--live"><span data-l="ja">公開中 · <span class="live-n">6</span>作品</span><span data-l="en">Now open · <span class="live-n">6</span> films</span><span data-l="zh-Hant">已公開 · <span class="live-n">6</span>部</span><span data-l="zh-Hans">已公开 · <span class="live-n">6</span>部</span></div>
     </a>
     <div class="card">
       <h3><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></h3>
@@ -353,5 +353,15 @@
   <span data-l="ja">ポスターの権利は各製作・配給会社に帰属します。</span><span data-l="en">Posters remain the property of their respective studios and distributors.</span><span data-l="zh-Hant">海報版權歸各製作及發行公司所有。</span><span data-l="zh-Hans">海报版权归各制作及发行公司所有。</span></p>
 </footer>
 
+<script>
+/* live count of nominated films (recommendation letters + jury page) */
+(function(){
+  var api = /github\.io$/.test(location.hostname) ? 'https://cultural-film-awards.pages.dev/api/nominations' : '/api/nominations';
+  fetch(api, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d || !d.total) return;
+    document.querySelectorAll('.live-n').forEach(function(e){ e.textContent = d.total; });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
