@@ -1,7 +1,6 @@
-// Fills in details for jury-nominated films automatically: TMDB poster, director names in 4 languages,
-// countries in 4 languages, original title and year (TMDB web pages + Wikidata via the film's TMDB id).
+// Fills in details for jury-nominated films automatically: director names and countries in 4 languages, original title
+// and year (Wikidata), plus the TMDB poster when a TMDB_KEY secret is set (TMDB's official API).
 // One film per call, to stay inside the free plan's CPU limit; the caller chains calls until none are left.
-const UA = { 'User-Agent': 'Mozilla/5.0 (CFA Cultural Film Awards nomination list; https://cultural-film-awards.pages.dev)', 'Accept-Language': 'ja,en;q=0.8' };
 const WD_UA = 'CFA-jury/1.0 (https://cultural-film-awards.pages.dev; film award nomination list)';
 export const nk = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·:：\-–—_'"“”‘’!！?？.,、。()（）［］\[\]〜~]/g, '');
 const RETRY_MS = 15 * 60e3; // a failed look-up (e.g. TMDB busy) is tried again after 15 minutes
@@ -19,38 +18,11 @@ export async function nextPending(env, items) {
   return items.find(i => { const r = m.get(nk(i.jp)); return !r || (!r.ok && now - Date.parse(r.checked_at) > RETRY_MS); }) || null;
 }
 
-const dec = s => String(s || '').replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
-async function page(url) {
-  for (let i = 0; ; i++) {
-    await sleep(1200); // keep a gentle pace on TMDB
-    const r = await fetch(url, { headers: UA, redirect: 'follow' });
-    if (r.ok) return r.text();
-    if (r.status !== 429 || i >= 2) throw new Error('tmdb ' + r.status);
-    await sleep(4000 * (i + 1));
-  }
-}
-async function searchIds(q) {
-  if (!q) return [];
-  const h = await page('https://www.themoviedb.org/search/movie?language=ja-JP&query=' + encodeURIComponent(q));
-  const ids = []; const re = /href="\/movie\/(\d+)/g; let m;
-  while ((m = re.exec(h)) && ids.length < 3) if (!ids.includes(m[1])) ids.push(m[1]);
-  return ids;
-}
-async function movie(id) {
-  const h = await page(`https://www.themoviedb.org/movie/${id}?language=ja-JP`);
-  const t = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
-  const tm = dec(t).match(/^(.*?)\s*\((\d{4})\)/);
-  const og = (h.match(/property="og:image"\s+content="([^"]+)"/) || h.match(/content="([^"]+)"\s+property="og:image"/) || [])[1] || '';
-  const file = (og.match(/\/([A-Za-z0-9_-]+\.(?:jpg|png|webp))$/) || [])[1];
-  // directors as credited on the page (names on TMDB are usually in the original or English form)
-  const dirs = []; const re = /<a href="\/person\/\d+[^"]*">([^<]+)<\/a><\/p>\s*<p class="character">([^<]*)<\/p>/g; let m;
-  while ((m = re.exec(h))) if (/監督|Director/.test(m[2]) && !/Assistant|助監督|Photography|撮影/.test(m[2])) dirs.push(dec(m[1]));
-  return { id, title: tm ? tm[1] : dec(t).replace(/\s*[—-]\s*The Movie Database.*$/, ''), year: tm ? +tm[2] : null, img: file ? 'https://image.tmdb.org/t/p/w500/' + file : '', dirs };
-}
-async function wikidata(tmdbId) {
+async function wikidata(tmdbId, qid) {
   const L = (v, l) => `OPTIONAL { ${v} rdfs:label ?${v.slice(1)}_${l.replace('-', '')} FILTER(LANG(?${v.slice(1)}_${l.replace('-', '')}) = "${l}") }`;
   const langs = ['ja', 'en', 'zh-tw', 'zh-hant', 'zh-hk', 'zh-cn', 'zh-hans', 'zh', 'mul'];
-  const q = `SELECT * WHERE { ?f wdt:P4947 "${tmdbId}" .
+  const sel = qid ? `VALUES ?f { wd:${qid} }` : `?f wdt:P4947 "${tmdbId}" .`;
+  const q = `SELECT * WHERE { ${sel}
     OPTIONAL { ?f wdt:P1476 ?orig } OPTIONAL { ?f wdt:P577 ?date }
     OPTIONAL { ?f wdt:P57 ?d . ${langs.map(l => L('?d', l)).join(' ')} }
     OPTIONAL { ?f wdt:P495 ?c . ${['ja', 'en', 'zh-tw', 'zh-hant', 'zh-cn', 'zh-hans', 'zh'].map(l => L('?c', l)).join(' ')} } } LIMIT 60`;
@@ -73,22 +45,65 @@ async function wikidata(tmdbId) {
   return { orig, year, dirs: [...dirs.values()], ctrs: [...ctrs.values()] };
 }
 
-// it: { jp, orig, year, dir, countries, revival }
-export async function lookup(it) {
-  const want = nk(String(it.jp).replace(/[（(]\s*\d{4}\s*[)）]\s*$/, ''));
-  const fits = m => m && (nk(m.title) === want || (it.year && m.year && Math.abs(m.year - it.year) <= 1) ||
-    (want.length >= 4 && (nk(m.title).includes(want) || want.includes(nk(m.title))) && (!it.year || !m.year || Math.abs(m.year - it.year) <= 3)));
-  let hit = null;
-  const origQ = String(it.orig || '').replace(/[\u3000-\u9fff\uff00-\uffef]+/g, ' ').trim();
-  for (const q of [it.jp, String(it.jp).replace(/[（(]\s*\d{4}\s*[)）]\s*$/, ''), origQ]) {
-    if (!q || hit) continue;
-    for (const id of await searchIds(q)) { const m = await movie(id); if (fits(m)) { hit = m; break; } }
+// find a film on Wikidata by its Japanese title (label or alias), or by its original title; year must fit when known
+async function wdFind(it) {
+  const lit = t => JSON.stringify(String(t));
+  const jp = String(it.jp).replace(/[（(]\s*\d{4}\s*[)）]\s*$/, '').trim();
+  const origQ = String(it.orig || '').replace(/[\u3000-\u9fff\uff00-\uffef]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const vals = [lit(jp) + '@ja', ...(origQ ? [lit(origQ) + '@en', lit(origQ) + '@mul', lit(origQ) + '@fr'] : [])].join(' ');
+  const q = `SELECT DISTINCT ?f ?d WHERE { VALUES ?q { ${vals} } { ?f rdfs:label ?q } UNION { ?f skos:altLabel ?q }
+    ?f wdt:P31/wdt:P279* wd:Q11424 . OPTIONAL { ?f wdt:P577 ?d } } LIMIT 30`;
+  const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', body: 'query=' + encodeURIComponent(q),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json', 'User-Agent': WD_UA } });
+  if (!r.ok) throw new Error('wikidata ' + r.status);
+  const by = new Map();
+  for (const b of (await r.json()).results.bindings) {
+    const id = b.f.value.split('/').pop(), y = b.d ? +b.d.value.slice(0, 4) : null;
+    const o = by.get(id) || { id, years: [] }; if (y) o.years.push(y); by.set(id, o);
   }
-  if (!hit) return null;
-  let wd = null; try { wd = await wikidata(hit.id); } catch (e) {}
-  const out = { tmdb: +hit.id, img: hit.img };
+  const all = [...by.values()];
+  const yr = (it.revival && /[（(]\s*(\d{4})/.test(it.jp)) ? +it.jp.match(/[（(]\s*(\d{4})/)[1] : it.year;
+  if (yr) { const m = all.filter(o => o.years.some(y => Math.abs(y - yr) <= 1)); if (m.length === 1) return m[0].id; if (m.length > 1) return null; }
+  // a revival may carry its re-release year: accept a single match in that case
+  return all.length === 1 && (!yr || it.revival || !all[0].years.length) ? all[0].id : null;
+}
+
+// TMDB's official API (only when a TMDB_KEY secret is set in Cloudflare)
+async function tmdbApi(env, it) {
+  const key = env.TMDB_KEY; if (!key) return null;
+  const auth = key.length > 40 ? { headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' } } : { headers: { Accept: 'application/json' } };
+  const k = key.length > 40 ? '' : '&api_key=' + encodeURIComponent(key);
+  const get = async u => { const r = await fetch('https://api.themoviedb.org/3' + u + k, auth); if (!r.ok) throw new Error('tmdb api ' + r.status); return r.json(); };
+  const want = nk(String(it.jp).replace(/[（(]\s*\d{4}\s*[)）]\s*$/, ''));
+  const origQ = String(it.orig || '').replace(/[\u3000-\u9fff\uff00-\uffef]+/g, ' ').trim();
+  for (const q of [String(it.jp).replace(/[（(]\s*\d{4}\s*[)）]\s*$/, ''), origQ]) {
+    if (!q) continue;
+    const res = (await get('/search/movie?language=ja-JP&query=' + encodeURIComponent(q))).results || [];
+    const yrOf = m => m.release_date ? +m.release_date.slice(0, 4) : null;
+    const pick = res.find(m => nk(m.title) === want && (!it.year || !yrOf(m) || it.revival || Math.abs(yrOf(m) - it.year) <= 1))
+      || res.find(m => it.year && yrOf(m) && Math.abs(yrOf(m) - it.year) <= 1 && (nk(m.title).includes(want) || want.includes(nk(m.title)) || nk(m.original_title) === nk(origQ)));
+    if (!pick) continue;
+    const d = await get(`/movie/${pick.id}?language=ja-JP&append_to_response=credits`);
+    return { id: String(pick.id), title: d.title, year: yrOf(d), img: d.poster_path ? 'https://image.tmdb.org/t/p/w500' + d.poster_path : '',
+      orig: d.original_title, dirs: ((d.credits && d.credits.crew) || []).filter(c => c.job === 'Director').map(c => c.name || c.original_name) };
+  }
+  return null;
+}
+
+// it: { jp, orig, year, dir, countries, revival }
+export async function lookup(it, env = {}) {
+  let hit = null, wd = null;
+  try { hit = await tmdbApi(env, it); } catch (e) {}
+  if (hit) { try { wd = await wikidata(hit.id); } catch (e) {} }
+  if (!wd) { const qid = await wdFind(it); if (qid) wd = await wikidata(null, qid); }
+  if (!hit && !wd) return null;
+  hit = hit || { dirs: [] };
+  const out = {};
+  if (hit.id) out.tmdb = +hit.id;
+  if (hit.img) out.img = hit.img;
   if (it.revival || !it.year) out.year = hit.year || (wd && wd.year) || null;
-  if (wd && wd.orig) out.orig = wd.orig;
+  if (!out.year) delete out.year;
+  if (wd && wd.orig) out.orig = wd.orig; else if (hit.orig && nk(hit.orig) !== nk(it.jp)) out.orig = hit.orig;
   // directors: Wikidata labels when it knows them; otherwise the 映画.com (Japanese) names, with TMDB's names
   // for English only when both sites list the same number of directors
   const N = t => String(t || '').normalize('NFKC').trim();
@@ -115,7 +130,7 @@ export async function enrichOne(env, it) {
   // mark first, so a crash or time-out never makes the same film loop
   await env.DB.prepare('INSERT INTO film_extra (k, json, ok, checked_at) VALUES (?, NULL, 0, ?) ON CONFLICT(k) DO UPDATE SET checked_at = excluded.checked_at').bind(k, now).run();
   let x = null, err = '';
-  try { x = await lookup(it); } catch (e) { err = String(e.message || e); }
+  try { x = await lookup(it, env); } catch (e) { err = String(e.message || e); }
   await env.DB.prepare('UPDATE film_extra SET json = ?, ok = ? WHERE k = ?').bind(x ? JSON.stringify(x) : JSON.stringify({ none: true, err }), x || !err ? 1 : 0, k).run();
   return x;
 }
