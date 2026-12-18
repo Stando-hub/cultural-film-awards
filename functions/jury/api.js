@@ -40,7 +40,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 const MAX_JOIN_TRIES = 5;
-async function isJuror(env, email) {
+export async function isJuror(env, email) {
   return !!(await env.DB.prepare('SELECT 1 FROM jurors WHERE email = ?').bind(email).first());
 }
 function safeEqual(a, b) {
@@ -50,7 +50,7 @@ function safeEqual(a, b) {
   return d === 0;
 }
 
-async function auth(request, env) {
+export async function auth(request, env) {
   try { return await verifyAccess(request, env); } catch (e) { return null; }
 }
 

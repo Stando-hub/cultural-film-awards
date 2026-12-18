@@ -1,0 +1,77 @@
+// Turns the token stream of one eiga.com release-list page into film records.
+// Tokens: strings (text) and {id} objects (a link to /movie/{id}/). Element boundaries are '\n'.
+const GENRES = [
+  ['アニメ', /アニメ|アニメーション|劇場版.*(第\d+章|編)|声優/],
+  ['ドキュメンタリー', /ドキュメンタリー|記録映画/],
+  ['ライブ・音楽', /ライブ|コンサート|LIVE|ツアー|ミュージシャン|バンド|音楽/],
+  ['ホラー', /ホラー|恐怖|呪い|心霊|悪魔|ゾンビ/],
+  ['アクション', /アクション|カンフー|格闘|銃撃|スパイ/],
+  ['サスペンス・ミステリー', /サスペンス|ミステリー|スリラー|犯罪|殺人|事件|刑事|探偵/],
+  ['SF・ファンタジー', /SF|ファンタジー|宇宙|異世界|未来|タイムループ|魔法/],
+  ['コメディ', /コメディ|喜劇|笑い|爆笑|お笑い/],
+  ['恋愛', /ラブストーリー|恋愛|ラブコメ|恋人|初恋|恋に/],
+  ['青春', /青春|高校生|学園|部活/],
+  ['戦争・歴史', /戦争|戦地|大戦|戦場|歴史|時代劇|史劇|実話/],
+  ['家族', /家族|母親|父親|親子|姉妹|兄弟/],
+  ['ミュージカル', /ミュージカル/],
+  ['舞台・中継', /歌舞伎|舞台|オペラ|バレエ|上演/],
+];
+export function genresOf(text) {
+  const g = GENRES.filter(([, re]) => re.test(text)).map(([n]) => n);
+  return g.length ? g : ['ドラマ・その他'];
+}
+
+const SKIP = /^(劇場公開日|配信開始日|作品情報|映画館を探す|ALLTIME BEST|Check-in\d*|全\d+件|[\d.－-]+|i|Submit)$/;
+
+export function parseTokens(tokens) {
+  // group into items: a new item starts at a movie link whose id differs from the current item's
+  const items = [];
+  let cur = null;
+  for (const t of tokens) {
+    if (typeof t === 'object') {
+      if (!cur || cur.id !== t.id) { cur = { id: t.id, lines: [], linkText: [] }; items.push(cur); }
+      cur.lines.push({ link: true });
+    } else if (cur) {
+      for (const raw of t.split('\n')) {
+        const s = raw.replace(/\s+/g, ' ').trim();
+        if (s) cur.lines.push(s);
+      }
+    }
+  }
+  const out = [];
+  for (const it of items) {
+    const L = it.lines;
+    const iLab = L.findIndex(x => x === '劇場公開日' || x === '配信開始日');
+    if (iLab < 0) continue;
+    const kind = L[iLab] === '配信開始日' ? 'stream' : 'theater';
+    const dm = L.slice(iLab + 1, iLab + 3).map(x => typeof x === 'string' && x.match(/^(\d{1,2})月(\d{1,2})日$/)).find(Boolean);
+    if (!dm) continue;
+    let title = '', iTitle = -1;
+    for (let i = 0; i < L.length - 1; i++) {
+      if (L[i] && L[i].link && typeof L[i + 1] === 'string' && !SKIP.test(L[i + 1]) && !/^\d{1,2}月\d{1,2}日$/.test(L[i + 1])) { title = L[i + 1]; iTitle = i + 1; break; }
+    }
+    if (!title) continue;
+    const strs = L.filter(x => typeof x === 'string');
+    const syn = (typeof L[iTitle + 1] === 'string' && !/ 監督$/.test(L[iTitle + 1]) && L[iTitle + 1] !== title) ? L[iTitle + 1] : '';
+    const dir = (strs.find(x => / 監督$/.test(x)) || '').replace(/ 監督$/, '');
+    let year = null, mins = null, countries = [];
+    const meta = strs.find(x => /\d{4}年製作/.test(x));
+    if (meta) {
+      const m = meta.match(/(\d{4})年製作/); year = m && +m[1];
+      const mm = meta.match(/／\s*(\d+)分/); mins = mm && +mm[1];
+      const parts = meta.split('／').map(s => s.trim());
+      const last = parts[parts.length - 1];
+      if (last && !/年製作|分$/.test(last)) countries = last.split(/[,、]/).map(s => s.trim()).filter(Boolean);
+    }
+    const other = strs.find(x => x.startsWith('その他の公開日')) || '';
+    const fm = other.match(/(\d{4})年[^、]*（日本初公開）/);
+    const firstJP = fm ? +fm[1] : null;
+    const month = +dm[1], day = +dm[2];
+    out.push({
+      id: +it.id, t: title, m: month, d: day, k: kind, y: year, min: mins, c: countries, dir,
+      fj: firstJP, re: !!(firstJP && firstJP <= 2024) || !!(year && year <= 2016 && kind === 'theater'),
+      g: genresOf(title + ' ' + syn), s: syn,
+    });
+  }
+  return out;
+}
