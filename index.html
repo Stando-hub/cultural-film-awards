@@ -167,6 +167,13 @@
   .guide summary { font-size: 13px; padding: 14px 6px; }
   html[data-lang="en"] .guide summary { font-size: 15px; }
   .guide summary::after { font-size: 15px; }
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+  a.card--live { text-decoration: none; color: inherit; background: var(--ink); border-color: var(--ink); transition: transform .25s, box-shadow .25s; }
+  a.card--live h3 { color: #fff; }
+  a.card--live .status { border-color: #fff; color: #fff; }
+  a.card--live:hover { transform: translateY(-3px); box-shadow: 6px 6px 0 #c9c2b4; }
+  a.card--live .status::after { content: " →"; }
 </style>
 </head>
 <body>
@@ -178,7 +185,14 @@
   </a>
   <div class="nav-right">
     <div class="nav-links" id="navLinks">
-      <a href="index.html" class="active">2026<small><span data-l="ja">第2回</span><span data-l="en">2nd</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></small></a>
+      <div class="nav-group" id="menu2026">
+        <button class="nav-group-btn active" type="button" aria-haspopup="true">2026<small><span data-l="ja">第2回</span><span data-l="en">2nd</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></small></button>
+        <div class="nav-menu">
+          <span class="nav-menu-label">2026 · <span data-l="ja">第2回</span><span data-l="en">2nd Edition</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></span>
+          <a href="index.html" class="active"><span data-l="ja">概要・日程</span><span data-l="en">Overview &amp; Schedule</span><span data-l="zh-Hant">概要與時程</span><span data-l="zh-Hans">概要与时程</span></a>
+          <a href="2026/submissions.html"><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></a>
+        </div>
+      </div>
       <div class="nav-group" id="archiveMenu">
         <button class="nav-group-btn" type="button" aria-haspopup="true"><span data-l="ja">アーカイブ</span><span data-l="en">Archive</span><span data-l="zh-Hant">歷屆回顧</span><span data-l="zh-Hans">历届回顾</span></button>
         <div class="nav-menu">
@@ -280,6 +294,10 @@
 })();
 </script>
   <div class="cards">
+    <a class="card card--live" href="2026/submissions.html">
+      <h3><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></h3>
+      <div class="status status--live"><span data-l="ja">公開中 · 6作品</span><span data-l="en">Now open · 6 films</span><span data-l="zh-Hant">已公開 · 6部</span><span data-l="zh-Hans">已公开 · 6部</span></div>
+    </a>
     <div class="card">
       <h3><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></h3>
       <div class="status"><span data-l="ja">近日発表</span><span data-l="en">Coming soon</span><span data-l="zh-Hant">即將公布</span><span data-l="zh-Hans">即将公布</span></div>
@@ -331,6 +349,7 @@
   <p class="footer-brand"><span data-l="ja">文化映像賞</span><span data-l="en">Cultural Film Awards</span><span data-l="zh-Hant">文化影像獎</span><span data-l="zh-Hans">文化影像奖</span> &nbsp;·&nbsp; <span class="en">CFA</span></p>
   <p>
     <a href="index.html">2026 · <span data-l="ja">第2回</span><span data-l="en">2nd Edition</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></a>
+    <a href="2026/submissions.html">2026 · <span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></a>
     <a href="2025/index.html">2025 · <span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></a>
     <a href="2025/nominees.html">2025 · <span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></a>
     <a href="2025/submissions.html">2025 · <span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></a>

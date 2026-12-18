@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Official Selection Submissions | 第2回 文化映像賞 Cultural Film Awards</title>
+<meta name="description" content="第2回文化映像賞（2026）選考応募作品 — 各部門の推薦作品一覧。Cultural Film Awards 2026 Official Selection Submissions.">
+<script>(function(){var k=['ja','en','zh-Hant','zh-Hans'],l=null;try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('cfa-lang')}catch(e){}if(k.indexOf(l)<0)l='ja';var h=document.documentElement;h.setAttribute('data-lang',l);h.lang=l;})();</script>
+<link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Devanagari:wght@300&text=%D9%A0%D9%A2%D9%A6%E0%A5%A6%E0%A5%A8%E0%A5%AC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=8">
+<script src="../js/site.js?v=8" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fbfaf7; color: var(--ink); overflow-x: hidden;
+         font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "PingFang TC", sans-serif; }
+  .hero.hero--short { height: clamp(250px, 22vw, 380px); }
+  @media (max-width: 768px) { .hero.hero--2026.hero--short { height: 300px; } }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+
+  /* heading + ledger */
+  .s-head { text-align: center; padding: 46px 0 8px; }
+  .s-kicker { font-family: var(--font-en); letter-spacing: 4px; font-size: 14px; color: #8a8478; margin: 0 0 6px; }
+  .s-title { margin: 0; font-family: var(--font-jp); font-weight: 700; font-size: 24px; letter-spacing: 6px; }
+  html[data-lang="en"] .s-title { font-family: var(--font-en); font-weight: 500; font-size: 30px; letter-spacing: 2px; }
+  .s-note { max-width: 640px; margin: 12px auto 0; font-size: 13px; line-height: 1.9; color: #6a665e; }
+  html[data-lang="en"] .s-note { font-family: var(--font-en); font-size: 17px; line-height: 1.55; }
+
+  .ledger { margin: 30px auto 10px; max-width: 820px; background: #fff; border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+            display: grid; grid-template-columns: auto 1fr; }
+  .ledger-stats { display: flex; border-right: 1.5px solid var(--ink); }
+  .stat { padding: 16px 20px; text-align: center; border-right: 1px dotted #b9b2a4; min-width: 92px; }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-family: "Courier New", ui-monospace, monospace; font-size: 28px; line-height: 1; }
+  .stat span { display: block; margin-top: 6px; font-size: 10px; letter-spacing: 1.5px; color: #6a665e; }
+  .ledger-cats { display: grid; grid-template-columns: repeat(8, 1fr); }
+  .lc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 2px;
+        border-right: 1px dotted #d4cdbf; text-decoration: none; color: inherit; transition: background .2s; }
+  .lc:last-child { border-right: 0; }
+  .lc:hover { background: #f4f1ea; }
+  .lc i { width: 16px; height: 16px; border: 1.5px solid var(--ink); display: block; }
+  .lc.on i { background: var(--ink); }
+  .lc.off i { background: repeating-linear-gradient(-45deg, transparent 0 3px, #b9b2a4 3px 4px); border-style: dashed; border-color: #8a8478; }
+  .lc span { font-family: "Courier New", monospace; font-size: 11px; font-weight: 700; }
+  .ledger-src { grid-column: 1 / -1; border-top: 1px dotted #b9b2a4; padding: 8px 16px; font-size: 11px; letter-spacing: 1px; color: #6a665e;
+                display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; }
+
+  /* category sections */
+  .cat { padding-top: 58px; scroll-margin-top: 70px; }
+  .cat-h { display: flex; align-items: baseline; gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 22px; }
+  .cat-no { font-family: "Courier New", ui-monospace, monospace; font-weight: 700; font-size: 26px; letter-spacing: 2px; }
+  .cat-name { font-family: var(--font-jp); font-weight: 700; font-size: 18px; letter-spacing: 3px; }
+  html[data-lang="en"] .cat-name { font-family: var(--font-en); font-weight: 600; font-size: 21px; letter-spacing: 1px; }
+  .cat-count { margin-left: auto; font-size: 11px; letter-spacing: 1.5px; color: #6a665e; white-space: nowrap; }
+
+  .film { position: relative; display: grid; grid-template-columns: 170px 1fr; gap: 26px; background: #fff;
+          border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 18px; margin-bottom: 26px;
+          opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease, box-shadow .25s; }
+  .film.in { opacity: 1; transform: none; }
+  .film:hover { box-shadow: 9px 9px 0 var(--ink); }
+  .poster { display: block; width: 170px; aspect-ratio: 2 / 3; border: 0; padding: 0; cursor: pointer; overflow: hidden; background: var(--paper);
+            position: relative; }
+  .poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .poster:hover img, .poster:focus-visible img { transform: scale(1.05); }
+  .poster .tag4k { position: absolute; left: 8px; top: 8px; background: var(--ink); color: #fff; font-family: "Courier New", monospace;
+                   font-weight: 700; font-size: 11px; padding: 3px 6px; letter-spacing: 1px; }
+  .f-body { display: flex; flex-direction: column; min-width: 0; }
+  .f-jp { margin: 2px 0 2px; font-family: var(--font-jp); font-weight: 700; font-size: 22px; line-height: 1.4; }
+  .f-orig { font-family: var(--font-en); font-style: italic; font-size: 19px; color: #6a665e; }
+  .f-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 14px 0 0; font-size: 13px; }
+  .f-meta dt { color: #8a8478; font-size: 11px; letter-spacing: 1.5px; padding-top: 2px; white-space: nowrap; }
+  .f-meta dd { margin: 0; }
+  .f-reason { margin: 16px 0 0; padding: 12px 0 0 16px; border-top: 1px dotted #b9b2a4; position: relative; font-size: 14px; line-height: 1.95; color: #2e2c28; }
+  .f-reason::before { content: "“"; position: absolute; left: -2px; top: 2px; font-family: var(--font-en); font-size: 34px; line-height: 1; color: #b9b2a4; }
+  html[data-lang="en"] .f-reason { font-family: var(--font-en); font-size: 18px; line-height: 1.55; }
+  .f-label { display: block; font-size: 10px; letter-spacing: 2px; color: #8a8478; margin-bottom: 2px; font-family: inherit; }
+  .f-foot { margin-top: auto; padding-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn-tr { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: var(--ink); color: #fff;
+            font-size: 12px; letter-spacing: 1.5px; padding: 8px 16px; border: 1.5px solid var(--ink); transition: background .2s, color .2s; }
+  .btn-tr:hover { background: #fff; color: var(--ink); }
+  .btn-tr svg { width: 10px; height: 10px; }
+  .btn-more { font: inherit; font-size: 12px; letter-spacing: 1.5px; padding: 8px 16px; background: #fff; border: 1.5px solid var(--ink);
+              color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+  .btn-more:hover { background: var(--ink); color: #fff; }
+  .f-src { margin-left: auto; font-size: 10px; letter-spacing: 1px; color: #8a8478; }
+  .pending { border: 1.5px dashed #8a8478; padding: 26px 20px; text-align: center; color: #6a665e; font-size: 13px; letter-spacing: 1px;
+             background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(185,178,164,.12) 10px 11px); }
+  .pending b { display: block; font-family: "Courier New", monospace; font-size: 12px; letter-spacing: 3px; color: var(--ink); margin-bottom: 6px; }
+  .end-note { text-align: center; font-size: 12px; color: #8a8478; line-height: 1.9; padding: 50px 0 70px; }
+
+  /* modal */
+  .modal { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(12,12,14,.84); align-items: center; justify-content: center; padding: 24px; }
+  .modal.open { display: flex; }
+  .m-box { position: relative; background: #fff; width: min(900px, 100%); max-height: 88vh; display: flex; overflow: hidden;
+           border: 1.5px solid var(--ink); box-shadow: 10px 10px 0 #000; animation: m-in .35s ease; }
+  @keyframes m-in { from { opacity: 0; transform: translateY(14px); } }
+  .m-img { width: 40%; flex: none; background: var(--paper); }
+  .m-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .m-info { padding: 30px 34px; overflow-y: auto; flex: 1; }
+  .m-close { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92);
+             font-size: 24px; line-height: 36px; cursor: pointer; z-index: 2; }
+  .m-close:hover { background: var(--ink); color: #fff; }
+  @media (max-width: 760px) {
+    .ledger { grid-template-columns: 1fr; }
+    .ledger-stats { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+    .stat { flex: 1; min-width: 0; padding: 12px 6px; }
+    .film { grid-template-columns: 110px 1fr; gap: 16px; padding: 14px; }
+    .poster { width: 110px; }
+    .f-jp { font-size: 17px; } .f-orig { font-size: 16px; }
+    .f-reason { display: none; }
+    .f-src { display: none; }
+    .cat-no { font-size: 20px; } .cat-name { font-size: 15px; }
+    .modal { padding: 0; align-items: stretch; }
+    .m-box { flex-direction: column; max-height: none; height: 100%; overflow-y: auto; box-shadow: none; }
+    .m-img { width: 100%; height: 48vh; } .m-img img { object-fit: contain; background: #111; }
+    .m-info { overflow: visible; padding: 22px 20px 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .film { opacity: 1; transform: none; transition: none; } .m-box { animation: none; } }
+</style>
+</head>
+<body>
+
+<nav class="site-nav" id="siteNav">
+  <a href="../index.html" class="site-brand" aria-label="文化映像賞 CFA — Cultural Film Awards">
+    <img src="../images/logo.svg" class="brand-logo" alt="" width="40" height="34">
+    <span class="brand-jp">文化映像賞</span><span class="brand-sep"></span><span class="brand-en">CFA</span>
+  </a>
+  <div class="nav-right">
+    <div class="nav-links" id="navLinks">
+      <div class="nav-group" id="menu2026">
+        <button class="nav-group-btn active" type="button" aria-haspopup="true">2026<small><span data-l="ja">第2回</span><span data-l="en">2nd</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></small></button>
+        <div class="nav-menu">
+          <span class="nav-menu-label">2026 · <span data-l="ja">第2回</span><span data-l="en">2nd Edition</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></span>
+          <a href="../index.html"><span data-l="ja">概要・日程</span><span data-l="en">Overview &amp; Schedule</span><span data-l="zh-Hant">概要與時程</span><span data-l="zh-Hans">概要与时程</span></a>
+          <a href="../2026/submissions.html" class="active"><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></a>
+        </div>
+      </div>
+      <div class="nav-group" id="archiveMenu">
+        <button class="nav-group-btn" type="button" aria-haspopup="true"><span data-l="ja">アーカイブ</span><span data-l="en">Archive</span><span data-l="zh-Hant">歷屆回顧</span><span data-l="zh-Hans">历届回顾</span></button>
+        <div class="nav-menu">
+          <span class="nav-menu-label">2025 · <span data-l="ja">第1回</span><span data-l="en">1st Edition</span><span data-l="zh-Hant">第一屆</span><span data-l="zh-Hans">第一届</span></span>
+          <a href="../2025/index.html"><span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></a>
+          <a href="../2025/nominees.html"><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></a>
+          <a href="../2025/submissions.html"><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="lang-switch" id="langMenu">
+      <button class="lang-btn" type="button" aria-haspopup="true" aria-label="Language / 言語 / 語言"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="lang-long"><span data-l="ja">日本語</span><span data-l="en">English</span><span data-l="zh-Hant">繁體中文</span><span data-l="zh-Hans">简体中文</span></span><span class="lang-short"><span data-l="ja">JA</span><span data-l="en">EN</span><span data-l="zh-Hant">繁</span><span data-l="zh-Hans">简</span></span></button>
+      <div class="lang-menu" role="menu">
+        <button type="button" data-set-lang="ja" lang="ja">日本語</button>
+        <button type="button" data-set-lang="zh-Hant" lang="zh-Hant">繁體中文</button>
+        <button type="button" data-set-lang="zh-Hans" lang="zh-Hans">简体中文</button>
+        <button type="button" data-set-lang="en" lang="en">English</button>
+      </div>
+    </div>
+    <button class="nav-toggle" type="button" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero hero--2026 hero--short">
+  <svg class="hero-art hero-art--wide" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="hatchW" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><line x1="0" y1="0" x2="0" y2="9" stroke="currentColor" stroke-width="1.1"/></pattern></defs><g class="gl p0" style="--p:0"><g style="font-family:'Shippori Mincho B1', serif;font-size:440px;font-weight:500" text-anchor="middle"><text x="255" y="460" fill="url(#hatchW)" class="fill" opacity="0.15">二</text><text x="255" y="460" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">二</text><text x="289" y="480" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">二</text><text x="219" y="436" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">二</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Cormorant Garamond', serif;font-size:640px;font-weight:300" text-anchor="middle"><text x="255" y="548" fill="url(#hatchW)" class="fill" opacity="0.15">2</text><text x="255" y="548" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">2</text><text x="289" y="568" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">2</text><text x="219" y="524" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">2</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Amiri', serif;font-size:600px;font-weight:400" text-anchor="middle"><text x="255" y="520" fill="url(#hatchW)" class="fill" opacity="0.15">٢</text><text x="255" y="520" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٢</text><text x="289" y="540" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٢</text><text x="219" y="496" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٢</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Noto Serif Devanagari', serif;font-size:470px;font-weight:300" text-anchor="middle"><text x="255" y="470" fill="url(#hatchW)" class="fill" opacity="0.15">२</text><text x="255" y="470" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">२</text><text x="289" y="490" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">२</text><text x="219" y="446" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">२</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Shippori Mincho B1', serif;font-size:440px;font-weight:500" text-anchor="middle"><text x="620" y="460" fill="url(#hatchW)" class="fill" opacity="0.15">〇</text><text x="620" y="460" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">〇</text><text x="654" y="480" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">〇</text><text x="584" y="436" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">〇</text></g></g><g class="gl p0" style="--p:0"><g style="font-family:'Cormorant Garamond', serif;font-size:640px;font-weight:300" text-anchor="middle"><text x="620" y="548" fill="url(#hatchW)" class="fill" opacity="0.15">0</text><text x="620" y="548" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">0</text><text x="654" y="568" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">0</text><text x="584" y="524" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">0</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Amiri', serif;font-size:600px;font-weight:400" text-anchor="middle"><text x="620" y="520" fill="url(#hatchW)" class="fill" opacity="0.15">٠</text><text x="620" y="520" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٠</text><text x="654" y="540" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٠</text><text x="584" y="496" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٠</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Noto Serif Devanagari', serif;font-size:470px;font-weight:300" text-anchor="middle"><text x="620" y="470" fill="url(#hatchW)" class="fill" opacity="0.15">०</text><text x="620" y="470" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">०</text><text x="654" y="490" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">०</text><text x="584" y="446" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">०</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Shippori Mincho B1', serif;font-size:440px;font-weight:500" text-anchor="middle"><text x="985" y="460" fill="url(#hatchW)" class="fill" opacity="0.15">二</text><text x="985" y="460" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">二</text><text x="1019" y="480" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">二</text><text x="949" y="436" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">二</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Cormorant Garamond', serif;font-size:640px;font-weight:300" text-anchor="middle"><text x="985" y="548" fill="url(#hatchW)" class="fill" opacity="0.15">2</text><text x="985" y="548" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">2</text><text x="1019" y="568" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">2</text><text x="949" y="524" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">2</text></g></g><g class="gl p0" style="--p:0"><g style="font-family:'Amiri', serif;font-size:600px;font-weight:400" text-anchor="middle"><text x="985" y="520" fill="url(#hatchW)" class="fill" opacity="0.15">٢</text><text x="985" y="520" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٢</text><text x="1019" y="540" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٢</text><text x="949" y="496" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٢</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Noto Serif Devanagari', serif;font-size:470px;font-weight:300" text-anchor="middle"><text x="985" y="470" fill="url(#hatchW)" class="fill" opacity="0.15">२</text><text x="985" y="470" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">२</text><text x="1019" y="490" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">२</text><text x="949" y="446" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">२</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Shippori Mincho B1', serif;font-size:440px;font-weight:500" text-anchor="middle"><text x="1345" y="460" fill="url(#hatchW)" class="fill" opacity="0.15">六</text><text x="1345" y="460" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">六</text><text x="1379" y="480" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">六</text><text x="1309" y="436" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">六</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Cormorant Garamond', serif;font-size:640px;font-weight:300" text-anchor="middle"><text x="1345" y="548" fill="url(#hatchW)" class="fill" opacity="0.15">6</text><text x="1345" y="548" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">6</text><text x="1379" y="568" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">6</text><text x="1309" y="524" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">6</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Amiri', serif;font-size:600px;font-weight:400" text-anchor="middle"><text x="1345" y="520" fill="url(#hatchW)" class="fill" opacity="0.15">٦</text><text x="1345" y="520" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٦</text><text x="1379" y="540" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٦</text><text x="1309" y="496" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٦</text></g></g><g class="gl p0" style="--p:0"><g style="font-family:'Noto Serif Devanagari', serif;font-size:470px;font-weight:300" text-anchor="middle"><text x="1345" y="470" fill="url(#hatchW)" class="fill" opacity="0.15">६</text><text x="1345" y="470" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">६</text><text x="1379" y="490" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">६</text><text x="1309" y="446" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">६</text></g></g></svg>
+  <svg class="hero-art hero-art--tall" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><pattern id="hatchT" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><line x1="0" y1="0" x2="0" y2="9" stroke="currentColor" stroke-width="1.1"/></pattern></defs><g class="gl p0" style="--p:0"><g style="font-family:'Shippori Mincho B1', serif;font-size:264px;font-weight:500" text-anchor="middle"><text x="250" y="296" fill="url(#hatchT)" class="fill" opacity="0.15">二</text><text x="250" y="296" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">二</text><text x="284" y="316" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">二</text><text x="214" y="272" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">二</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Cormorant Garamond', serif;font-size:384px;font-weight:300" text-anchor="middle"><text x="250" y="349" fill="url(#hatchT)" class="fill" opacity="0.15">2</text><text x="250" y="349" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">2</text><text x="284" y="369" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">2</text><text x="214" y="325" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">2</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Amiri', serif;font-size:360px;font-weight:400" text-anchor="middle"><text x="250" y="332" fill="url(#hatchT)" class="fill" opacity="0.15">٢</text><text x="250" y="332" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٢</text><text x="284" y="352" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٢</text><text x="214" y="308" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٢</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Noto Serif Devanagari', serif;font-size:282px;font-weight:300" text-anchor="middle"><text x="250" y="302" fill="url(#hatchT)" class="fill" opacity="0.15">२</text><text x="250" y="302" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">२</text><text x="284" y="322" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">२</text><text x="214" y="278" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">२</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Shippori Mincho B1', serif;font-size:264px;font-weight:500" text-anchor="middle"><text x="560" y="296" fill="url(#hatchT)" class="fill" opacity="0.15">〇</text><text x="560" y="296" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">〇</text><text x="594" y="316" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">〇</text><text x="524" y="272" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">〇</text></g></g><g class="gl p0" style="--p:0"><g style="font-family:'Cormorant Garamond', serif;font-size:384px;font-weight:300" text-anchor="middle"><text x="560" y="349" fill="url(#hatchT)" class="fill" opacity="0.15">0</text><text x="560" y="349" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">0</text><text x="594" y="369" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">0</text><text x="524" y="325" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">0</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Amiri', serif;font-size:360px;font-weight:400" text-anchor="middle"><text x="560" y="332" fill="url(#hatchT)" class="fill" opacity="0.15">٠</text><text x="560" y="332" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٠</text><text x="594" y="352" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٠</text><text x="524" y="308" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٠</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Noto Serif Devanagari', serif;font-size:282px;font-weight:300" text-anchor="middle"><text x="560" y="302" fill="url(#hatchT)" class="fill" opacity="0.15">०</text><text x="560" y="302" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">०</text><text x="594" y="322" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">०</text><text x="524" y="278" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">०</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Shippori Mincho B1', serif;font-size:264px;font-weight:500" text-anchor="middle"><text x="250" y="676" fill="url(#hatchT)" class="fill" opacity="0.15">二</text><text x="250" y="676" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">二</text><text x="284" y="696" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">二</text><text x="214" y="652" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">二</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Cormorant Garamond', serif;font-size:384px;font-weight:300" text-anchor="middle"><text x="250" y="729" fill="url(#hatchT)" class="fill" opacity="0.15">2</text><text x="250" y="729" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">2</text><text x="284" y="749" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">2</text><text x="214" y="705" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">2</text></g></g><g class="gl p0" style="--p:0"><g style="font-family:'Amiri', serif;font-size:360px;font-weight:400" text-anchor="middle"><text x="250" y="712" fill="url(#hatchT)" class="fill" opacity="0.15">٢</text><text x="250" y="712" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٢</text><text x="284" y="732" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٢</text><text x="214" y="688" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٢</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Noto Serif Devanagari', serif;font-size:282px;font-weight:300" text-anchor="middle"><text x="250" y="682" fill="url(#hatchT)" class="fill" opacity="0.15">२</text><text x="250" y="682" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">२</text><text x="284" y="702" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">२</text><text x="214" y="658" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">२</text></g></g><g class="gl p1" style="--p:1"><g style="font-family:'Shippori Mincho B1', serif;font-size:264px;font-weight:500" text-anchor="middle"><text x="560" y="676" fill="url(#hatchT)" class="fill" opacity="0.15">六</text><text x="560" y="676" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">六</text><text x="594" y="696" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">六</text><text x="524" y="652" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">六</text></g></g><g class="gl p2" style="--p:2"><g style="font-family:'Cormorant Garamond', serif;font-size:384px;font-weight:300" text-anchor="middle"><text x="560" y="729" fill="url(#hatchT)" class="fill" opacity="0.15">6</text><text x="560" y="729" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">6</text><text x="594" y="749" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">6</text><text x="524" y="705" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">6</text></g></g><g class="gl p3" style="--p:3"><g style="font-family:'Amiri', serif;font-size:360px;font-weight:400" text-anchor="middle"><text x="560" y="712" fill="url(#hatchT)" class="fill" opacity="0.15">٦</text><text x="560" y="712" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">٦</text><text x="594" y="732" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">٦</text><text x="524" y="688" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">٦</text></g></g><g class="gl p0" style="--p:0"><g style="font-family:'Noto Serif Devanagari', serif;font-size:282px;font-weight:300" text-anchor="middle"><text x="560" y="682" fill="url(#hatchT)" class="fill" opacity="0.15">६</text><text x="560" y="682" fill="none" stroke="currentColor" stroke-width="1.4" class="draw" opacity="0.4">६</text><text x="594" y="702" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e1" opacity="0.14">६</text><text x="524" y="658" fill="none" stroke="currentColor" stroke-width="0.9" class="echo e2" opacity="0.09">६</text></g></g></svg>
+  <div class="hero-year"><span data-l="ja">第2回</span><span data-l="en">2nd Edition</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span> &nbsp;·&nbsp; 2026</div>
+  <h1 class="hero-title"><span class="t" data-l="ja">文化映像賞</span><span class="t" data-l="en">Cultural Film Awards</span><span class="t" data-l="zh-Hant">文化影像獎</span><span class="t" data-l="zh-Hans">文化影像奖</span></h1>
+</header>
+
+<main class="wrap">
+  <section class="s-head">
+    <p class="s-kicker">2026 · <span data-l="ja">第2回</span><span data-l="en">2nd Edition</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></p>
+    <h2 class="s-title"><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></h2>
+    <p class="s-note"><span data-l="ja">各委員会から届いた推薦書をもとに、部門ごとの推薦作品を掲載しています。推薦書が届くたびに更新されます。ここに掲載された作品は第一次ノミネートの候補であり、受賞の決定を意味するものではありません。</span><span data-l="en">Films recommended for each category, as submitted in the committees’ recommendation letters. This page grows as new letters arrive. A listing here is a first-round candidacy, not an award.</span><span data-l="zh-Hant">依據各委員會提交的推薦書，按獎項列出推薦作品。每收到一份推薦書即更新。列於此處的作品為第一輪提名候選，並不代表得獎。</span><span data-l="zh-Hans">依据各委员会提交的推荐书，按奖项列出推荐作品。每收到一份推荐书即更新。列于此处的作品为第一轮提名候选，并不代表得奖。</span></p>
+  </section>
+
+  <div class="ledger" id="ledger"></div>
+  <div id="board"></div>
+  <p class="end-note"><span data-l="ja">未推薦の部門については、引き続き選考を行います。</span><span data-l="en">Categories without a recommendation are still under review.</span><span data-l="zh-Hant">尚未推薦的獎項，選考持續進行中。</span><span data-l="zh-Hans">尚未推荐的奖项，选考持续进行中。</span></p>
+</main>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="m-jp">
+  <div class="m-box">
+    <button class="m-close" type="button" aria-label="Close">&times;</button>
+    <div class="m-img" id="m-img"></div>
+    <div class="m-info" id="m-info"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p class="footer-brand"><span data-l="ja">文化映像賞</span><span data-l="en">Cultural Film Awards</span><span data-l="zh-Hant">文化影像獎</span><span data-l="zh-Hans">文化影像奖</span> &nbsp;·&nbsp; <span class="en">CFA</span></p>
+  <p>
+    <a href="../index.html">2026 · <span data-l="ja">第2回</span><span data-l="en">2nd Edition</span><span data-l="zh-Hant">第二屆</span><span data-l="zh-Hans">第二届</span></a>
+    <a href="../2026/submissions.html">2026 · <span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></a>
+    <a href="../2025/index.html">2025 · <span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></a>
+    <a href="../2025/nominees.html">2025 · <span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></a>
+    <a href="../2025/submissions.html">2025 · <span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">參選作品</span><span data-l="zh-Hans">参选作品</span></a>
+  </p>
+  <p class="footer-credit"><a class="tmdb-logo" href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" width="96" height="12" loading="lazy"></a><br><span data-l="ja">映画ポスター画像の提供：</span><span data-l="en">Film poster images provided by </span><span data-l="zh-Hant">電影海報圖片來源：</span><span data-l="zh-Hans">电影海报图片来源：</span><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>.
+  This product uses the TMDB API but is not endorsed or certified by TMDB.
+  <span data-l="ja">ポスターの権利は各製作・配給会社に帰属します。</span><span data-l="en">Posters remain the property of their respective studios and distributors.</span><span data-l="zh-Hant">海報版權歸各製作及發行公司所有。</span><span data-l="zh-Hans">海报版权归各制作及发行公司所有。</span></p>
+</footer>
+
+<script>
+const CATS = [{"k": "culture", "n": {"ja": "最優秀文化芸術賞", "en": "Best Cultural & Artistic Film", "zh-Hant": "最佳文化藝術", "zh-Hans": "最佳文化艺术"}}, {"k": "social", "n": {"ja": "最優秀社会課題賞", "en": "Best Film on Social Issues", "zh-Hant": "最佳社會議題", "zh-Hans": "最佳社会议题"}}, {"k": "visual", "n": {"ja": "最優秀視覚美術賞", "en": "Best Visual & Aesthetic Design", "zh-Hant": "最佳視覺美術", "zh-Hans": "最佳视觉美术"}}, {"k": "gender", "n": {"ja": "ジェンダー・身体表現賞", "en": "Best Film on Gender & Body", "zh-Hant": "最佳性別議題", "zh-Hans": "最佳性别议题"}}, {"k": "docu", "n": {"ja": "最優秀ドキュメンタリー賞", "en": "Best Documentary Film", "zh-Hant": "最佳紀錄片", "zh-Hans": "最佳纪录片"}}, {"k": "exp", "n": {"ja": "実験映画賞", "en": "Best Experimental Film", "zh-Hant": "最佳實驗電影", "zh-Hans": "最佳实验电影"}}, {"k": "classic", "n": {"ja": "クラシック・リバイバル賞", "en": "Classic Re-Release Prize", "zh-Hant": "最佳經典重映", "zh-Hans": "最佳经典重映"}}, {"k": "anime", "n": {"ja": "最優秀長編アニメーション賞", "en": "Best Animated Feature", "zh-Hant": "最佳長編動畫電影", "zh-Hans": "最佳长编动画电影"}}];
+const LISTS = [{"id": 1, "date": "2026.12.12", "by": {"ja": "文化評価委員会", "en": "Cultural Evaluation Committee", "zh-Hant": "文化評價委員會", "zh-Hans": "文化评价委员会"}, "pending": ["gender", "exp"]}];
+const FILMS = [{"cat": "culture", "jp": "急に具合が悪くなる", "orig": "Soudain", "year": 2026, "dir": {"ja": "濱口竜介", "en": "Ryusuke Hamaguchi", "zh-Hant": "濱口龍介", "zh-Hans": "滨口龙介"}, "img": "https://image.tmdb.org/t/p/w500/7gap2MLgtb7XvfMkwlV1VHPARIs.jpg", "tr": "https://www.youtube.com/results?search_query=急に具合が悪くなる+濱口竜介+予告", "recs": [{"list": 1, "r": {"ja": "病と偶然をめぐる対話を通じて、身体、ケア、他者との関係性に内在する倫理的問題を探究し、映画表現と人文思想の結合を試みた作品である。", "en": "Through a dialogue about illness and chance, the film explores the ethical questions inherent in the body, in care and in our relationships with others, attempting to unite cinematic expression with humanistic thought.", "zh-Hant": "透過圍繞疾病與偶然的對話，探究身體、照護以及與他人關係之中內在的倫理問題，嘗試將電影表現與人文思想相結合的作品。", "zh-Hans": "透过围绕疾病与偶然的对话，探究身体、照护以及与他人关系之中内在的伦理问题，尝试将电影表现与人文思想相结合的作品。"}}], "id": 1, "country": {"ja": "日本・フランス・ドイツ・ベルギー", "en": "Japan, France, Germany, Belgium", "zh-Hant": "日本、法國、德國、比利時", "zh-Hans": "日本、法国、德国、比利时"}}, {"cat": "social", "jp": "オールド・オーク", "orig": "The Old Oak", "year": 2023, "dir": {"ja": "ケン・ローチ", "en": "Ken Loach", "zh-Hant": "肯·洛區", "zh-Hans": "肯·洛奇"}, "img": "https://image.tmdb.org/t/p/w500/cMpvoEQRnnCW1O50MU8RZY0hrle.jpg", "tr": "https://www.youtube.com/results?search_query=The+Old+Oak+Ken+Loach+trailer", "recs": [{"list": 1, "r": {"ja": "衰退する炭鉱町とシリア難民の出会いを通じて、階級、移民、社会的排除と共同体の再構築を描き、現代社会における連帯の可能性を問い直した作品である。", "en": "Through the meeting of a declining mining town and Syrian refugees, the film portrays class, migration, social exclusion and the rebuilding of community, and asks anew whether solidarity is still possible in society today.", "zh-Hant": "透過沒落礦業小鎮與敘利亞難民的相遇，描繪階級、移民、社會排除與共同體的重建，重新叩問當代社會中團結的可能性。", "zh-Hans": "透过没落矿业小镇与叙利亚难民的相遇，描绘阶级、移民、社会排除与共同体的重建，重新叩问当代社会中团结的可能性。"}}], "id": 2, "country": {"ja": "イギリス・フランス・ベルギー", "en": "UK, France, Belgium", "zh-Hant": "英國、法國、比利時", "zh-Hans": "英国、法国、比利时"}}, {"cat": "visual", "jp": "ドランクヌードル", "orig": "Drunken Noodles", "year": 2025, "dir": {"ja": "ルシオ・カストロ", "en": "Lucio Castro", "zh-Hant": "盧西奧·卡斯楚", "zh-Hans": "卢西奥·卡斯特罗"}, "img": "https://image.tmdb.org/t/p/w500/5uUZ8BT7XhuQDFO5cvnBb56DaUH.jpg", "tr": "https://www.youtube.com/results?search_query=Drunken+Noodles+Lucio+Castro+trailer", "recs": [{"list": 1, "r": {"ja": "自然空間、身体、欲望、繊維芸術を横断する独自の視覚表現を構築し、色彩と光、質感を通じて感覚的かつ詩的な映像世界を形成した作品である。", "en": "Building a distinctive visual language that moves across natural space, the body, desire and textile art, the film shapes a sensory, poetic world through colour, light and texture.", "zh-Hant": "跨越自然空間、身體、慾望與纖維藝術，建構獨特的視覺表現，透過色彩、光線與質感，形塑出感性而詩意的影像世界。", "zh-Hans": "跨越自然空间、身体、欲望与纤维艺术，建构独特的视觉表现，透过色彩、光线与质感，形塑出感性而诗意的影像世界。"}}], "id": 3, "country": {"ja": "アメリカ・アルゼンチン", "en": "USA, Argentina", "zh-Hant": "美國、阿根廷", "zh-Hans": "美国、阿根廷"}}, {"cat": "docu", "jp": "ネタニヤフ調書 汚職と戦争", "orig": "The Bibi Files", "year": 2024, "dir": {"ja": "アレクシス・ブルーム", "en": "Alexis Bloom", "zh-Hant": "亞歷克西斯·布魯姆", "zh-Hans": "亚历克西斯·布鲁姆"}, "img": "https://image.tmdb.org/t/p/w500/aZTt7g857dGU9YUIIMHd5yNSKnY.jpg", "tr": "https://www.youtube.com/results?search_query=The+Bibi+Files+trailer", "recs": [{"list": 1, "r": {"ja": "警察の事情聴取映像や関係者の証言を通じて、政治権力、汚職、戦争の構造的関係を検証し、権力に対する記録映像の批判的機能を示した作品である。", "en": "Through police interrogation footage and the testimony of those involved, the film examines the structural links between political power, corruption and war, showing the critical role documentary footage can play in holding power to account.", "zh-Hant": "透過警方偵訊影像與相關人士的證詞，檢視政治權力、貪腐與戰爭之間的結構關係，展現紀錄影像對權力的批判功能。", "zh-Hans": "透过警方侦讯影像与相关人士的证词，检视政治权力、贪腐与战争之间的结构关系，展现纪录影像对权力的批判功能。"}}], "id": 4, "country": {"ja": "イスラエル・アメリカ", "en": "Israel, USA", "zh-Hant": "以色列、美國", "zh-Hans": "以色列、美国"}}, {"cat": "classic", "jp": "落下の王国", "orig": "The Fall", "year": 2006, "tag": {"ja": "4Kデジタルリマスター版", "en": "4K digital remaster", "zh-Hant": "4K數位修復版", "zh-Hans": "4K数位修复版"}, "dir": {"ja": "ターセム・シン", "en": "Tarsem Singh", "zh-Hant": "塔森·辛", "zh-Hans": "塔森·辛"}, "img": "https://image.tmdb.org/t/p/w500/wer50xYvAPsyvhbs3hxM8dJAZuQ.jpg", "tr": "https://www.youtube.com/results?search_query=落下の王国+4K+予告", "recs": [{"list": 1, "r": {"ja": "幻想と現実、物語とイメージの関係を独自の映像美学によって構築した作品であり、修復・再上映を通じて、その映画史的価値と芸術的意義を再評価するものである。", "en": "A work that builds the relationship between fantasy and reality, story and image through a singular visual aesthetic; its restoration and re-release invite a fresh assessment of its place in film history and its artistic significance.", "zh-Hant": "以獨特的影像美學建構幻想與現實、故事與影像之間關係的作品；透過修復與重映，重新評價其電影史價值與藝術意義。", "zh-Hans": "以独特的影像美学建构幻想与现实、故事与影像之间关系的作品；透过修复与重映，重新评价其电影史价值与艺术意义。"}}], "id": 5, "country": {"ja": "アメリカ", "en": "USA", "zh-Hant": "美國", "zh-Hans": "美国"}}, {"cat": "anime", "jp": "ペリカン・ブルー ～自由への切符～", "orig": "Kék Pelikan", "year": 2023, "dir": {"ja": "ラースロー・チャーキ", "en": "László Csáki", "zh-Hant": "拉斯洛·恰基", "zh-Hans": "拉斯洛·恰基"}, "img": "https://image.tmdb.org/t/p/w500/sMShMF5QjQZTeF7fsnX9sF7lNYx.jpg", "tr": "https://www.youtube.com/results?search_query=Pelikan+Blue+Kek+Pelikan+trailer", "recs": [{"list": 1, "r": {"ja": "東欧の体制転換期における若者たちの自由への希求を、実話に基づく記録性とアニメーション固有の表現を融合させながら描いた作品である。", "en": "Blending the documentary weight of a true story with animation's own expressive means, the film portrays young people's longing for freedom during Eastern Europe's political transition.", "zh-Hant": "結合真實故事的紀錄性與動畫獨有的表現手法，描繪東歐體制轉型時期年輕人對自由的渴望。", "zh-Hans": "结合真实故事的纪录性与动画独有的表现手法，描绘东欧体制转型时期年轻人对自由的渴望。"}}], "id": 6, "country": {"ja": "ハンガリー", "en": "Hungary", "zh-Hant": "匈牙利", "zh-Hans": "匈牙利"}}];
+const UI = {
+  films: {ja:'作品', en:'Films', 'zh-Hant':'作品', 'zh-Hans':'作品'},
+  cats: {ja:'部門', en:'Categories', 'zh-Hant':'獎項', 'zh-Hans':'奖项'},
+  lists: {ja:'推薦書', en:'Letters', 'zh-Hant':'推薦書', 'zh-Hans':'推荐书'},
+  dir: {ja:'監督', en:'Director', 'zh-Hant':'導演', 'zh-Hans':'导演'},
+  year: {ja:'製作年', en:'Year', 'zh-Hant':'年份', 'zh-Hans':'年份'},
+  country: {ja:'製作国', en:'Country', 'zh-Hant':'製作國家', 'zh-Hans':'制作国家'},
+  version: {ja:'推薦対象', en:'Version', 'zh-Hant':'推薦版本', 'zh-Hans':'推荐版本'},
+  orig: {ja:'原題', en:'Original title', 'zh-Hant':'原名', 'zh-Hans':'原名'},
+  reason: {ja:'推薦理由', en:'Reason for recommendation', 'zh-Hant':'推薦理由', 'zh-Hans':'推荐理由'},
+  trailer: {ja:'予告編', en:'Trailer', 'zh-Hant':'預告片', 'zh-Hans':'预告片'},
+  more: {ja:'詳しく見る', en:'Details', 'zh-Hant':'查看詳情', 'zh-Hans':'查看详情'},
+  rec: {ja:'推薦', en:'Recommended by', 'zh-Hant':'推薦', 'zh-Hans':'推荐'},
+  pending: {ja:'現時点では推薦作品なし。引き続き選考を行います。', en:'No recommendation yet — selection continues.', 'zh-Hant':'目前尚無推薦作品，選考持續進行中。', 'zh-Hans':'目前尚无推荐作品，选考持续进行中。'},
+  n: {ja:n=>n+'作品', en:n=>n+(n===1?' film':' films'), 'zh-Hant':n=>n+' 部', 'zh-Hans':n=>n+' 部'}
+};
+const lang = () => document.documentElement.getAttribute('data-lang') || 'ja';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad = n => String(n).padStart(2, '0');
+const listOf = id => LISTS.find(x => x.id === id);
+const PLAY = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z" fill="currentColor"/></svg>';
+
+function srcLine(f, l) {
+  return f.recs.map(r => { const s = listOf(r.list); return esc(UI.rec[l]) + '：' + esc(s.by[l]) + ' · ' + s.date; }).join(' / ');
+}
+function render() {
+  const l = lang();
+  const used = new Set(FILMS.map(f => f.cat));
+  document.getElementById('ledger').innerHTML =
+    `<div class="ledger-stats">
+       <div class="stat"><b>${pad(FILMS.length)}</b><span>${esc(UI.films[l])}</span></div>
+       <div class="stat"><b>${used.size}/${CATS.length}</b><span>${esc(UI.cats[l])}</span></div>
+       <div class="stat"><b>${pad(LISTS.length)}</b><span>${esc(UI.lists[l])}</span></div>
+     </div>
+     <div class="ledger-cats">${CATS.map((c, i) => `<a class="lc ${used.has(c.k) ? 'on' : 'off'}" href="#cat-${c.k}" title="${esc(c.n[l])}"><i></i><span>${pad(i + 1)}</span></a>`).join('')}</div>
+     <div class="ledger-src">${LISTS.map(s => `<span>${esc(UI.lists[l])} No.${s.id} · ${esc(s.by[l])} · ${s.date}</span>`).join('')}</div>`;
+  document.getElementById('board').innerHTML = CATS.map((c, i) => {
+    const fs = FILMS.filter(f => f.cat === c.k);
+    return `<section class="cat" id="cat-${c.k}">
+      <div class="cat-h"><span class="cat-no">${pad(i + 1)}</span><h3 class="cat-name">${esc(c.n[l])}</h3><span class="cat-count">${fs.length ? esc(UI.n[l](fs.length)) : '—'}</span></div>
+      ${fs.length ? fs.map(f => card(f, l)).join('') : `<div class="pending"><b>PENDING</b>${esc(UI.pending[l])}</div>`}
+    </section>`;
+  }).join('');
+  reveal();
+}
+function card(f, l) {
+  return `<article class="film">
+    <button class="poster" type="button" data-open="${f.id}" aria-label="${esc(f.jp)}"><img src="${esc(f.img)}" alt="${esc(f.jp)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${f.tag ? '<span class="tag4k">4K</span>' : ''}</button>
+    <div class="f-body">
+      <h4 class="f-jp">${esc(f.jp)}</h4>
+      <div class="f-orig">${esc(f.orig)}</div>
+      <dl class="f-meta">
+        <dt>${esc(UI.dir[l])}</dt><dd>${esc(f.dir[l])}</dd>
+        <dt>${esc(UI.year[l])}</dt><dd>${f.year}</dd>
+        <dt>${esc(UI.country[l])}</dt><dd>${esc(f.country[l])}</dd>
+        ${f.tag ? `<dt>${esc(UI.version[l])}</dt><dd>${esc(f.tag[l])}</dd>` : ''}
+      </dl>
+      ${f.recs.map(r => `<p class="f-reason"><span class="f-label">${esc(UI.reason[l])}</span>${esc(r.r[l])}</p>`).join('')}
+      <div class="f-foot">
+        <a class="btn-tr" href="${esc(f.tr)}" target="_blank" rel="noopener noreferrer">${PLAY}${esc(UI.trailer[l])}</a>
+        <button class="btn-more" type="button" data-open="${f.id}">${esc(UI.more[l])}</button>
+        <span class="f-src">${srcLine(f, l)}</span>
+      </div>
+    </div>
+  </article>`;
+}
+let current = null, lastFocus = null;
+function openModal(id) {
+  const f = FILMS.find(x => x.id === id), l = lang(), c = CATS.findIndex(x => x.k === f.cat);
+  current = id; lastFocus = lastFocus || document.activeElement;
+  document.getElementById('m-img').innerHTML = `<img src="${esc(f.img)}" alt="${esc(f.jp)}" referrerpolicy="no-referrer">`;
+  document.getElementById('m-info').innerHTML = `
+    <div class="cat-h" style="margin-bottom:14px"><span class="cat-no" style="font-size:18px">${pad(c + 1)}</span><span class="cat-name" style="font-size:14px">${esc(CATS[c].n[l])}</span></div>
+    <h3 class="f-jp" id="m-jp">${esc(f.jp)}</h3><div class="f-orig">${esc(f.orig)}</div>
+    <dl class="f-meta">
+      <dt>${esc(UI.dir[l])}</dt><dd>${esc(f.dir[l])}</dd>
+      <dt>${esc(UI.year[l])}</dt><dd>${f.year}</dd>
+      <dt>${esc(UI.country[l])}</dt><dd>${esc(f.country[l])}</dd>
+      ${f.tag ? `<dt>${esc(UI.version[l])}</dt><dd>${esc(f.tag[l])}</dd>` : ''}
+    </dl>
+    ${f.recs.map(r => `<p class="f-reason" style="display:block"><span class="f-label">${esc(UI.reason[l])}</span>${esc(r.r[l])}</p>`).join('')}
+    <div class="f-foot"><a class="btn-tr" href="${esc(f.tr)}" target="_blank" rel="noopener noreferrer">${PLAY}${esc(UI.trailer[l])}</a></div>
+    <p style="font-size:11px;letter-spacing:1px;color:#8a8478;margin:18px 0 0">${srcLine(f, l)}</p>`;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.m-close').focus();
+}
+function closeModal() {
+  const m = document.getElementById('modal'); if (!m.classList.contains('open')) return;
+  m.classList.remove('open'); document.body.style.overflow = ''; current = null;
+  if (lastFocus) { lastFocus.focus(); lastFocus = null; }
+}
+let io = null;
+function reveal() {
+  const els = document.querySelectorAll('.film');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach(e => io.observe(e));
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { openModal(+o.dataset.open); return; }
+  if (e.target.id === 'modal' || e.target.closest('.m-close')) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+new MutationObserver(() => { render(); if (current) openModal(current); })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+render();
+</script>
+
+</body>
+</html>
