@@ -7,7 +7,12 @@
   // the chest only moves when someone taps it, so the animation plays even with Reduce Motion on
   var reduce = !(document.documentElement.animate);
   var anims = [], timers = [], busy = false;
-  var H = 236;                                   // unrolled paper length
+  var H = 154, sheetIn = sc.querySelector('.sheet-in');
+  // the paper is exactly as long as its writing; its bottom roll comes to rest just above the open chest
+  function fit() {
+    H = Math.round(sheetIn.offsetHeight + 30);
+    sheet.style.height = (H + 8) + 'px'; sc.style.height = (H + 26) + 'px'; sc.style.top = (60 - H - 6) + 'px';
+  }
   function A(el, kf, o) { var a = el.animate(kf, Object.assign({ fill: 'both' }, o)); anims.push(a); return a; }
   function later(ms, f) { timers.push(setTimeout(f, ms)); }
   function stop() { anims.forEach(function (a) { a.cancel(); }); anims = []; timers.forEach(clearTimeout); timers = []; sc.classList.remove('idle'); }
@@ -20,7 +25,7 @@
     try { window.scrollBy(0, d); } catch (e) {} h.style.scrollBehavior = sb;
   }
   function open() {
-    stop(); sc.style.transform = 'translateY(300px) scale(.78)'; sc.style.opacity = 0; room(true); w.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); sc.style.visibility = 'visible';
+    stop(); fit(); sc.style.transform = 'translateY(220px) scale(.78)'; sc.style.opacity = 0; w.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); sc.style.visibility = 'visible';
     if (reduce) { sc.style.transform = 'none'; sc.style.opacity = 1; roll.style.transform = 'translateY(' + H + 'px) scaleY(.72)'; sheet.style.clipPath = 'inset(0)'; rib.style.opacity = 0; links.forEach(function (l) { l.style.clipPath = 'inset(0)'; l.style.opacity = 1; }); return; }
     // a little shiver before the lid gives way
     A(stage, [{ transform: 'rotate(0)' }, { transform: 'rotate(-1.6deg)' }, { transform: 'rotate(1.4deg)' }, { transform: 'rotate(-.8deg)' }, { transform: 'rotate(0)' }], { duration: 380, fill: 'none' });
@@ -28,8 +33,8 @@
     roll.style.transform = 'none'; rib.style.opacity = 1;
     // 1 · the roll rises out of the chest, turning as it comes
     later(640, function () {
-      A(sc, [{ transform: 'translateY(300px) scale(.78) rotate(-7deg)', opacity: 0 },
-             { transform: 'translateY(210px) scale(.84) rotate(-5deg)', opacity: 1, offset: .18 },
+      A(sc, [{ transform: 'translateY(220px) scale(.78) rotate(-7deg)', opacity: 0 },
+             { transform: 'translateY(150px) scale(.84) rotate(-5deg)', opacity: 1, offset: .18 },
              { transform: 'translateY(-16px) scale(1.04) rotate(3deg)', offset: .78 },
              { transform: 'translateY(4px) scale(.99) rotate(-1deg)', offset: .9 },
              { transform: 'none', opacity: 1 }], { duration: 1150, easing: 'cubic-bezier(.25,.8,.35,1)' });
@@ -67,10 +72,10 @@
     A(roll, [{ transform: 'translateY(' + H + 'px) scaleY(.72)', backgroundPosition: '0 160px' }, { transform: 'none', backgroundPosition: '0 0' }], o);
     A(sheet, [{ clipPath: 'inset(0)' }, { clipPath: 'inset(0 0 100% 0)' }], o);
     A(rib, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 700 });
-    A(sc, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px) rotate(2deg)', offset: .2 }, { transform: 'translateY(300px) scale(.8) rotate(-6deg)', opacity: 1 }],
+    A(sc, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px) rotate(2deg)', offset: .2 }, { transform: 'translateY(220px) scale(.8) rotate(-6deg)', opacity: 1 }],
       { duration: 700, delay: 800, easing: 'cubic-bezier(.5,0,.8,.5)' });
     later(1420, function () { w.classList.remove('open'); });
-    later(1650, function () { stop(); sc.style.visibility = 'hidden'; room(false); });
+    later(1650, function () { stop(); sc.style.visibility = 'hidden'; });
   }
 
   function toggle() { if (busy) return; busy = true; setTimeout(function () { busy = false; }, 900); if (w.classList.contains('open')) close(); else open(); }
