@@ -16,7 +16,29 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 async function ensureTable(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_pages (page INTEGER PRIMARY KEY, json TEXT NOT NULL, total INTEGER, fetched_at INTEGER NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_orig (id INTEGER PRIMARY KEY, orig TEXT, checked_at INTEGER NOT NULL)').run();
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_zh (title TEXT PRIMARY KEY, tw TEXT, hk TEXT, cn TEXT, en TEXT, checked_at INTEGER NOT NULL)').run();
+}
+
+// Original / English title from a film's 映画.com page (「原題または英題：…」). The page is read only until that line.
+async function fetchOrig(id) {
+  const res = await fetch(`https://eiga.com/movie/${id}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (CFA jury reference list)', 'Accept-Language': 'ja' } });
+  if (!res.ok) return { id, orig: null, ok: res.status === 404 };
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', found = null;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const i = buf.indexOf('原題または英題');
+    if (i >= 0 && buf.indexOf('<', i) > 0) { found = buf.slice(i, buf.indexOf('<', i)); break; }
+    if (buf.indexOf('スタッフ・') > 0 || buf.length > 400000) break;
+    buf = buf.slice(-2000);
+  }
+  try { await reader.cancel(); } catch (e) {}
+  const m = found && found.match(/原題または英題[：:]\s*(.+)/);
+  const orig = m ? m[1].replace(/&amp;/g, '&').replace(/&#0?39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim().slice(0, 200) : null;
+  return { id, orig, ok: true };
 }
 
 // Official Chinese titles (Taiwan / Hong Kong / mainland) and English titles from Wikidata, matched on the Japanese title.
@@ -90,6 +112,20 @@ export async function onRequestGet({ request, env }) {
   const refresh = url.searchParams.get('refresh');
   const now = Date.now();
 
+  if (url.searchParams.get('orig')) {
+    const rows = ((await env.DB.prepare('SELECT page, json FROM film_pages WHERE page >= 100').all()).results) || [];
+    const films = new Map(); for (const r of rows) for (const f of JSON.parse(r.json)) if (!films.has(f.id)) films.set(f.id, f);
+    const done = new Set(((await env.DB.prepare('SELECT id FROM film_orig').all()).results || []).map(r => r.id));
+    const todo = [...films.values()].filter(f => !done.has(f.id)).sort((a, b) => (a.c.includes('日本') ? 1 : 0) - (b.c.includes('日本') ? 1 : 0));
+    const batch = todo.slice(0, 12);
+    if (!batch.length) return json({ ok: true, left: 0 });
+    const got = await Promise.all(batch.map(f => fetchOrig(f.id).catch(() => ({ id: f.id, orig: null, ok: false }))));
+    const st = env.DB.prepare('INSERT INTO film_orig (id, orig, checked_at) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET orig=excluded.orig, checked_at=excluded.checked_at');
+    const ok = got.filter(g => g.ok);
+    if (ok.length) await env.DB.batch(ok.map(g => st.bind(g.id, g.orig, now)));
+    return json({ ok: true, done: ok.length, found: ok.filter(g => g.orig).length, left: todo.length - ok.length });
+  }
+
   if (url.searchParams.get('zh')) {
     const rows = ((await env.DB.prepare('SELECT page, json FROM film_pages WHERE page >= 100').all()).results) || [];
     const titles = new Set(); for (const r of rows) for (const f of JSON.parse(r.json)) titles.add(f.t);
@@ -133,7 +169,9 @@ export async function onRequestGet({ request, env }) {
   const zhRows = ((await env.DB.prepare('SELECT title, tw, hk, cn, en, checked_at FROM film_zh').all()).results) || [];
   const zh = {}; let zhFresh = 0;
   for (const r of zhRows) { if (r.checked_at > now - ZH_TTL) zhFresh++; if (r.tw || r.hk || r.cn || r.en) zh[r.title] = [r.tw, r.hk, r.cn, r.en]; }
-  const meta = JSON.stringify({ zh, zhPending: zhFresh < total - 25, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
+  const origRows = ((await env.DB.prepare('SELECT id, orig FROM film_orig').all()).results) || [];
+  const orig = {}; for (const r of origRows) if (r.orig) orig[r.id] = r.orig;
+  const meta = JSON.stringify({ orig, origPending: origRows.length < total - 25, zh, zhPending: zhFresh < total - 25, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
   return new Response(meta.slice(0, -1) + ',"films":[' + parts.join(',') + ']}', {
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
   });
