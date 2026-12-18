@@ -62,18 +62,21 @@ export async function onRequestGet({ request, env }) {
     return json({ error: 'not_registered', user, tries_left: Math.max(0, MAX_JOIN_TRIES - (t ? t.n : 0)) }, 403);
   }
   const all = sql => env.DB.prepare(sql).all().then(r => r.results);
-  const [letters, nominations, pending, votes, entries, me] = await Promise.all([
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS drafts (email TEXT PRIMARY KEY, json TEXT NOT NULL, name TEXT, updated_at TEXT NOT NULL)').run();
+  const [letters, nominations, pending, votes, entries, me, draft] = await Promise.all([
     all('SELECT * FROM letters ORDER BY submitted, id'),
     all('SELECT n.*, l.nominator, l.affiliation, l.submitted, l.round FROM nominations n JOIN letters l ON l.id = n.letter_id ORDER BY n.cat_no, n.id'),
     all('SELECT p.*, l.nominator, l.submitted FROM pending p JOIN letters l ON l.id = p.letter_id ORDER BY p.cat_no'),
     all('SELECT * FROM final_votes ORDER BY cat_no, id'),
     all('SELECT e.id, e.email, COALESCE(NULLIF(e.name, \'\'), j.name, e.email) AS name, e.cat_no, e.film, e.film_orig, e.reason, e.created_at FROM entries e LEFT JOIN judges j ON j.email = e.email WHERE e.deleted_at IS NULL ORDER BY e.cat_no, e.id'),
     env.DB.prepare('SELECT name FROM judges WHERE email = ?').bind(user).first(),
+    env.DB.prepare('SELECT json, name, updated_at FROM drafts WHERE email = ?').bind(user).first(),
   ]);
   const isAdmin = user === env.JURY_ADMIN;
   const jurors = await all('SELECT j.email, COALESCE(j.name, g.name) AS name, j.registered_at, j.via FROM jurors j LEFT JOIN judges g ON g.email = j.email ORDER BY j.registered_at');
   const jurorList = jurors.map(j => isAdmin ? j : { name: j.name || '—', registered_at: j.registered_at });
-  return json({ user, admin: isAdmin, jurors: jurorList, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries, generated: new Date().toISOString() });
+  return json({ user, admin: isAdmin, jurors: jurorList, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
+    draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null, generated: new Date().toISOString() });
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -109,6 +112,20 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!(await isJuror(env, user))) return json({ error: 'not_registered' }, 403);
+
+  // Save the juror's unfinished list (not yet submitted), so they can continue later on any device
+  if (body.action === 'draft') {
+    const items = (Array.isArray(body.items) ? body.items : []).slice(0, 300).map(i => ({
+      k: clean(i.k, 40), cat: parseInt(i.cat, 10), film: clean(i.film, 200), orig: clean(i.orig, 200),
+      reason: String(i.reason ?? '').replace(/\u0000/g, '').slice(0, 3000), id: parseInt(i.id, 10) || null, meta: clean(i.meta, 300),
+    })).filter(i => i.cat >= 1 && i.cat <= 8 && i.film);
+    const now = new Date().toISOString();
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS drafts (email TEXT PRIMARY KEY, json TEXT NOT NULL, name TEXT, updated_at TEXT NOT NULL)').run();
+    await env.DB.prepare('INSERT INTO drafts (email, json, name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET json = excluded.json, name = excluded.name, updated_at = excluded.updated_at')
+      .bind(user, JSON.stringify(items), clean(body.name, 60), now).run();
+    return json({ ok: true, saved: items.length, updated_at: now });
+  }
+
   if (!nominationsOpen()) return json({ error: 'closed' }, 403);
   const name = clean(body.name, 60);
   const items = (Array.isArray(body.items) ? body.items : []).slice(0, 200)

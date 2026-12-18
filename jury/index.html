@@ -132,6 +132,11 @@
   .msg { font-size: 13px; }
   .msg.ok { color: #1d6b3a; } .msg.err { color: #a12a1a; }
 
+  .autosave { font-size: 12.5px; color: #3d5a3f; background: #eef4ec; border: 1px solid #c6d8c2; padding: 8px 12px; margin-bottom: 14px; line-height: 1.6; }
+  .savebtn { border: 1.5px solid var(--ink); background: #fff; font-size: 14px; padding: 11px 16px; }
+  .savebtn:disabled { opacity: .45; cursor: default; }
+  .savest { font-size: 12.5px; color: #2c6b3c; } .savest.err { color: #a12a1a; }
+  .cart .savest { color: #9fd3a6; }
   /* film list */
   .fl-note { font-size: 13px; color: var(--mute); line-height: 1.7; margin: 0 0 12px; }
   .fl-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -359,6 +364,15 @@ const T = {
   netErr: L('通信エラー。もう一度お試しください。', '連線錯誤，請再試一次。', '连接错误，请再试一次。', 'Network error — please try again.'),
   joined: L('登録完了 ✓', '登記完成 ✓', '登记完成 ✓', 'Registered ✓'),
   admin: L('管理者', '管理員', '管理员', 'Admin'), viaCode: L('パスコード', '通行碼', '通行码', 'Passcode'),
+  autosave: L('選んだ作品・理由は自動で保存されます。途中でやめても、次回（別の端末でも）続きから再開できます。送信するまで推薦にはなりません。',
+    '已選的作品和理由會自動保存。中途離開也沒關係，下次（換手機或電腦也可以）可接著繼續。按「送出」後才算正式推薦。',
+    '已选的作品和理由会自动保存。中途离开也没关系，下次（换手机或电脑也可以）可接着继续。按“送出”后才算正式推荐。',
+    'Your picks and reasons are saved automatically. Stop any time and continue later, even on another device. They count only after you submit.'),
+  saveBtn: L('保存して後で続ける', '保存，稍後繼續', '保存，稍后继续', 'Save & continue later'),
+  savedAt: L(h => `✓ 保存済み ${h}`, h => `✓ 已保存 ${h}`, h => `✓ 已保存 ${h}`, h => `✓ Saved ${h}`),
+  saving: L('保存中…', '保存中…', '保存中…', 'Saving…'),
+  saveErr: L('⚠ 保存できませんでした（この端末には残っています）', '⚠ 無法保存到伺服器（本機仍有保留）', '⚠ 无法保存到服务器（本机仍有保留）', '⚠ Could not save online (kept on this device)'),
+  savedToast: L('保存しました。次回ここから続けられます。', '已保存，下次可從這裡繼續。', '已保存，下次可从这里继续。', 'Saved — you can continue from here next time.'),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
 };
 // Chinese uses 提名 (nominate), not 推薦／推荐 (recommend); Japanese keeps 推薦.
@@ -464,10 +478,43 @@ function showJoin(j) {
 }
 
 /* ---------------- drafts (picked, not yet submitted) ---------------- */
-let DRAFT = [];
+let DRAFT = [], DRAFT_TS = 0, saveT = 0, saveState = '';
 const draftKey = () => 'cfa-jury-draft:' + (DATA ? DATA.user : '');
-function loadDraft() { try { DRAFT = JSON.parse(localStorage.getItem(draftKey()) || '[]'); } catch (e) { DRAFT = []; } }
-function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify(DRAFT)); } catch (e) {} updateCart(); }
+function loadDraft() {
+  let local = null;
+  try { const v = JSON.parse(localStorage.getItem(draftKey()) || 'null'); local = Array.isArray(v) ? { items: v, ts: 0 } : v; } catch (e) {}
+  const srv = DATA && DATA.draft, sts = srv ? Date.parse(srv.updated_at) : 0;
+  if (local && local.ts >= sts) { DRAFT = local.items || []; DRAFT_TS = local.ts; if (local.ts > sts && DRAFT.length) queueSave(0); }
+  else if (srv) { DRAFT = srv.items || []; DRAFT_TS = sts; saveState = 'saved'; if (srv.name && !DATA.name) DATA.name = srv.name; }
+  else DRAFT = [];
+}
+function saveDraft() {
+  DRAFT_TS = Date.now();
+  try { localStorage.setItem(draftKey(), JSON.stringify({ items: DRAFT, ts: DRAFT_TS })); } catch (e) {}
+  updateCart(); queueSave(1200);
+}
+function queueSave(ms) {
+  clearTimeout(saveT); saveState = 'pending'; showSave();
+  saveT = setTimeout(pushDraft, ms);
+}
+async function pushDraft() {
+  clearTimeout(saveT); if (!DATA) return;
+  saveState = 'saving'; showSave();
+  const nm = document.getElementById('nfName');
+  try {
+    const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'draft', name: nm ? nm.value.trim() : (DATA.name || ''), items: DRAFT.map(({ _open, ...x }) => x) }) });
+    const j = await r.json(); if (!r.ok || !j.ok) throw 0;
+    saveState = 'saved'; DATA.draft = { items: DRAFT, updated_at: j.updated_at };
+  } catch (e) { saveState = 'error'; }
+  showSave();
+}
+function showSave() {
+  const txt = saveState === 'saved' ? t('savedAt', new Date(DATA && DATA.draft ? DATA.draft.updated_at : Date.now()).toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' }))
+    : saveState === 'saving' || saveState === 'pending' ? t('saving') : saveState === 'error' ? t('saveErr') : '';
+  document.querySelectorAll('.savest').forEach(el => { el.textContent = txt; el.className = 'savest' + (saveState === 'error' ? ' err' : ''); });
+}
+window.addEventListener('beforeunload', e => { if (saveState === 'pending' || saveState === 'saving') { pushDraft(); } });
 const mine = () => (DATA && DATA.entries || []).filter(e => e.email === DATA.user);
 const has = (cat, film) => DRAFT.some(d => d.cat === cat && norm(d.film) === norm(film));
 const sentHas = (cat, film) => mine().some(e => e.cat_no === cat && norm(e.film) === norm(film));
@@ -487,7 +534,8 @@ function updateCart() {
   const c = document.getElementById('cart'); if (!c) return;
   const n = DRAFT.length;
   c.hidden = !(DATA && n && TAB === 'list' && isOpen());
-  if (!c.hidden) c.innerHTML = `<div class="txt">${t('cart', n)}<br><span style="color:#aab">${t('cartSub')}</span></div><button type="button" id="cartGo">${t('cartGo')}</button>`;
+  if (!c.hidden) c.innerHTML = `<div class="txt">${t('cart', n)}<br><span style="color:#aab">${t('cartSub')} · <span class="savest"></span></span></div><button type="button" id="cartGo">${t('cartGo')}</button>`;
+  showSave();
   const b = document.querySelector('.tab[data-tab="nominate"] .badge'); if (b) { b.textContent = n; b.hidden = !n; }
 }
 
@@ -598,6 +646,7 @@ function renderForm() {
   let saved = ''; try { saved = localStorage.getItem('cfa-jury-name') || ''; } catch (e) {}
   const nameVal = (document.getElementById('nfName') || {}).value ?? (DATA.name || saved);
   const head = open ? deadlineBar() + `<div class="howto"><div><b>1</b>${t('how1').replace(/「([^」]+)」/, (m, x) => `「<a href="#" data-goto="list">${x}</a>」`).replace(/“([^”]+)”/, (m, x) => `“<a href="#" data-goto="list">${x}</a>”`)}</div><div><b>2</b>${t('how2')}</div><div><b>3</b>${t('how3')}</div></div>
+      <div class="autosave">💾 ${t('autosave')}</div>
       <div class="namebox"><label for="nfName">${t('yourName')}</label><input class="f" id="nfName" maxlength="60" value="${esc(nameVal)}" placeholder="${esc(t('namePh'))}"><span class="acct">${t('acct')}: ${esc(DATA.user)}</span></div>`
     : `<div class="closed"><b>${t('closed')}</b>${t('closedTxt')}</div>`;
   const cards = CATS.map((_, i) => {
@@ -613,7 +662,9 @@ function renderForm() {
     return `<div class="ncat c${c}${n ? ' has has-items' : ''}" data-cat="${c}"><h3>${cno(c)}<span>${esc(catName(c))}</span><span class="n">${n ? t('nItems', n) : ''}</span>${open && !n ? `<button type="button" class="mini manual">＋ ${t('manual')}</button>` : ''}</h3>${items}
       ${open ? `<div class="addrow"><input class="f addin" list="cfaFilms" autocomplete="off" maxlength="200" placeholder="${esc(t('addPh'))}"><button type="button" class="mini addbtn">＋ ${t('add')}</button></div>` : ''}</div>`;
   }).join('');
-  box.innerHTML = head + cards + (open ? `<div class="sendbar"><button type="button" class="go" id="nfGo" ${DRAFT.length ? '' : 'disabled'}>${t('submit', DRAFT.length)}</button><span class="msg" id="nfMsg">${DRAFT.length ? '' : esc(t('nothing'))}</span></div>` : '');
+  box.innerHTML = head + cards + (open ? `<div class="sendbar"><button type="button" class="go" id="nfGo" ${DRAFT.length ? '' : 'disabled'}>${t('submit', DRAFT.length)}</button>
+    <button type="button" class="savebtn" id="nfSave" ${DRAFT.length ? '' : 'disabled'}>💾 ${t('saveBtn')}</button><span class="savest"></span><span class="msg" id="nfMsg">${DRAFT.length ? '' : esc(t('nothing'))}</span></div>` : '');
+  showSave();
 }
 function addManual(card) {
   const inp = card.querySelector('.addin'), v = inp.value.trim(); if (!v) { inp.focus(); return; }
@@ -626,6 +677,7 @@ const renderTabsBadge = () => updateCart();
 const metaShort = f => [f.c.map(cName).join('・'), f.y ? t('made', f.y) : '', f.dir ? t('dirBy') + ' ' + f.dir : ''].filter(Boolean).join(' · ');
 
 document.addEventListener('input', e => {
+  if (e.target.id === 'nfName' && DRAFT.length) { queueSave(1500); return; }
   const it = e.target.closest('#nominate .item'); if (!it) return;
   const x = DRAFT.find(d => d.k === it.dataset.k); if (!x) return;
   if (e.target.classList.contains('reason')) { x.reason = e.target.value; it.querySelector('.why').classList.toggle('on', !!x.reason.trim()); }
@@ -639,6 +691,7 @@ document.addEventListener('click', async e => {
   const gl = tg.closest('[data-goto]'); if (gl) { e.preventDefault(); showTab(gl.dataset.goto); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
   if (tg.id === 'cartGo') { showTab('nominate'); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
   if (tg.id === 'csv') { csv(); return; }
+  if (tg.closest('#nfSave')) { await pushDraft(); if (saveState === 'saved') toast(t('savedToast')); return; }
   if (tg.closest('.addbtn')) { addManual(tg.closest('.ncat')); return; }
   if (tg.closest('.manual')) { const c = tg.closest('.ncat'); c.classList.add('adding', 'has'); c.querySelector('.addin').focus(); return; }
   const it = tg.closest('#nominate .item');
@@ -660,7 +713,7 @@ document.addEventListener('click', async e => {
       const j = await r.json();
       if (j.error === 'closed') { await load(); return; }
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
-      DRAFT = []; saveDraft();
+      DRAFT = []; saveDraft(); await pushDraft();
       await load();
       const m2 = document.getElementById('nfMsg'); if (m2) { m2.className = 'msg ok'; m2.textContent = t('sentOk', j.added); }
       toast(t('sentOk', j.added));
