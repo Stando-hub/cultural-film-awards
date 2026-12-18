@@ -74,8 +74,32 @@ export async function onRequestGet({ request, env }) {
   ]);
   const isAdmin = user === env.JURY_ADMIN;
   const jurors = await all('SELECT j.email, COALESCE(g.name, j.name) AS name, j.registered_at, j.via FROM jurors j LEFT JOIN judges g ON g.email = j.email ORDER BY j.registered_at');
-  const jurorList = jurors.map(j => isAdmin ? j : { name: j.name || '—', registered_at: j.registered_at });
-  return json({ user, admin: isAdmin, jurors: jurorList, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
+  // Submission status for every juror (web form), plus letter nominators (letters arrived before the jury page existed)
+  const [subs, drafts] = await Promise.all([
+    all('SELECT email, COUNT(*) AS n, MAX(created_at) AS last FROM entries WHERE deleted_at IS NULL GROUP BY email'),
+    all('SELECT email, json FROM drafts'),
+  ]);
+  const subBy = new Map(subs.map(r => [r.email, r]));
+  const draftBy = new Map(drafts.map(r => { let n = 0; try { n = JSON.parse(r.json).length; } catch (e) {} return [r.email, n]; }));
+  const key = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·.\-_]/g, '');
+  const letterBy = new Map();
+  for (const l of letters) {
+    const k = key(l.nominator); if (!k) continue;
+    const g = letterBy.get(k) || { nominator: l.nominator, letters: 0, films: 0, last: '' };
+    g.letters++; g.films += nominations.filter(n => n.letter_id === l.id).length; if ((l.submitted || '') > g.last) g.last = l.submitted || '';
+    letterBy.set(k, g);
+  }
+  const matched = new Set();
+  const jurorList = jurors.map(j => {
+    const s = subBy.get(j.email), k = key(j.name);
+    const lk = k ? [...letterBy.keys()].find(x => x === k || (x.length >= 3 && k.length >= 3 && (k.includes(x) || x.includes(k)))) : null;
+    const lt = lk ? letterBy.get(lk) : null; if (lt) matched.add(lk);
+    const row = { name: j.name || '—', registered_at: j.registered_at, submitted: s ? s.n : 0, last: s ? s.last : null,
+      draft: draftBy.get(j.email) || 0, letter: lt ? { films: lt.films, last: lt.last } : null };
+    return isAdmin ? { ...row, email: j.email, via: j.via } : row;
+  });
+  const letterOnly = [...letterBy.entries()].filter(([k]) => !matched.has(k)).map(([, g]) => ({ name: g.nominator, films: g.films, last: g.last }));
+  return json({ user, admin: isAdmin, jurors: jurorList, letterOnly, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null, generated: new Date().toISOString() });
 }
 

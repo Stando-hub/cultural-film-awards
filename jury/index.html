@@ -159,6 +159,21 @@
   .nameask span { font-size: 12.5px; color: #6a5a30; }
   .nameask .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
   .nameask .go { padding: 9px 20px; }
+  .jsum { font-size: 14px; margin-bottom: 10px; } .jsum b { font-family: "Courier New", monospace; font-size: 22px; }
+  .jt td small { display: block; font-size: 11.5px; color: var(--mute); }
+  .st { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 2px; margin: 1px 0; }
+  .st.ok { background: #e6f1e4; color: #1d5a2e; border: 1px solid #b9d6b2; }
+  .st.draft { background: #fff6df; color: #7a5a10; border: 1px solid #e0c77c; }
+  .st.none { background: #f3efe8; color: #8a8478; border: 1px solid #ddd6c8; }
+  .jt small.dr { color: #7a5a10; }
+  @media (max-width: 760px) {
+    .jt tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; align-items: start; }
+    .jt td { padding: 0; font-size: 12px; color: var(--mute); }
+    .jt td:first-child { display: none; }
+    .jt td:nth-child(2) { grid-column: 1; color: var(--ink); font-size: 15px; }
+    .jt td:nth-child(3) { grid-column: 2; grid-row: 1 / span 3; text-align: right; }
+    .jt td:nth-child(n+4) { grid-column: 1; }
+  }
   /* film list */
   .fl-note { font-size: 13px; color: var(--mute); line-height: 1.7; margin: 0 0 12px; }
   .fl-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -408,6 +423,16 @@ const T = {
   nameAskP: L('審査員名簿と推薦記録に表示されます。', '姓名會顯示在評審名單與提名紀錄中。', '姓名会显示在评审名单与提名记录中。', 'It is shown in the jury list and on your nominations.'),
   save: L('保存', '儲存', '保存', 'Save'),
   nameSaved: L(n => `お名前を「${n}」で登録しました`, n => `已將姓名登記為「${n}」`, n => `已将姓名登记为“${n}”`, n => `Name saved as “${n}”`),
+  hStatus: L('提出状況', '提名狀態', '提名状态', 'Status'),
+  stSent: L(n => `✓ 送信済み ${n} 件`, n => `✓ 已送出 ${n} 筆`, n => `✓ 已送出 ${n} 笔`, n => `✓ Submitted ${n}`),
+  stLast: L(v => `最終 ${v}`, v => `最後送出 ${v}`, v => `最后送出 ${v}`, v => `last ${v}`),
+  stLetter: L(n => `✓ 推薦書で提出（${n} 件）`, n => `✓ 已以提名書提交（${n} 筆）`, n => `✓ 已以提名书提交（${n} 笔）`, n => `✓ By letter (${n})`),
+  stDraft: L('✎ 下書き中（未送信）', '✎ 草稿中（尚未送出）', '✎ 草稿中（尚未送出）', '✎ Draft — not submitted'),
+  stNone: L('未提出', '尚未提名', '尚未提名', 'Not yet'),
+  stMore: L('＋ 未送信の下書きあり', '＋ 另有未送出的草稿', '＋ 另有未送出的草稿', '+ unsent draft'),
+  stNotReg: L('未登録（推薦書のみ）', '未登記（僅提名書）', '未登记（仅提名书）', 'Not registered (letter only)'),
+  stSummary: L('人が提出済み', '位評審已提交', '位评审已提交', 'jurors have submitted'),
+  stNote: L('推薦書で提出した方が同じ名前で審査員登録すると、この一覧で自動的に同じ人としてまとめられます。', '以提名書提交的評審，若之後以相同姓名登記，系統會自動合併為同一人。', '以提名书提交的评审，若之后以相同姓名登记，系统会自动合并为同一人。', 'If someone who sent a letter registers with the same name, they are merged into one row automatically.'),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
 };
 // Chinese uses 提名 (nominate), not 推薦／推荐 (recommend); Japanese keeps 推薦.
@@ -659,8 +684,22 @@ function render() {
       d.votes.map(v => `<tr><td>${cno(v.cat_no)} ${esc(catName(v.cat_no))}</td><td class="t-jp">${esc(v.film_jp)}</td><td><span class="who-tag">${esc(v.juror)}</span></td><td class="reason">${esc(v.comment)}</td><td>${esc(v.voted_at)}</td></tr>`).join('') + '</tbody></table>'
     : `<div class="empty">${t('noVotes')}</div>`;
 
-  const js = d.jurors || [];
-  document.getElementById('jurors').innerHTML = `<table><thead><tr><th>#</th><th>${t('hName')}</th>${d.admin ? `<th>Email</th><th>${t('hVia')}</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
+  const js = d.jurors || [], lo = d.letterOnly || [];
+  const fmt = v => v ? new Date(v.length <= 10 ? v + 'T00:00:00+09:00' : v).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', ...(v.length > 10 ? { hour: '2-digit', minute: '2-digit' } : {}) }) : '';
+  const status = j => {
+    const parts = [];
+    if (j.submitted) parts.push(`<span class="st ok">${t('stSent', j.submitted)}</span><small>${t('stLast', fmt(j.last))}</small>`);
+    if (j.letter) parts.push(`<span class="st ok">${t('stLetter', j.letter.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(j.letter.last))}</small>`);
+    if (!parts.length) parts.push(j.draft ? `<span class="st draft">${t('stDraft')}</span>` : `<span class="st none">${t('stNone')}</span>`);
+    else if (j.draft) parts.push(`<small class="dr">${t('stMore')}</small>`);
+    return parts.join('');
+  };
+  const done = js.filter(j => j.submitted || j.letter).length + lo.length, totalJ = js.length + lo.length;
+  document.getElementById('jurors').innerHTML = `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
+    `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
+    js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
+    lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
+    `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>`;
     js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
   const na = document.getElementById('nameAsk');
