@@ -157,6 +157,16 @@
   .guide summary::after { font-size: 17px; }
   .design summary { font-size: 13px; letter-spacing: 3px; padding: 16px 4px; }
   html[data-lang="en"] .design summary { font-size: 15px; }
+  /* v11: smaller nominee/winner boxes and guideline rows */
+  .cards { max-width: 820px; margin: 0 auto; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { padding: 18px 16px; }
+  .card h3 { font-size: 15px; letter-spacing: 3px; }
+  html[data-lang="en"] .card h3 { font-size: 17px; }
+  .status { margin-top: 12px; padding: 4px 14px; font-size: 11px; }
+  .guides { max-width: 820px; }
+  .guide summary { font-size: 13px; padding: 14px 6px; }
+  html[data-lang="en"] .guide summary { font-size: 15px; }
+  .guide summary::after { font-size: 15px; }
 </style>
 </head>
 <body>
