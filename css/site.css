@@ -572,3 +572,7 @@ html[data-lang="en"] .nav-menu a { font-size: 15px; letter-spacing: 1px; }
 .site-footer .footer-jury a { font-size: 11px; padding: 4px 12px; }
 .site-footer .footer-credit { margin-top: 8px; font-size: 10px; line-height: 1.5; }
 .site-footer .tmdb-logo { margin-bottom: 2px; }
+
+/* TMDB logo in its permitted solid black (TMDB allows white, black or its brand colours; shape and proportions unchanged) */
+.site-footer .tmdb-logo, .site-footer .tmdb-logo:hover { opacity: 1; }
+.site-footer .tmdb-logo img { filter: brightness(0); }
