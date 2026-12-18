@@ -29,7 +29,7 @@ export function genresOf(text, id) {
   return g.length ? g : ['ドラマ・その他'];
 }
 
-const SKIP = /^(劇場公開日|配信開始日|作品情報|映画館を探す|ALLTIME BEST|Check-in\d*|全\d+件|[\d.－-]+|i|Submit)$/;
+const SKIP = /^(劇場公開日|配信開始日|作品情報|映画館を探す|ALLTIME BEST|Check-in\d*|全\d+件|\d+\.\d+|[－-]+|i|Submit)$/; // star ratings (3.6) and dashes, but not titles made of digits like 「3670」
 
 export function parseTokens(tokens) {
   // group into items: a new item starts at a movie link whose id differs from the current item's
@@ -67,7 +67,8 @@ export function parseTokens(tokens) {
     }
     if (!title) continue;
     const strs = L.filter(x => typeof x === 'string');
-    const syn = (typeof L[iTitle + 1] === 'string' && !/監督$/.test(L[iTitle + 1]) && L[iTitle + 1] !== title) ? L[iTitle + 1] : '';
+    let iSyn = iTitle + 1; while (typeof L[iSyn] === 'string' && SKIP.test(L[iSyn])) iSyn++;
+    const syn = (typeof L[iSyn] === 'string' && !/監督$/.test(L[iSyn]) && L[iSyn] !== title && L[iSyn] !== '劇場公開日' && L[iSyn] !== '配信開始日') ? L[iSyn] : '';
     let dir = (strs.find(x => /.\s*監督$/.test(x)) || '').replace(/\s*監督$/, '');
     if (!dir) { const k = strs.indexOf('監督'); if (k > 0 && strs[k - 1] !== title) dir = strs[k - 1]; }
     let year = null, mins = null, countries = [];
