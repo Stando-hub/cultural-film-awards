@@ -174,6 +174,60 @@
   a.card--live .status { border-color: #fff; color: #fff; }
   a.card--live:hover { transform: translateY(-3px); box-shadow: 6px 6px 0 #c9c2b4; }
   a.card--live .status::after { content: " →"; }
+  /* v12: open schedule — no boxes, hatched numerals, hourglass */
+  .timeline { max-width: 900px; margin-bottom: 36px; }
+  .tl { gap: 0; padding: 0; }
+  .tl-card, .tl-card.is-active, .tl-card.is-done { background: none; color: var(--ink); border: 0; box-shadow: none; animation: none; padding: 4px 22px 8px; position: relative; }
+  .tl-card + .tl-card::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; border-left: 1px solid #dcd6ca; }
+  .tl-card.is-done { opacity: .42; }
+  .tl-date, .tl-card.is-active .tl-date { border: 0; padding: 0; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 64px; letter-spacing: 1px; line-height: 1; }
+  .hgx { font-style: normal; font-weight: 300; position: relative; display: inline-block; line-height: 1.05; color: transparent; -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px rgba(17,17,17,.82); background: repeating-linear-gradient(-32deg, rgba(17,17,17,.42) 0 1px, transparent 1px 5px);
+    -webkit-background-clip: text; background-clip: text; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+  .hgx::after { content: attr(data-g); position: absolute; left: 0; top: 0; transform: translate(4px, 3px); white-space: nowrap; background: none;
+    -webkit-text-fill-color: transparent; -webkit-text-stroke: .7px rgba(17,17,17,.18); pointer-events: none; }
+  .tl-when { font-size: 10px; letter-spacing: 3px; margin-top: 8px; color: #8a8478; opacity: 1; }
+  .tl-title { font-size: 17px; margin: 12px 0 14px; }
+  .tl-next { border: 0; padding: 0; font-size: 12px; color: #555; }
+  .tl-next::before { content: ""; display: block; width: 44px; height: 3px; margin: 0 auto 12px; border-top: 1px solid rgba(17,17,17,.7); border-bottom: 1px solid rgba(17,17,17,.18); }
+  .tl-status { color: #8a8478; opacity: 1; }
+  .tl-card.is-active .tl-status { color: var(--ink); }
+  .tl-card.is-active .tl-status::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); margin-right: 7px; vertical-align: 1px; animation: tl-dot 1.6s ease-in-out infinite; }
+  @keyframes tl-dot { 50% { opacity: .2; } }
+  .tl-count, .tl-count[style] { display: none; }
+  .tl-card.is-active .tl-count { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 14px; }
+  .hgl { width: 78px; height: auto; overflow: visible; }
+  .hgl-rot { transform-box: view-box; transform-origin: 60px 90px; transition: transform .9s cubic-bezier(.5,0,.3,1); }
+  .hgl-rot.flip { transform: rotate(180deg); }
+  .cd { display: flex; align-items: flex-start; justify-content: center; gap: 2px; }
+  .cd-u { display: flex; flex-direction: column; align-items: center; }
+  .cd-n { display: flex; }
+  .cd-d { position: relative; display: block; width: .56em; height: 1.12em; overflow: hidden; font-family: 'Cormorant Garamond', serif; font-size: 38px; text-align: center; }
+  .cd-d .hgx { position: absolute; left: 0; right: 0; top: 0; }
+  .cd-d .hgx::after { transform: translate(3px, 2px); }
+  .cd-d .in { animation: cd-in .55s cubic-bezier(.3,.7,.3,1) both; }
+  .cd-d .out { animation: cd-out .55s cubic-bezier(.3,.7,.3,1) both; }
+  @keyframes cd-in { from { transform: translateY(70%); opacity: 0; } }
+  @keyframes cd-out { to { transform: translateY(-70%); opacity: 0; } }
+  .cd-c { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 30px; line-height: 1.3; color: #b3ab9c; padding: 0 1px; }
+  .cd-l { font-size: 9px; letter-spacing: 2px; color: #8a8478; margin-top: 2px; }
+  @media (prefers-reduced-motion: reduce) { .hgl-rot { transition: none; } .tl-card.is-active .tl-status::before { animation: none; } }
+  @media (max-width: 760px) { .tl { max-width: 320px; gap: 0; }
+    .tl-card { padding: 22px 8px; } .tl-card + .tl-card::before { left: 25%; right: 25%; top: 0; bottom: auto; border-left: 0; border-top: 1px solid #dcd6ca; }
+    .tl-date, .tl-card.is-active .tl-date { font-size: 52px; } .cd-d { font-size: 32px; } }
+  /* v12: open link row below the schedule */
+  .cards { gap: 0; max-width: 900px; position: relative; padding-top: 6px; border-top: 1px solid rgba(17,17,17,.8); }
+  .cards::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; border-top: 1px solid rgba(17,17,17,.18); }
+  .card, a.card--live { background: none; border: 0; padding: 28px 16px 10px; position: relative; transition: background .25s; }
+  .card + .card::before { content: ""; position: absolute; left: 0; top: 26px; bottom: 6px; border-left: 1px solid #dcd6ca; }
+  a.card--live h3, .card h3 { color: #222; }
+  a.card--live:hover { transform: none; box-shadow: none; background: repeating-linear-gradient(-32deg, rgba(17,17,17,.045) 0 1px, transparent 1px 6px); }
+  .status, a.card--live .status { border: 0; padding: 0 0 4px; margin-top: 12px; font-size: 12px; letter-spacing: 2px; color: #8a8478; }
+  a.card--live .status { color: var(--ink); border-bottom: 1px solid var(--ink); }
+  a.card--live .status .live-n { font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1; vertical-align: -4px; margin: 0 2px; font-weight: 300;
+    color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: .9px rgba(17,17,17,.85);
+    background: repeating-linear-gradient(-32deg, rgba(17,17,17,.45) 0 1px, transparent 1px 4px); -webkit-background-clip: text; background-clip: text; font-variant-numeric: lining-nums; }
+  @media (max-width: 760px) { .card + .card::before { left: 30%; right: 30%; top: 0; bottom: auto; border-left: 0; border-top: 1px solid #dcd6ca; } }
 </style>
 </head>
 <body>
@@ -257,42 +311,7 @@
     </li>
   </ol>
 </section>
-<script>
-(function(){
-  var T={open:{ja:'受付中',en:'Open now','zh-Hant':'進行中','zh-Hans':'进行中'},
-         next:{ja:'次の段階',en:'Next','zh-Hant':'即將到來','zh-Hans':'即将到来'},
-         done:{ja:'終了',en:'Closed','zh-Hant':'已結束','zh-Hans':'已结束'}};
-  var U={ja:['日','時間','分','秒'],en:['DAYS','HRS','MIN','SEC'],'zh-Hant':['天','時','分','秒'],'zh-Hans':['天','时','分','秒']};
-  var cs=[].slice.call(document.querySelectorAll('.tl-card')),built=null,lastLang=null;
-  function build(box,l){
-    box.innerHTML=U[l].map(function(u,i){return (i?'<span class="tl-colon">:</span>':'')+
-      '<span class="tl-unit"><span class="tl-num"><span class="tl-d"><i></i></span><span class="tl-d"><i></i></span></span><span class="tl-lab">'+u+'</span></span>';}).join('');
-  }
-  function setDigit(d,ch){
-    var i=d.firstChild; if(i.textContent===ch) return;
-    if(i.textContent===''){i.textContent=ch;return;}
-    var n=document.createElement('i'); n.textContent=ch; n.className='in'; i.className='out';
-    d.appendChild(n); setTimeout(function(){ if(i.parentNode) i.parentNode.removeChild(i); n.className=''; },520);
-  }
-  function tick(){
-    var l=document.documentElement.getAttribute('data-lang')||'ja',now=Date.now(),act=-1;
-    cs.forEach(function(c,i){ if(act<0&&now<Date.parse(c.dataset.end)) act=i; });
-    cs.forEach(function(c,i){
-      var ms=Date.parse(c.dataset.end)-now, st=c.querySelector('.tl-status'), box=c.querySelector('.tl-count');
-      c.classList.toggle('is-active',i===act); c.classList.toggle('is-done',ms<=0);
-      st.textContent= ms<=0?T.done[l]:(i===act?T.open[l]:T.next[l]);
-      if(i===act){
-        if(built!==i||lastLang!==l){ build(box,l); built=i; lastLang=l; }
-        var s=Math.max(0,Math.floor(ms/1000)),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
-        var ds=box.querySelectorAll('.tl-d');
-        v.forEach(function(x,k){ var t=(x<10?'0':'')+Math.min(x,99); setDigit(ds[k*2],t[0]); setDigit(ds[k*2+1],t[1]); });
-      } else if(box.innerHTML) box.innerHTML='';
-    });
-  }
-  tick(); setInterval(tick,1000);
-  new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
-})();
-</script>
+<script src="js/home-schedule.js?v=1" defer></script>
   <div class="cards">
     <a class="card card--live" href="2026/submissions.html">
       <h3><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">提名影片</span><span data-l="zh-Hans">提名影片</span></h3>
