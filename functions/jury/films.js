@@ -3,10 +3,12 @@
 import { auth, isJuror } from './api.js';
 import { parseTokens } from '../_lib/filmparse.js';
 
-const MONTH_FROM = 1, MONTH_TO = 11;
+// Award year: 1 Dec 2025 – 30 Nov 2026. Month 12 means December 2025; months 1–11 are 2026.
+const MONTH_FROM = 1, MONTH_TO = 11, PREV_DEC = 12;
+const MONTHS = [PREV_DEC, ...Array.from({ length: MONTH_TO - MONTH_FROM + 1 }, (_, i) => MONTH_FROM + i)];
 const TTL = 24 * 3600 * 1000;
 // eiga.com stops paging after 1,000 results, so each month is fetched on its own. Key = month * 100 + page.
-const listUrl = (m, p) => `https://eiga.com/release/q/?month=${m}&month_to=${m}&page=${p}&sort=old&year=2026&year_to=2026`;
+const listUrl = (m, p) => { const y = m === PREV_DEC ? 2025 : 2026; return `https://eiga.com/release/q/?month=${m}&month_to=${m}&page=${p}&sort=old&year=${y}&year_to=${y}`; };
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
@@ -62,7 +64,7 @@ export async function onRequestGet({ request, env }) {
   if (refresh) {
     const p = parseInt(refresh, 10) || 0;
     const mm = Math.floor(p / 100), pp = p % 100;
-    if (mm < MONTH_FROM || mm > MONTH_TO || pp < 1 || pp > 9) return json({ error: 'bad_page' }, 400);
+    if (!MONTHS.includes(mm) || pp < 1 || pp > 9) return json({ error: 'bad_page' }, 400);
     try {
       const { films, total } = await fetchPage(p);
       await env.DB.prepare('INSERT INTO film_pages (page, json, total, fetched_at) VALUES (?,?,?,?) ON CONFLICT(page) DO UPDATE SET json=excluded.json, total=excluded.total, fetched_at=excluded.fetched_at')
@@ -76,7 +78,7 @@ export async function onRequestGet({ request, env }) {
   const rows = ((await env.DB.prepare('SELECT page, json, total, fetched_at FROM film_pages WHERE page >= 100 ORDER BY page').all()).results) || [];
   const have = new Map(rows.map(r => [r.page, r]));
   const stale = [], want = new Set();
-  for (let m = MONTH_FROM; m <= MONTH_TO; m++) {
+  for (const m of MONTHS) {
     const first = have.get(m * 100 + 1);
     const n = first && first.total ? Math.ceil(first.total / 100) : 1;
     for (let p = 1; p <= n; p++) { const k = m * 100 + p; want.add(k); const r = have.get(k); if (!r || now - r.fetched_at > TTL) stale.push(k); }

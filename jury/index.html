@@ -190,7 +190,7 @@
     <div class="stats" id="stats"></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="nominate" aria-selected="true">✎ 推薦する · 我要推薦 · Nominate</button>
-      <button class="tab" role="tab" data-tab="list" aria-selected="false">🎬 2026年公開作品 · 上映片單 · Film list</button>
+      <button class="tab" role="tab" data-tab="list" aria-selected="false">🎬 公開作品 2025.12–2026.11 · 上映片單 · Film list</button>
       <button class="tab" role="tab" data-tab="films" aria-selected="false">作品別 · By film</button>
       <button class="tab" role="tab" data-tab="cats" aria-selected="false">部門別 · By category</button>
       <button class="tab" role="tab" data-tab="letters" aria-selected="false">推薦書 · Letters</button>
@@ -499,7 +499,7 @@ async function loadFilmList() {
 function applyFilms(d) {
   const seenK = new Set();
   d.films = d.films.filter(f => { const k = f.id + ':' + f.k; return !seenK.has(k) && seenK.add(k); })
-    .sort((a, b) => a.m - b.m || a.d - b.d || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+    .sort((a, b) => (a.m % 12) - (b.m % 12) || a.d - b.d || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
   FL.films = d.films; FL.updated = d.updated;
   const dl = document.getElementById('cfaFilms') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'cfaFilms' }));
   const seen = new Set();
@@ -511,13 +511,14 @@ function buildListUI() {
   const cnt = {}; F.forEach(f => f.c.forEach(c => cnt[c] = (cnt[c] || 0) + 1));
   const countries = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
   const gc = {}; F.forEach(f => f.g.forEach(g => gc[g] = (gc[g] || 0) + 1));
-  const months = [...new Set(F.map(f => f.m))].sort((a, b) => a - b);
-  box.innerHTML = `<p class="fl-note"><b>2026年1月1日〜11月30日に日本で公開された作品</b>（新作・リバイバル上映を含む）。作品名の右の「＋ 推薦」で、推薦フォームに直接追加できます。推薦フォームの作品名欄でも候補が表示されます。<br>
-    2026年1月1日至11月30日於日本上映的電影（含新片與經典重映）。按「＋ 推薦」可直接加入推薦表格；在推薦表格輸入片名時也會出現建議。<br>
-    Films released in Japan, Jan 1 – Nov 30, 2026, incl. revivals. Source: 映画.com. Genres are estimated from each film's summary.</p>
+  const months = [...new Set(F.map(f => f.m))].sort((a, b) => (a % 12) - (b % 12));
+  const mLabel = m => m === 12 ? '2025年12月' : '2026年' + m + '月';
+  box.innerHTML = `<p class="fl-note"><b>2025年12月1日〜2026年11月30日に日本で公開された作品</b>（新作・リバイバル上映を含む）。作品名の右の「＋ 推薦」で、推薦フォームに直接追加できます。推薦フォームの作品名欄でも候補が表示されます。<br>
+    2025年12月1日至2026年11月30日於日本上映的電影（含新片與經典重映）。按「＋ 推薦」可直接加入推薦表格；在推薦表格輸入片名時也會出現建議。<br>
+    Films released in Japan, Dec 1, 2025 – Nov 30, 2026, incl. revivals. Source: 映画.com. Genres are estimated from each film's summary.</p>
     <div class="fl-bar">
       <input class="q" id="flQ" type="search" placeholder="🔍 作品名・監督で検索 · 搜尋片名／導演 · Search">
-      <select id="flM"><option value="">全月 · 全部月份</option>${months.map(m => `<option value="${m}">${m}月</option>`).join('')}</select>
+      <select id="flM"><option value="">全月 · 全部月份</option>${months.map(m => `<option value="${m}">${mLabel(m)}</option>`).join('')}</select>
       <select id="flC"><option value="">全ての国 · 全部國家</option><option value="@jp">日本映画 · 日本片</option><option value="@foreign">海外映画 · 外國片</option><option value="@asia">アジア · 亞洲片</option><option value="@eu">欧州ほか · 歐洲及其他</option>${countries.map(([c, n]) => `<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('')}</select>
       <select id="flG"><option value="">全ジャンル · 全部類型</option>${Object.entries(gc).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<option value="${esc(g)}">${esc(g)} (${n})</option>`).join('')}</select>
       <select id="flR"><option value="">新作＋リバイバル · 全部</option><option value="new">新作のみ · 只看新片</option><option value="re">クラシック・リバイバル · 經典重映</option></select>
@@ -540,7 +541,7 @@ function drawList() {
   let html = '', lastM = 0;
   const byM = {}; list.forEach(f => byM[f.m] = (byM[f.m] || 0) + 1);
   list.slice(0, FL.shown).forEach((f, i) => {
-    if (f.m !== lastM) { lastM = f.m; html += `<div class="fl-month">${f.m}月 · ${['','January','February','March','April','May','June','July','August','September','October','November','December'][f.m]}<small>${byM[f.m]} 作品</small></div>`; }
+    if (f.m !== lastM) { lastM = f.m; html += `<div class="fl-month">${f.m === 12 ? '2025年12月' : '2026年' + f.m + '月'} · ${['','January','February','March','April','May','June','July','August','September','October','November','December'][f.m]} ${f.m === 12 ? 2025 : 2026}<small>${byM[f.m]} 作品</small></div>`; }
     const idx = FL.films.indexOf(f);
     html += `<div class="fl-row"><div class="fl-date">${f.p ? `<img class="fl-poster" src="${esc(f.p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${f.m}/${f.d}</div>
       <div><div class="fl-t"><a href="https://eiga.com/movie/${f.id}/" target="_blank" rel="noopener">${esc(f.t)}</a></div>
