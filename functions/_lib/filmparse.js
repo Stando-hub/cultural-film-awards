@@ -1,9 +1,11 @@
 // Turns the token stream of one eiga.com release-list page into film records.
 // Tokens: strings (text) and {id} objects (a link to /movie/{id}/). Element boundaries are '\n'.
 const GENRES = [
-  // animation: an anime word in the summary, but not a live-action adaptation or a making-of that only mentions the anime
+  // animation: an anime word in the summary, unless the summary shows a live-action film (cast, 実写, a TV drama),
+  // a making-of or a concert that only mentions the anime
   ['アニメ', { test: t => /アニメ|声優/.test(t) && !/メイキング/.test(t) &&
-    !(/実写(映画)?化|長編実写|実写映画初主演|実写で描/.test(t) && !/アニメーション映画化|劇場アニメ化|アニメ映画化/.test(t)) }],
+    (/をアニメ(ーション)?(映画)?化|をアニメーションで|アニメーション映画。|長編アニメーション映画/.test(t) ||
+     !/実写(?!版も|映画化もされ|映像)|主演|共演|テレビドラマ|ウェブドラマ|ドラマ「/.test(t)) }],
   ['ドキュメンタリー', /ドキュメンタリー|記録映画/],
   ['ライブ・音楽', /ライブ|コンサート|LIVE|ツアー|ミュージシャン|バンド|音楽/],
   ['ホラー', /ホラー|恐怖|呪い|心霊|悪魔|ゾンビ/],
@@ -18,7 +20,10 @@ const GENRES = [
   ['ミュージカル', /ミュージカル/],
   ['舞台・中継', /歌舞伎|舞台|オペラ|バレエ|上演/],
 ];
-export function genresOf(text) {
+// checked by hand (映画.com ids): live-action, documentary or concert films whose summaries mention anime
+export const NOT_ANIME = new Set([104365, 104816, 105476, 105968, 105461, 105834, 104088, 104003, 106306, 105185, 106383, 106867, 104140, 104160, 105041, 98549, 105324]);
+export function genresOf(text, id) {
+  if (NOT_ANIME.has(+id)) { const g = GENRES.filter(([n, re]) => n !== 'アニメ' && re.test(text)).map(([n]) => n); return g.length ? g : ['ドラマ・その他']; }
   const g = GENRES.filter(([, re]) => re.test(text)).map(([n]) => n);
   return g.length ? g : ['ドラマ・その他'];
 }
@@ -74,7 +79,7 @@ export function parseTokens(tokens) {
     out.push({
       id: +it.id, t: title, m: month, d: day, k: kind, y: year, min: mins, c: countries, dir,
       fj: firstJP, re: !!(firstJP && firstJP <= 2024) || !!(year && year <= 2016 && kind === 'theater'),
-      g: genresOf(title + ' ' + syn), s: syn, p: it.img || '',
+      g: genresOf(title + ' ' + syn, it.id), s: syn, p: it.img || '',
     });
   }
   return out;
