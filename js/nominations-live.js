@@ -43,7 +43,7 @@
   };
   const TR = window.REASON_I18N || {};
   const webRecs = it => (it.reasons || []).map(x => ({ web: true, date: (x.d || it.date || '').replace(/-/g, '.'),
-    r: Object.assign({ ja: x.r, en: x.r, 'zh-Hant': x.r, 'zh-Hans': x.r }, TR[x.r] || {}) }));
+    r: Object.assign({ ja: x.r, en: x.r, 'zh-Hant': x.r, 'zh-Hans': x.r }, x.t || {}, TR[x.r] || {}) })); // hand-checked > automatic > original
   const sameFilm = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
 
   fetch(API, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {

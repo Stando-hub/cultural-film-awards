@@ -1,6 +1,7 @@
 // Builds the public list of films nominated through the jury page (no juror names, emails or reasons).
 // It runs after every submission or withdrawal and is stored in D1, so the public page reads it instantly.
 import { nk, ensureTable, nextPending, enrichOne } from './enrich.js';
+import { trMap, nextUntranslated, translateOne, seedHand } from './translate.js';
 
 export async function buildPublic(env, origin) {
   const out = await build(env);
@@ -10,7 +11,11 @@ export async function buildPublic(env, origin) {
 
 // start the automatic look-up of the next film that still needs details (runs as a separate request each time)
 export async function kick(env, origin, items) {
-  try { await ensureTable(env); if (await nextPending(env, items)) await fetch(origin + '/api/nominations?fill=' + Date.now(), { headers: { 'x-cfa-fill': '1' } }); } catch (e) {}
+  try {
+    await ensureTable(env);
+    const more = (await nextPending(env, items)) || nextUntranslated(items, await trMap(env));
+    if (more) await fetch(origin + '/api/nominations?fill=' + Date.now(), { headers: { 'x-cfa-fill': '1' } });
+  } catch (e) {}
 }
 
 // one step: look up one film, rebuild the list, and hand on to the next step
@@ -18,8 +23,14 @@ export async function fillStep(env, origin) {
   await ensureTable(env);
   const items = (await build(env)).items; // always refresh the public list first (repairs a missed update)
   const it = await nextPending(env, items);
-  if (!it) return;
-  await enrichOne(env, it);
+  if (it) await enrichOne(env, it);
+  else {
+    const map = await trMap(env);
+    await seedHand(env, origin, items, map);
+    const t = nextUntranslated(items, map);
+    if (!t) { await build(env); return; }
+    await translateOne(env, t);
+  }
   const out = await build(env);
   await new Promise(r => setTimeout(r, 3000)); // pause before the next film
   await kick(env, origin, out.items);
@@ -59,6 +70,11 @@ async function build(env) {
     }
     try { const z = await env.DB.prepare('SELECT tw, hk, cn, en FROM film_zh WHERE title = ?').bind(i.jp).first(); if (z) { i.zh = [z.tw, z.hk, z.cn]; if (!i.orig && z.en) i.orig = z.en; } } catch (e) {}
   }
+  // translations of the reasons (Workers AI), shown when no hand-checked translation exists
+  try {
+    const tm = await trMap(env);
+    for (const i of items) for (const x of i.reasons) { const r = tm.get(x.r); if (r && r.ok && r.json) x.t = JSON.parse(r.json); }
+  } catch (e) {}
   // details found automatically on TMDB / Wikidata
   try {
     await ensureTable(env);
