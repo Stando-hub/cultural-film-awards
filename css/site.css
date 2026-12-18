@@ -529,3 +529,16 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
 .site-footer .tmdb-logo { display: inline-block; margin: 0 0 8px; opacity: 0.85; }
 .site-footer .tmdb-logo:hover { opacity: 1; }
 .site-footer .tmdb-logo img { display: block; height: 12px; width: auto; }
+
+/* v8: smaller brand and banner title */
+.brand-logo { width: 34px; height: 29px; }
+.brand-jp, .brand-en { font-size: 16px; }
+.brand-sep { height: 15px; }
+.hero-title .t { font-size: 42px; letter-spacing: 10px; margin-left: 10px; }
+.hero-title .t[data-l="en"] { font-size: 44px; }
+@media (max-width: 768px) {
+  .brand-logo { width: 30px; height: 26px; }
+  .brand-jp, .brand-en { font-size: 15px; }
+  .hero-title .t { font-size: 28px; letter-spacing: 5px; margin-left: 5px; }
+  .hero-title .t[data-l="en"] { font-size: 28px; letter-spacing: 1px; }
+}

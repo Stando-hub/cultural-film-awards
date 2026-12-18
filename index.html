@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Devanagari:wght@300&text=%D9%A0%D9%A2%D9%A6%E0%A5%A6%E0%A5%A8%E0%A5%AC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=7">
-<script src="js/site.js?v=7" defer></script>
+<link rel="stylesheet" href="css/site.css?v=8">
+<script src="js/site.js?v=8" defer></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #fff; color: #333; margin: 0; overflow-x: hidden; }
@@ -20,6 +20,36 @@
   .section-title { text-align: center; margin: 0 0 8px; font-family: var(--font-jp); font-size: 28px; letter-spacing: 6px; color: #222; }
   html[data-lang="en"] .section-title { font-family: var(--font-en); font-weight: 500; letter-spacing: 3px; font-size: 32px; }
   .section-sub { text-align: center; margin: 0 0 36px; font-family: var(--font-en); font-size: 20px; letter-spacing: 6px; color: #777; }
+  /* v9: archive buttons equal size */
+  .archive-band .btns { display: grid; grid-template-columns: repeat(3, 250px); justify-content: center; gap: 14px; }
+  .archive-band .btn { margin: 0; width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 16px; line-height: 1.4; }
+  @media (max-width: 860px) { .archive-band .btns { grid-template-columns: minmax(0, 300px); } }
+  /* v9: smaller headings */
+  .edition { padding-top: 56px; }
+  .guide summary { font-size: 17px; letter-spacing: 3px; padding: 22px 6px; }
+  html[data-lang="en"] .guide summary { font-size: 20px; }
+  .guide summary::after { font-size: 20px; }
+  .design summary { font-size: 15px; letter-spacing: 3px; padding: 18px 4px; }
+  html[data-lang="en"] .design summary { font-size: 17px; }
+  /* v9: live countdown */
+  .tl-count { display: none; justify-content: center; align-items: flex-start; gap: 4px; margin: 0 0 14px; }
+  .tl-card.is-active .tl-count { display: flex; }
+  .tl-unit { display: flex; flex-direction: column; align-items: center; }
+  .tl-num { display: flex; gap: 2px; }
+  .tl-d { position: relative; display: block; width: 20px; height: 30px; overflow: hidden; background: rgba(255,255,255,.1);
+          border-radius: 3px; font-family: "Courier New", ui-monospace, monospace; font-weight: 700; font-size: 22px; line-height: 30px; }
+  .tl-d::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.35); }
+  .tl-d i { position: absolute; inset: 0; font-style: normal; text-align: center; }
+  .tl-d i.out { animation: tl-out .5s cubic-bezier(.4,0,.2,1) forwards; }
+  .tl-d i.in { animation: tl-in .5s cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes tl-out { to { transform: translateY(-100%); opacity: 0; } }
+  @keyframes tl-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .tl-colon { font-family: "Courier New", monospace; font-weight: 700; font-size: 20px; line-height: 30px; animation: tl-blink 1s steps(2) infinite; }
+  @keyframes tl-blink { 50% { opacity: .25; } }
+  .tl-lab { font-size: 9px; letter-spacing: 1px; margin-top: 4px; opacity: .65; }
+  .tl-card.is-active { animation: tl-pulse 3s ease-in-out infinite; }
+  @keyframes tl-pulse { 50% { box-shadow: 8px 8px 0 var(--ink), 0 0 0 6px rgba(20,20,22,.08); } }
+  @media (prefers-reduced-motion: reduce) { .tl-d i.out, .tl-d i.in, .tl-colon, .tl-card.is-active { animation: none; } .tl-d i.out { display: none; } }
   /* schedule */
   .timeline { margin: 0 auto 56px; max-width: 980px; }
   .tl-head { text-align: center; margin: 0 0 22px; font-family: var(--font-jp); font-size: 15px; letter-spacing: 6px; color: #8a8478; font-weight: 500; }
@@ -148,8 +178,6 @@
 </header>
 
 <main class="edition">
-  <h2 class="section-title"><span data-l="ja">第2回 文化映像賞</span><span data-l="en">The 2nd Cultural Film Awards</span><span data-l="zh-Hant">第二屆文化影像獎</span><span data-l="zh-Hans">第二届文化影像奖</span></h2>
-  <p class="section-sub">2026</p>
   <section class="intro">
   <p data-l="ja">比類なき映像芸術の美しさと輝きに敬意を表し、2026年度 文化映像賞ノミネーションへようこそ。世界各地、さまざまな人間模様の潮流から紡ぎ出されたこれらの作品は、国と言語の境界を越え、創造への真摯な献身を宿した光の標となり、人間存在という果てしない劇場を映し出します。ここに集められたのは、視覚と言葉が織りなす物語、声と像が響き合う表現の結晶です。それらは詩的な掌握力、演出の明確な意図、そして俳優の卓越した表現によって認められました。この選考リストは単なる作品名の羅列ではなく、映画が持つ持続的な力、すなわち芸術が君臨し、人間性がもっとも純粋な鏡として立ち現れる瞬間を証明する、その軌跡そのものです。</p>
   <p data-l="en">In honor of the unmatched splendor of the moving image, we welcome you to the nominations for the 2026 Cultural Film Awards. These chosen works, drawn from many lands and many human tides, stand as beacons of artistic devotion, crossing realms of nation and tongue, and reflecting the vast theatre of mortal experience. What follows is a gathering of stories, crafts of vision and voice recognized for their poetic command, clarity of direction, and brilliance of performance. This selection honors films acknowledged for artistic merit, purposeful direction, and excellence in acting. May this nomination serve not merely as a list, but a lasting testament to the enduring power of cinema, where artistry finds its seat, and humanity its most honest reflection.</p>
@@ -162,18 +190,21 @@
     <li class="tl-card" data-end="2026-12-21T00:00:00+09:00">
       <div class="tl-date">12.20</div><div class="tl-when">SUN 23:59 JST</div>
       <h3 class="tl-title"><span data-l="ja">応募締切</span><span data-l="en">Nominations Close</span><span data-l="zh-Hant">截止提名</span><span data-l="zh-Hans">截止提名</span></h3>
+      <div class="tl-count" aria-hidden="true"></div>
       <p class="tl-next"><span data-l="ja">次：ショートリスト選考</span><span data-l="en">Next: Selection Process</span><span data-l="zh-Hant">下一階段：討論候補名單</span><span data-l="zh-Hans">下一阶段：讨论候补名单</span></p>
       <p class="tl-status"></p>
     </li>
     <li class="tl-card" data-end="2026-12-28T00:00:00+09:00">
       <div class="tl-date">12.27</div><div class="tl-when">SUN</div>
       <h3 class="tl-title"><span data-l="ja">候補者発表</span><span data-l="en">Shortlist Announced</span><span data-l="zh-Hant">公布候補名單</span><span data-l="zh-Hans">公布候补名单</span></h3>
+      <div class="tl-count" aria-hidden="true"></div>
       <p class="tl-next"><span data-l="ja">次：受賞作品の選考</span><span data-l="en">Next: Final Jury</span><span data-l="zh-Hant">下一階段：討論獲獎作品</span><span data-l="zh-Hans">下一阶段：讨论获奖作品</span></p>
       <p class="tl-status"></p>
     </li>
     <li class="tl-card" data-end="2027-01-01T00:00:00+09:00">
       <div class="tl-date">12.31</div><div class="tl-when">THU</div>
       <h3 class="tl-title"><span data-l="ja">最終結果</span><span data-l="en">Final Results</span><span data-l="zh-Hant">公布最終結果</span><span data-l="zh-Hans">公布最终结果</span></h3>
+      <div class="tl-count" aria-hidden="true"></div>
       <p class="tl-next"><span data-l="ja">イベント：授賞式</span><span data-l="en">Event: Ceremony</span><span data-l="zh-Hant">典禮：榮耀揭曉</span><span data-l="zh-Hans">典礼：荣耀揭晓</span></p>
       <p class="tl-status"></p>
     </li>
@@ -184,20 +215,35 @@
   var T={open:{ja:'受付中',en:'Open now','zh-Hant':'進行中','zh-Hans':'进行中'},
          next:{ja:'次の段階',en:'Next','zh-Hant':'即將到來','zh-Hans':'即将到来'},
          done:{ja:'終了',en:'Closed','zh-Hant':'已結束','zh-Hans':'已结束'}};
-  function left(ms,l){var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
-    if(l==='ja')return d?'あと'+d+'日'+h+'時間':'あと'+h+'時間';
-    if(l==='en')return d?d+'d '+h+'h left':h+'h left';
-    return (l==='zh-Hans'?'还有':'還有')+(d?d+'天'+h+'小时'.replace('时',l==='zh-Hans'?'时':'時'):h+(l==='zh-Hans'?'小时':'小時'));}
-  function upd(){
-    var l=document.documentElement.getAttribute('data-lang')||'ja',now=Date.now(),act=-1;
-    var cs=[].slice.call(document.querySelectorAll('.tl-card'));
-    cs.forEach(function(c,i){if(act<0&&now<Date.parse(c.dataset.end))act=i;});
-    cs.forEach(function(c,i){var st=c.querySelector('.tl-status'),ms=Date.parse(c.dataset.end)-now;
-      c.classList.toggle('is-active',i===act);c.classList.toggle('is-done',ms<=0);
-      st.textContent=ms<=0?T.done[l]:(i===act?T.open[l]+' · '+left(ms,l):T.next[l]);});
+  var U={ja:['日','時間','分','秒'],en:['DAYS','HRS','MIN','SEC'],'zh-Hant':['天','時','分','秒'],'zh-Hans':['天','时','分','秒']};
+  var cs=[].slice.call(document.querySelectorAll('.tl-card')),built=null,lastLang=null;
+  function build(box,l){
+    box.innerHTML=U[l].map(function(u,i){return (i?'<span class="tl-colon">:</span>':'')+
+      '<span class="tl-unit"><span class="tl-num"><span class="tl-d"><i></i></span><span class="tl-d"><i></i></span></span><span class="tl-lab">'+u+'</span></span>';}).join('');
   }
-  upd();setInterval(upd,60000);
-  new MutationObserver(upd).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
+  function setDigit(d,ch){
+    var i=d.firstChild; if(i.textContent===ch) return;
+    if(i.textContent===''){i.textContent=ch;return;}
+    var n=document.createElement('i'); n.textContent=ch; n.className='in'; i.className='out';
+    d.appendChild(n); setTimeout(function(){ if(i.parentNode) i.parentNode.removeChild(i); n.className=''; },520);
+  }
+  function tick(){
+    var l=document.documentElement.getAttribute('data-lang')||'ja',now=Date.now(),act=-1;
+    cs.forEach(function(c,i){ if(act<0&&now<Date.parse(c.dataset.end)) act=i; });
+    cs.forEach(function(c,i){
+      var ms=Date.parse(c.dataset.end)-now, st=c.querySelector('.tl-status'), box=c.querySelector('.tl-count');
+      c.classList.toggle('is-active',i===act); c.classList.toggle('is-done',ms<=0);
+      st.textContent= ms<=0?T.done[l]:(i===act?T.open[l]:T.next[l]);
+      if(i===act){
+        if(built!==i||lastLang!==l){ build(box,l); built=i; lastLang=l; }
+        var s=Math.max(0,Math.floor(ms/1000)),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+        var ds=box.querySelectorAll('.tl-d');
+        v.forEach(function(x,k){ var t=(x<10?'0':'')+Math.min(x,99); setDigit(ds[k*2],t[0]); setDigit(ds[k*2+1],t[1]); });
+      } else if(box.innerHTML) box.innerHTML='';
+    });
+  }
+  tick(); setInterval(tick,1000);
+  new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
 })();
 </script>
   <div class="cards">
@@ -241,9 +287,11 @@
 <section class="archive-band">
   <h2><span data-l="ja">アーカイブ</span><span data-l="en">Archive</span><span data-l="zh-Hant">歷屆回顧</span><span data-l="zh-Hans">历届回顾</span></h2>
   <p><span data-l="ja">第1回 · 2025</span><span data-l="en">1st Edition · 2025</span><span data-l="zh-Hant">第一屆 · 2025</span><span data-l="zh-Hans">第一届 · 2025</span></p>
+  <div class="btns">
   <a class="btn" href="2025/index.html"><span data-l="ja">2025 受賞作品</span><span data-l="en">2025 Award Winners</span><span data-l="zh-Hant">2025 得獎作品</span><span data-l="zh-Hans">2025 得奖作品</span></a>
   <a class="btn" href="2025/nominees.html"><span data-l="ja">2025 ノミネート作品</span><span data-l="en">2025 Official Nominees</span><span data-l="zh-Hant">2025 入圍作品</span><span data-l="zh-Hans">2025 入围作品</span></a>
   <a class="btn" href="2025/submissions.html"><span data-l="ja">2025 選考応募作品</span><span data-l="en">2025 Official Selection Submissions</span><span data-l="zh-Hant">2025 參選作品</span><span data-l="zh-Hans">2025 参选作品</span></a>
+  </div>
 </section>
 
 <footer class="site-footer">
