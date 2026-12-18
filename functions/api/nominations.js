@@ -14,8 +14,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // a visit also restarts the look-up if something is still waiting, and repairs the list if a submission's update was missed
   const cached = JSON.parse(row.json);
   waitUntil((async () => {
-    const n = await env.DB.prepare('SELECT COUNT(DISTINCT cat_no || char(31) || film) AS n FROM entries WHERE deleted_at IS NULL').first();
-    if (n && n.n > cached.items.length) await fetch(url.origin + '/api/nominations?fill=' + Date.now());
+    // any submission or withdrawal after the last rebuild → rebuild now
+    const m = await env.DB.prepare('SELECT MAX(MAX(created_at), COALESCE(MAX(deleted_at), \'\')) AS t FROM entries').first();
+    if (m && m.t && m.t > (cached.updated || '')) await fetch(url.origin + '/api/nominations?fill=' + Date.now());
     else await kick(env, url.origin, cached.items);
   })().catch(() => {}));
   return new Response(row.json, { headers });

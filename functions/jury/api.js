@@ -1,4 +1,3 @@
-import { buildPublic } from '../_lib/publish.js';
 // Jury records API. Runs only on Cloudflare Pages, behind Cloudflare Access (/jury).
 // It also verifies the Access token itself, so the data is never served without a valid login.
 // The records live in the private D1 database bound as DB — never in this public repository.
@@ -180,7 +179,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (name) stmts.push(env.DB.prepare('INSERT INTO judges (email, name, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at').bind(user, name, now));
   for (const i of items) stmts.push(env.DB.prepare('INSERT INTO entries (email, name, cat_no, film, film_orig, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user, name, i.cat, i.film, i.orig || null, i.reason || null, now));
   await env.DB.batch(stmts);
-  if (waitUntil) waitUntil(buildPublic(env, new URL(request.url).origin).catch(() => {}));
+  if (waitUntil) waitUntil(fetch(new URL(request.url).origin + '/api/nominations?fill=' + Date.now()).catch(() => {})) /* rebuild in its own request (own CPU budget) */;
   return json({ ok: true, added: items.length });
 }
 
@@ -194,6 +193,6 @@ export async function onRequestDelete({ request, env, waitUntil }) {
   const id = parseInt(new URL(request.url).searchParams.get('id'), 10);
   if (!id) return json({ error: 'bad id' }, 400);
   const r = await env.DB.prepare('UPDATE entries SET deleted_at = ? WHERE id = ? AND email = ? AND deleted_at IS NULL').bind(new Date().toISOString(), id, user).run();
-  if (r.meta.changes === 1 && waitUntil) waitUntil(buildPublic(env, new URL(request.url).origin).catch(() => {}));
+  if (r.meta.changes === 1 && waitUntil) waitUntil(fetch(new URL(request.url).origin + '/api/nominations?fill=' + Date.now()).catch(() => {})) /* rebuild in its own request (own CPU budget) */;
   return json({ ok: r.meta.changes === 1 });
 }
