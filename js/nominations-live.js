@@ -1,4 +1,4 @@
-/* 2026 提名影片: add films nominated by the jury on the jury page (published automatically, film details only). */
+/* 2026 提名影片 (needs js/film-details.js loaded first for hand-checked details): add films nominated by the jury on the jury page (published automatically, film details only). */
 (function () {
   if (typeof FILMS === 'undefined' || typeof render !== 'function') return;
   const API = /github\.io$/.test(location.hostname) ? 'https://cultural-film-awards.pages.dev/api/nominations' : '/api/nominations';
@@ -28,9 +28,13 @@
       const cat = KEYS[it.cat - 1]; if (!cat) continue;
       const k = cat + ':' + nk(it.jp); if (have.has(k)) continue; have.add(k);
       const zh = it.zh || [];
-      FILMS.push({ id: id++, web: true, webDate: (it.date || '').replace(/-/g, '.'), cat, jp: it.jp,
-        orig: it.orig || zh.filter(Boolean)[0] || '', year: it.year || '—', dir: same(it.dir || '—'), country: ctry(it.countries),
-        img: it.img || PH, tr: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(it.jp + ' 予告'), recs: [] });
+      const x = (window.FILM_DETAILS || {})[it.jp] || {};
+      const f = { id: id++, web: true, webDate: (it.date || '').replace(/-/g, '.'), cat, jp: x.jp || it.jp,
+        orig: x.orig || it.orig || zh.filter(Boolean)[0] || '', year: x.year || it.year || '—', dir: x.dir || same(it.dir || '—'),
+        country: x.country || ctry(it.countries), img: x.img || it.img || PH,
+        tr: x.tr || 'https://www.youtube.com/results?search_query=' + encodeURIComponent((x.jp || it.jp) + ' ' + (x.year || it.year || '') + ' 予告'), recs: [] };
+      if (x.tag) f.tag = x.tag;
+      FILMS.push(f);
       added++;
     }
     if (added) render();
