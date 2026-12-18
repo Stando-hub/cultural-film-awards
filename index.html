@@ -134,6 +134,29 @@
   .cat-card ul { margin: 0; padding-left: 18px; }
   .cat-card li { margin-bottom: 4px; }
   html[data-lang="en"] .crit-card p, html[data-lang="en"] .cat-card p, html[data-lang="en"] .cat-card li { font-size: 14px; }
+  /* v10: compact schedule + smaller section headings */
+  .timeline { max-width: 820px; margin-bottom: 48px; }
+  .tl-head { font-size: 13px; margin-bottom: 16px; }
+  .tl { gap: 20px; padding: 0 6px 6px 0; }
+  .tl-card { padding: 18px 16px 14px; box-shadow: 6px 6px 0 var(--ink); border-width: 1.5px; }
+  .tl-card.is-done { box-shadow: 2px 2px 0 var(--ink); }
+  .tl-date { font-size: 24px; letter-spacing: 3px; padding-bottom: 10px; border-bottom-width: 2px; }
+  .tl-when { font-size: 10px; margin-top: 6px; }
+  .tl-title { font-size: 16px; letter-spacing: 2px; margin: 8px 0 10px; }
+  html[data-lang="en"] .tl-title { font-size: 18px; }
+  .tl-next { font-size: 12px; padding-top: 10px; }
+  .tl-status { font-size: 10px; margin-top: 8px; }
+  .tl-count { margin-bottom: 10px; gap: 3px; }
+  .tl-d { width: 16px; height: 24px; font-size: 17px; line-height: 24px; }
+  .tl-colon { font-size: 15px; line-height: 24px; }
+  .tl-lab { font-size: 8px; margin-top: 3px; }
+  @keyframes tl-pulse { 50% { box-shadow: 6px 6px 0 var(--ink), 0 0 0 5px rgba(20,20,22,.08); } }
+  @media (max-width: 760px) { .tl { max-width: 300px; margin: 0 auto; gap: 16px; } .tl-date { font-size: 22px; } }
+  .guide summary { font-size: 14px; letter-spacing: 3px; padding: 18px 6px; }
+  html[data-lang="en"] .guide summary { font-size: 17px; }
+  .guide summary::after { font-size: 17px; }
+  .design summary { font-size: 13px; letter-spacing: 3px; padding: 16px 4px; }
+  html[data-lang="en"] .design summary { font-size: 15px; }
 </style>
 </head>
 <body>
