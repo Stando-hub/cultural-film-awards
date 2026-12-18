@@ -521,10 +521,10 @@ const T = {
   eErr_date_in_period: L('この日付は対象期間内です。', '這個日期在提名期間內。', '这个日期在提名期间内。', 'That date is inside the eligibility period.'),
   eErr_exists: L('この作品はすでに審議中または確定済みです。', '這部作品已在審議中或已確定。', '这部作品已在审议中或已确定。', 'This film is already under review or decided.'),
   eErr_not_allowed: L('この操作はできません。', '無法進行此操作。', '无法进行此操作。', 'You can’t do this.'),
-  eIntro2: (a, b, v, z) => L(`<b>対象期間：日本公開日 ${a} 〜 ${b}</b><ol><li><b>公開日が期間外の場合（投票なし）</b>：審査員の一人が実際の日本公開日を入力して「対象外を提案」し、<b>別の審査員</b>が日付を確認して「確認」を押すと対象外に確定します。日付が違う場合は理由を書いて「日付が違う」を押すと提案は取り消されます（${z} まで）。</li><li><b>期間内だが、本質的に文化映像賞の趣旨に合わない場合（投票）</b>：提案は賛成1票として数え、推薦者は提案・投票できません。投票できる審査員（登録審査員から推薦者とオブザーバーを除く）の<b>過半数</b>が賛成すると対象外です。投票締切 <b>${v}</b>、決まらなかった提案は ${z} までに委員長（委員長が推薦者・提案者の場合は最高顧問）が決定します。</li><li>対象外の作品は公開ページで灰色表示になり「対象外」と理由が表示されます（番号は変わりません）。すべての操作は下の記録に残ります。</li></ol>`,
-    `<b>提名期間：日本上映日 ${a} 至 ${b}</b><ol><li><b>上映日期不在期間內（不需投票）</b>：一位評審填入實際日本上映日並「提議取消資格」，由<b>另一位評審</b>核對日期後按「確認」即確定取消。若日期有誤，寫明原因後按「日期有誤」，提議即撤銷（至 ${z}）。</li><li><b>日期符合，但本質上不符合文化影像獎宗旨（需投票）</b>：提議算作一票贊成，提名人不能提議或投票。可投票評審（已登記評審扣除提名人與觀察員）<b>超過半數</b>贊成即取消資格。投票截止 <b>${v}</b>，未有結果的提議由主席在 ${z} 前決定（主席為提名人或提議人時由最高顧問決定）。</li><li>被取消資格的作品在公開頁面以灰色顯示，並標示「不符合資格」與原因（編號不變）。所有操作都會記錄在下方。</li></ol>`,
-    `<b>提名期间：日本上映日 ${a} 至 ${b}</b><ol><li><b>上映日期不在期间内（不需投票）</b>：一位评审填入实际日本上映日并“提议取消资格”，由<b>另一位评审</b>核对日期后按“确认”即确定取消。若日期有误，写明原因后按“日期有误”，提议即撤销（至 ${z}）。</li><li><b>日期符合，但本质上不符合文化影像奖宗旨（需投票）</b>：提议算作一票赞成，提名人不能提议或投票。可投票评审（已登记评审扣除提名人与观察员）<b>超过半数</b>赞成即取消资格。投票截止 <b>${v}</b>，未有结果的提议由主席在 ${z} 前决定（主席为提名人或提议人时由最高顾问决定）。</li><li>被取消资格的作品在公开页面以灰色显示，并标示“不符合资格”与原因（编号不变）。所有操作都会记录在下方。</li></ol>`,
-    `<b>Eligibility period: Japan release ${a} – ${b}</b><ol><li><b>Release date outside the period (no vote)</b>: one juror enters the actual Japan release date and proposes; <b>a different juror</b> checks the date and presses “Confirm” to make it final. If the date is wrong, they press “Wrong date” with a reason and the proposal is cancelled (until ${z}).</li><li><b>Inside the period but not suited to the award (vote)</b>: the proposal counts as one vote for; nominators cannot propose or vote. <b>More than half</b> of the jurors who may vote (registered jurors minus nominators and observers) voting for makes the film not eligible. Voting closes <b>${v}</b>; open proposals are then decided by the chair before ${z} (by the Chief Advisor if the chair nominated or proposed).</li><li>A film that is not eligible is greyed out on the public page with “Not eligible” and the reason (numbering does not change). Every step is recorded in the log below.</li></ol>`),
+  eIntro2: (a, b, v, z) => L(`<b>対象期間：日本公開日 ${a} 〜 ${b}</b><ol><li><b>公開日が期間外の場合（投票なし）</b>：審査員の一人が実際の日本公開日を入力して「対象外を提案」し、<b>別の審査員</b>が日付を確認して「確認」を押すと対象外に確定します。日付が違う場合は理由を書いて「日付が違う」を押すと提案は取り消されます（${z} まで）。</li><li><b>期間内だが、本質的に文化映像賞の趣旨に合わない場合（投票）</b>：提案は賛成1票として数え、推薦者は提案・投票できません。投票できる審査員（登録審査員から推薦者とオブザーバーを除く）の<b>過半数</b>が賛成すると対象外です。投票締切 <b>${v}</b>、決まらなかった提案は ${z} までに委員長（委員長が推薦者・提案者の場合は顧問のいずれか）が決定します。</li><li>対象外の作品は公開ページで灰色表示になり「対象外」と理由が表示されます（番号は変わりません）。すべての操作は下の記録に残ります。</li></ol>`,
+    `<b>提名期間：日本上映日 ${a} 至 ${b}</b><ol><li><b>上映日期不在期間內（不需投票）</b>：一位評審填入實際日本上映日並「提議取消資格」，由<b>另一位評審</b>核對日期後按「確認」即確定取消。若日期有誤，寫明原因後按「日期有誤」，提議即撤銷（至 ${z}）。</li><li><b>日期符合，但本質上不符合文化影像獎宗旨（需投票）</b>：提議算作一票贊成，提名人不能提議或投票。可投票評審（已登記評審扣除提名人與觀察員）<b>超過半數</b>贊成即取消資格。投票截止 <b>${v}</b>，未有結果的提議由主席在 ${z} 前決定（主席為提名人或提議人時由任一位顧問決定）。</li><li>被取消資格的作品在公開頁面以灰色顯示，並標示「不符合資格」與原因（編號不變）。所有操作都會記錄在下方。</li></ol>`,
+    `<b>提名期间：日本上映日 ${a} 至 ${b}</b><ol><li><b>上映日期不在期间内（不需投票）</b>：一位评审填入实际日本上映日并“提议取消资格”，由<b>另一位评审</b>核对日期后按“确认”即确定取消。若日期有误，写明原因后按“日期有误”，提议即撤销（至 ${z}）。</li><li><b>日期符合，但本质上不符合文化影像奖宗旨（需投票）</b>：提议算作一票赞成，提名人不能提议或投票。可投票评审（已登记评审扣除提名人与观察员）<b>超过半数</b>赞成即取消资格。投票截止 <b>${v}</b>，未有结果的提议由主席在 ${z} 前决定（主席为提名人或提议人时由任一位顾问决定）。</li><li>被取消资格的作品在公开页面以灰色显示，并标示“不符合资格”与原因（编号不变）。所有操作都会记录在下方。</li></ol>`,
+    `<b>Eligibility period: Japan release ${a} – ${b}</b><ol><li><b>Release date outside the period (no vote)</b>: one juror enters the actual Japan release date and proposes; <b>a different juror</b> checks the date and presses “Confirm” to make it final. If the date is wrong, they press “Wrong date” with a reason and the proposal is cancelled (until ${z}).</li><li><b>Inside the period but not suited to the award (vote)</b>: the proposal counts as one vote for; nominators cannot propose or vote. <b>More than half</b> of the jurors who may vote (registered jurors minus nominators and observers) voting for makes the film not eligible. Voting closes <b>${v}</b>; open proposals are then decided by the chair before ${z} (by any advisor if the chair nominated or proposed).</li><li>A film that is not eligible is greyed out on the public page with “Not eligible” and the reason (numbering does not change). Every step is recorded in the log below.</li></ol>`),
   eConfirmDate: L('確認（日付を確認、対象外）', '確認（已核對日期，取消資格）', '确认（已核对日期，取消资格）', 'Confirm (date checked, not eligible)'),
   eRejectDate: L('日付が違う', '日期有誤', '日期有误', 'Wrong date'),
   eWaitConfirm: L('別の審査員の確認を待っています', '等待另一位評審確認', '等待另一位评审确认', 'Waiting for another juror to confirm'),
@@ -534,7 +534,7 @@ const T = {
   eA_date_reject: L('日付が違う → 取消', '日期有誤 → 撤銷', '日期有误 → 撤销', 'wrong date → cancelled'),
   eNeed: (n, m) => L(`過半数 ${n} 票で確定（投票できる審査員 ${m} 名）`, `需 ${n} 票過半數（可投票評審 ${m} 位）`, `需 ${n} 票过半数（可投票评审 ${m} 位）`, `${n} needed for a majority (${m} jurors may vote)`),
   eWaitDecider: w => L(`投票締切。${w}の決定を待っています`, `投票已截止，等待${w}決定`, `投票已截止，等待${w}决定`, `Voting closed — waiting for the ${w}`),
-  eChair: L('委員長', '主席', '主席', 'chair'), eAdvisor: L('顧問', '顧問', '顾问', 'Advisor'),
+  eChair: L('委員長', '主席', '主席', 'chair'), eAdvisor: L('顧問', '顧問', '顾问', 'Advisors'),
   eAdvisorPick: L('顧問（委員長が推薦者・提案者の場合に決定する人）:', '顧問（主席為提名人或提議人時負責決定）：', '顾问（主席为提名人或提议人时负责决定）：', 'Advisor (decides when the chair nominated the film or proposed it):'),
   eNoms: L('推薦者', '提名人', '提名人', 'Nominated by'), eDecidedBy: L('決定', '決定', '决定', 'Decided by'),
   eYes: L('賛成', '贊成', '赞成', 'For'), eNo: L('反対', '反對', '反对', 'Against'), eProposer: L('提案者', '提議人', '提议人', 'proposer'),
@@ -562,7 +562,7 @@ const T = {
   eErr_no_advisor: L('顧問がまだ指定されていません。委員長が指定してください。', '尚未指定顧問，請主席指定。', '尚未指定顾问，请主席指定。', 'No advisor has been chosen yet. The chair must choose one.'),
   eErr_locked: L('資格確認は締め切られました。', '資格確認已結束。', '资格确认已结束。', 'The eligibility check is closed.'),
   hRole: L('職位', '職位', '职位', 'Title'), roleNone: L('（未設定）', '（未設定）', '（未设定）', '(not set)'), role2: L('兼任', '兼任', '兼任', 'Also'),
-  eAdvisorHint: L('顧問は未指定です。「審査員」タブで「最高顧問」を選んでください。', '尚未指定顧問，請在「評審名單」分頁選出「最高顧問」。', '尚未指定顾问，请在“评审名单”分页选出“最高顾问”。', 'No advisor yet. Give someone the title “Chief Advisor” in the Jurors tab.'),
+  eAdvisorHint: L('顧問は未指定です。「審査員」タブで顧問の方に「最高顧問」または「常任顧問」を付けてください。', '尚未指定顧問，請在「評審名單」分頁為顧問勾選「最高顧問」或「常任顧問」。', '尚未指定顾问，请在“评审名单”分页为顾问勾选“最高顾问”或“常任顾问”。', 'No advisor yet. In the Jurors tab, tick “Chief Advisor” or “Standing Advisor” for the advisors.'),
   eIsObserver: L('オブザーバーは提案・投票できません', '觀察員不參與提議與投票', '观察员不参与提议与投票', 'Observers do not propose or vote'),
   eErr_is_observer: L('オブザーバーは提案・投票できません。', '觀察員不參與提議與投票。', '观察员不参与提议与投票。', 'Observers do not propose or vote.'),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
@@ -935,7 +935,7 @@ function renderElig() {
   const sec = (title, list, cls, extra) => `<h3 class="el-h">${title} <span class="n">${list.length}</span></h3>${extra || ''}` +
     (list.length ? list.map(e => eRow(e, e.row && e.row.status === 'disqualified' ? 'dq' : cls, actsFor(e), e.row && e.row.status !== 'ok' ? eWhy(e.row) : '')).join('') : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
   const intro = T.eIntro2(d.period.from, d.period.to, jst(d.voteEnd), jst(d.lock));
-  const adv = d.advisorName ? `<div class="el-adv">${t('eAdvisor')}: <b>${esc(d.advisorName)}</b>（${esc(roleName('supreme_advisor'))}）</div>` : `<div class="el-adv">${t('eAdvisorHint')}</div>`;
+  const adv = (d.advisorNames || []).length ? `<div class="el-adv">${t('eAdvisor')}: <b>${d.advisorNames.map(esc).join('・')}</b></div>` : `<div class="el-adv">${t('eAdvisorHint')}</div>`;
   const log = d.eligLog || [];
   box.innerHTML = `<div class="el-intro">${tt(intro)}</div>${adv}` + (locked ? `<div class="el-closed">${t('eLocked')}</div>` : !open ? `<div class="el-closed">${t('eVoteClosed')}</div>` : '') +
     sec(t('eOpen'), voting, 'prop') +

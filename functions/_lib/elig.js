@@ -62,12 +62,11 @@ const isObserver = j => rolesOf(j).includes('observer');
 async function jurorList(env) {
   return (await env.DB.prepare('SELECT j.email, COALESCE(g.name, j.name) AS name, r.role, r.role2 FROM jurors j LEFT JOIN judges g ON g.email = j.email LEFT JOIN juror_roles r ON r.email = j.email').all()).results || [];
 }
-// the advisor is the juror the chair has given the title 最高顧問 (chief advisor)
-export async function getAdvisor(env) {
-  try {
-    const r = await env.DB.prepare("SELECT email FROM juror_roles WHERE ',' || role || ',' LIKE '%,supreme_advisor,%' ORDER BY updated_at LIMIT 1").first();
-    return r ? r.email : null;
-  } catch (e) { return null; }
+// advisors: jurors the chair has given the title 最高顧問 (chief advisor) or 常任顧問 (standing advisor)
+const ADVISOR_ROLES = ['supreme_advisor', 'standing_advisor'];
+const isAdvisor = j => rolesOf(j).some(r => ADVISOR_ROLES.includes(r));
+export async function getAdvisors(env) {
+  try { return (await jurorList(env)).filter(isAdvisor).map(j => j.email); } catch (e) { return []; }
 }
 // the chair sets a juror's titles (several allowed)
 export async function setRole(env, user, admin, body) {
@@ -83,7 +82,7 @@ export async function setRole(env, user, admin, body) {
 }
 
 // the state of one proposal: votes, who may vote, how many are needed, who decides after voting closes
-async function stateOf(env, row, jurors, admin, advisor) {
+async function stateOf(env, row, jurors, admin, advisors) {
   const noms = await nominatorsOf(env, row.k, jurors);
   const nomEmails = new Set(noms.map(n => n.email).filter(Boolean));
   const voters = jurors.filter(j => !nomEmails.has(j.email) && !isObserver(j));
@@ -93,14 +92,15 @@ async function stateOf(env, row, jurors, admin, advisor) {
   const eligible = voters.length, need = Math.floor(eligible / 2) + 1;
   const chairConflict = !!admin && (nomEmails.has(admin) || row.proposed_by === admin);
   const decider = chairConflict ? 'advisor' : 'chair';
-  const deciderEmail = chairConflict ? advisor : admin;
-  return { noms, nomEmails, votes, yes, no, eligible, need, decider, deciderEmail };
+  // when the chair has a conflict, any advisor without a conflict of their own may decide
+  const deciders = chairConflict ? (advisors || []).filter(e => e !== admin && !nomEmails.has(e) && e !== row.proposed_by) : (admin ? [admin] : []);
+  return { noms, nomEmails, votes, yes, no, eligible, need, decider, deciders };
 }
 
 // one row for the jury page
 export async function eligView(env, user, admin) {
   await ensureElig(env);
-  const jurors = await jurorList(env), advisor = await getAdvisor(env);
+  const jurors = await jurorList(env), advisors = jurors.filter(isAdvisor).map(j => j.email);
   const rows = (await env.DB.prepare('SELECT * FROM elig').all()).results || [];
   const now = Date.now(), votingOpen = now <= Date.parse(VOTE_END), locked = now > Date.parse(LOCK);
   const out = [];
@@ -108,16 +108,16 @@ export async function eligView(env, user, admin) {
     const base = { k: r.k, title: r.title, status: r.status, kind: r.kind, release: r.release, note: r.note, proposed_name: r.proposed_name, proposed_at: r.proposed_at,
       second_name: r.second_name, decided_at: r.decided_at, mine: r.proposed_by === user };
     if (r.status !== 'voting') { out.push(base); continue; }
-    const s = await stateOf(env, r, jurors, admin, advisor);
+    const s = await stateOf(env, r, jurors, admin, advisors);
     const mv = s.votes.find(v => v.email === user);
     out.push({ ...base, noms: s.noms.map(n => n.name), iAmNominator: s.nomEmails.has(user), myVote: mv ? mv.vote : null,
       votes: s.votes.map(v => ({ name: v.name, vote: v.vote, note: v.note, at: v.at, proposer: v.email === r.proposed_by })),
-      yes: s.yes, no: s.no, eligible: s.eligible, need: s.need, decider: s.decider, iDecide: !!s.deciderEmail && s.deciderEmail === user,
+      yes: s.yes, no: s.no, eligible: s.eligible, need: s.need, decider: s.decider, iDecide: s.deciders.includes(user), noDecider: !s.deciders.length,
       needsDecision: !votingOpen });
   }
-  const advisorName = advisor ? ((jurors.find(j => j.email === advisor) || {}).name || advisor) : null;
+  const advisorNames = jurors.filter(isAdvisor).map(j => j.name || j.email);
   const me = jurors.find(j => j.email === user);
-  return { elig: out, voteEnd: VOTE_END, lock: LOCK, votingOpen, locked, advisorName, iAmObserver: !!(me && isObserver(me)) };
+  return { elig: out, voteEnd: VOTE_END, lock: LOCK, votingOpen, locked, advisorNames, iAmObserver: !!(me && isObserver(me)) };
 }
 
 // body: { action: 'elig', op, title, kind?, release?, note?, vote?, email? }
@@ -224,9 +224,9 @@ export async function eligAction(env, user, admin, body) {
   if (op === 'decide') {            // after voting closes: the chair, or the advisor when the chair has a conflict
     if (row.status !== 'voting') return { error: 'not_allowed' };
     if (votingOpen) return { error: 'voting_open' };
-    const s = await stateOf(env, row, jurors, admin, await getAdvisor(env));
-    if (!s.deciderEmail) return { error: 'no_advisor' };
-    if (s.deciderEmail !== user) return { error: 'not_allowed' };
+    const s = await stateOf(env, row, jurors, admin, await getAdvisors(env));
+    if (!s.deciders.length) return { error: 'no_advisor' };
+    if (!s.deciders.includes(user)) return { error: 'not_allowed' };
     if (!note) return { error: 'need_note' };
     const dq = body.vote === 'yes';
     await env.DB.batch([
@@ -242,7 +242,7 @@ export async function eligAction(env, user, admin, body) {
 async function settle(env, k, title, jurors, admin) {
   const row = await env.DB.prepare('SELECT * FROM elig WHERE k = ?').bind(k).first();
   if (!row || row.status !== 'voting') return { ok: true, changed: false };
-  const s = await stateOf(env, row, jurors, admin, null);
+  const s = await stateOf(env, row, jurors, admin, []);
   const now = new Date().toISOString();
   const logDecision = (action, n) => env.DB.prepare('INSERT INTO elig_log (k, title, action, who_email, who_name, note, at) VALUES (?, ?, ?, NULL, ?, ?, ?)').bind(k, title, action, '—', n, now);
   const tally = `${s.yes} / ${s.no} (${s.eligible}, ${s.need})`;
