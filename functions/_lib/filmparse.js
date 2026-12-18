@@ -21,7 +21,7 @@ const GENRES = [
   ['舞台・中継', /歌舞伎|舞台|オペラ|バレエ|上演/],
 ];
 // checked by hand (映画.com ids): live-action, documentary or concert films whose summaries mention anime
-export const NOT_ANIME = new Set([104365, 104816, 105476, 105968, 105461, 105834, 104088, 104003, 106306, 105185, 106383, 106867, 104140, 104160, 105041, 98549, 105324]);
+export const NOT_ANIME = new Set([104365, 104816, 105476, 105968, 105461, 105834, 104088, 104003, 106306, 105185, 106383, 106867, 104140, 104160, 105041, 98549, 105324, 106849, 106173, 106496]);
 export function genresOf(text, id) {
   if (NOT_ANIME.has(+id)) { const g = GENRES.filter(([n, re]) => n !== 'アニメ' && re.test(text)).map(([n]) => n); return g.length ? g : ['ドラマ・その他']; }
   const g = GENRES.filter(([, re]) => re.test(text)).map(([n]) => n);
