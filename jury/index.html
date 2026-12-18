@@ -89,6 +89,11 @@
   .mine h3 { font-family: var(--jp); font-size: 16px; letter-spacing: 2px; margin: 0 0 12px; }
   .src { display: inline-block; font-size: 10px; letter-spacing: 1px; border: 1px solid #bdb6a8; padding: 0 5px; margin-left: 6px; color: var(--mute); vertical-align: middle; }
   @media (max-width: 760px) { .nf-row { grid-template-columns: 1fr; } .nf-row .more { grid-column: 1; } .nf-name input.f { width: 100%; } }
+  .nf-deadline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--ink); color: #fff; padding: 12px 18px; margin-bottom: 18px; font-size: 13px; letter-spacing: 1px; }
+  .nf-deadline b { font-family: "Courier New", monospace; font-size: 18px; letter-spacing: 2px; }
+  .nf-deadline .cd { margin-left: auto; font-family: "Courier New", monospace; font-size: 15px; }
+  .nf-closed { background: #fff; border: 2px solid var(--ink); padding: 26px 22px; text-align: center; margin-bottom: 22px; line-height: 1.9; }
+  .nf-closed b { display: block; font-family: var(--jp); font-size: 18px; letter-spacing: 3px; margin-bottom: 4px; }
   [hidden] { display: none !important; }
   @media (max-width: 760px) {
     .who { display: none; } header.top .brand small { display: none; } header.top a.back { margin-left: auto; font-size: 12px; padding: 5px 12px; } header.top a.back .lg { display: none; } header.top a.back .sm { display: inline; }
@@ -235,6 +240,22 @@ function render() {
 }
 
 /* ---------- nomination form ---------- */
+let skew = 0;  // server time minus device time
+const isOpen = () => DATA && (Date.now() + skew) <= Date.parse(DATA.deadline);
+function deadlineBar() {
+  const ms = Date.parse(DATA.deadline) - (Date.now() + skew);
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sec = Math.floor(ms % 6e4 / 1e3);
+  const cd = ms > 0 ? `あと · 還有 ${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : '';
+  return `<div class="nf-deadline">推薦締切 · 提名截止 · Deadline <b>12/20 (日) 23:59 JST</b><span class="cd">${cd}</span></div>`;
+}
+const CLOSED_HTML = `<div class="nf-closed"><b>推薦受付は終了しました · 提名已截止</b>12/20 23:59（日本時間）をもって推薦の受付・取消を締め切りました。<br>提名已於 12/20 23:59（日本時間）截止，無法再新增或撤回。<br>Nominations closed on 20 Dec, 23:59 JST.</div>`;
+setInterval(() => {
+  if (!DATA) return;
+  const bar = document.querySelector('.nf-deadline');
+  if (bar) bar.outerHTML = deadlineBar();
+  if (formBuilt && !isOpen() && !document.querySelector('#nominate .nf-closed')) { formBuilt = false; renderForm(); }
+}, 1000);
+
 let formBuilt = false;
 function rowHTML() {
   return `<div class="nf-row">
@@ -246,9 +267,13 @@ function rowHTML() {
 }
 function renderForm() {
   const box = document.getElementById('nominate');
-  if (!formBuilt) {
+  skew = DATA.now ? Date.parse(DATA.now) - Date.now() : 0;
+  if (!isOpen()) {
+    box.innerHTML = CLOSED_HTML + '<div class="mine" id="mine"></div>';
+    formBuilt = true;
+  } else if (!formBuilt || document.querySelector('#nominate .nf-closed')) {
     let saved = ''; try { saved = localStorage.getItem('cfa-jury-name') || ''; } catch (e) {}
-    box.innerHTML = `<div class="nf-intro">
+    box.innerHTML = deadlineBar() + `<div class="nf-intro">
         <b>推薦したい作品を、各部門の欄に入力してください。</b>必須は<b>作品名</b>のみ。1部門に何本でも入力できます。推薦理由は任意です（後から補足できます）。<br>
         <b>請在各獎項欄位填寫想推薦的片名。</b>僅片名為必填，每個獎項可填寫多部，推薦理由可留空。<br>
         Enter the films you wish to nominate under each award. Only the film title is required; add as many as you like.
@@ -265,7 +290,7 @@ function renderForm() {
     ? `<table><thead><tr><th>部門</th><th>作品</th><th>推薦理由</th><th>日時</th><th></th></tr></thead><tbody>` +
       mine.map(e => `<tr><td><span class="cat">${pad(e.cat_no)}</span> ${esc(CATS[e.cat_no - 1])}</td><td><div class="t-jp">${esc(e.film)}</div><div class="t-orig">${esc(e.film_orig || '')}</div></td>
         <td class="reason">${esc(e.reason || '')}</td><td style="white-space:nowrap;font-size:12px">${esc(new Date(e.created_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }))}</td>
-        <td><button type="button" class="ib withdraw" data-id="${e.id}">取消 · Withdraw</button></td></tr>`).join('') + `</tbody></table>`
+        <td>${isOpen() ? `<button type="button" class="ib withdraw" data-id="${e.id}">取消 · Withdraw</button>` : ''}</td></tr>`).join('') + `</tbody></table>`
     : '<div class="empty">まだ送信された推薦はありません。· 尚無推薦紀錄。</div>');
 }
 function countRows() {
@@ -298,6 +323,7 @@ document.addEventListener('click', async e => {
     try {
       const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, items }) });
       const j = await r.json();
+      if (j.error === 'closed') { await load(); return; }
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
       msg.className = 'nf-msg ok'; msg.textContent = `✓ ${j.added} 件の推薦を送信しました。· 已送出 ${j.added} 筆推薦。· ${j.added} nomination(s) submitted.`;
       document.querySelectorAll('.nf-rows').forEach(rows => rows.innerHTML = rowHTML()); countRows();

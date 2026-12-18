@@ -31,6 +31,10 @@ async function verifyAccess(request, env) {
   return payload.email || payload.sub || 'judge';
 }
 
+// Nominations close at this moment (Japan time). After it, new nominations and withdrawals are refused.
+const NOMINATION_DEADLINE = '2026-12-20T23:59:59+09:00';
+const nominationsOpen = () => Date.now() <= Date.parse(NOMINATION_DEADLINE);
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
 });
@@ -51,7 +55,7 @@ export async function onRequestGet({ request, env }) {
     all('SELECT e.id, e.email, COALESCE(NULLIF(e.name, \'\'), j.name, e.email) AS name, e.cat_no, e.film, e.film_orig, e.reason, e.created_at FROM entries e LEFT JOIN judges j ON j.email = e.email WHERE e.deleted_at IS NULL ORDER BY e.cat_no, e.id'),
     env.DB.prepare('SELECT name FROM judges WHERE email = ?').bind(user).first(),
   ]);
-  return json({ user, name: me ? me.name : '', letters, nominations, pending, votes, entries, generated: new Date().toISOString() });
+  return json({ user, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries, generated: new Date().toISOString() });
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -65,6 +69,7 @@ export async function onRequestPost({ request, env }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
   if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
+  if (!nominationsOpen()) return json({ error: 'closed' }, 403);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
   const name = clean(body.name, 60);
@@ -85,6 +90,7 @@ export async function onRequestDelete({ request, env }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
   if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
+  if (!nominationsOpen()) return json({ error: 'closed' }, 403);
   const id = parseInt(new URL(request.url).searchParams.get('id'), 10);
   if (!id) return json({ error: 'bad id' }, 400);
   const r = await env.DB.prepare('UPDATE entries SET deleted_at = ? WHERE id = ? AND email = ? AND deleted_at IS NULL').bind(new Date().toISOString(), id, user).run();
