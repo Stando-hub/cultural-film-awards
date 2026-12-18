@@ -32,9 +32,9 @@
         '<g clip-path="url(#hglC)">' +
           '<path class="s-top" fill="#e9dcc0"/><path class="s-top" fill="url(#hglS)"/>' +
           '<path class="s-bot" fill="#e9dcc0"/><path class="s-bot" fill="url(#hglS)"/>' +
-          '<line class="s-str" x1="60" x2="60" y1="90" y2="150" stroke="#7a6440" stroke-width="1.9" stroke-dasharray="2.6 1.2" stroke-linecap="round"/>' +
-          '<g class="s-gr" fill="#7a6440">' + Array.apply(null, Array(18)).map(function () { return '<circle cx="60" cy="90" r="1.15"/>'; }).join('') + '</g>' +
-          '<g class="s-pf" fill="#9c845a">' + Array.apply(null, Array(10)).map(function () { return '<circle cx="60" cy="150" r=".95"/>'; }).join('') + '</g>' +
+          '<line class="s-str" x1="60" x2="60" y1="90" y2="150" stroke="#d9c69c" stroke-width="1.7" stroke-dasharray="2.6 1.2" stroke-linecap="round"/>' +
+          '<g class="s-gr" fill="#d4bf92">' + Array.apply(null, Array(18)).map(function () { return '<circle cx="60" cy="90" r="1.15"/>'; }).join('') + '</g>' +
+          '<g class="s-pf" fill="#d9c69c">' + Array.apply(null, Array(10)).map(function () { return '<circle cx="60" cy="150" r=".95"/>'; }).join('') + '</g>' +
         '</g>' +
         // glass
         '<path d="' + GLASS + '" fill="url(#hglG)" stroke="#111" stroke-opacity=".8" stroke-width="1.1"/>' +

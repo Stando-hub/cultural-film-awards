@@ -4,7 +4,8 @@
   var btn = w.querySelector('.chest-btn'), hint = w.querySelector('.chest-hint'), stage = w.querySelector('.chest-stage');
   var sc = w.querySelector('.scroll2'), sheet = sc.querySelector('.sheet'), roll = sc.querySelector('.roll-b'),
       rib = sc.querySelector('.ribbon'), links = [].slice.call(sc.querySelectorAll('.sheet a, .sheet i'));
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the chest only moves when someone taps it, so the animation plays even with Reduce Motion on
+  var reduce = !(document.documentElement.animate);
   var anims = [], timers = [], busy = false;
   var H = 236;                                   // unrolled paper length
   function A(el, kf, o) { var a = el.animate(kf, Object.assign({ fill: 'both' }, o)); anims.push(a); return a; }
@@ -14,11 +15,13 @@
   // the band grows upward to make room for the scroll; the page scrolls by the same amount so the chest stays put
   function room(on) {
     var t0 = stage.getBoundingClientRect().top; w.classList.toggle('room', on);
-    var d = stage.getBoundingClientRect().top - t0; if (d) window.scrollTo({ top: window.scrollY + d, behavior: 'instant' });
+    var d = stage.getBoundingClientRect().top - t0; if (!d) return;
+    var h = document.documentElement, sb = h.style.scrollBehavior; h.style.scrollBehavior = 'auto';
+    try { window.scrollBy(0, d); } catch (e) {} h.style.scrollBehavior = sb;
   }
   function open() {
     stop(); sc.style.transform = 'translateY(300px) scale(.78)'; sc.style.opacity = 0; room(true); w.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); sc.style.visibility = 'visible';
-    if (reduce) { sc.style.transform = 'none'; roll.style.transform = 'translateY(' + H + 'px) scaleY(.72)'; sheet.style.clipPath = 'inset(0)'; rib.style.opacity = 0; links.forEach(function (l) { l.style.clipPath = 'inset(0)'; l.style.opacity = 1; }); return; }
+    if (reduce) { sc.style.transform = 'none'; sc.style.opacity = 1; roll.style.transform = 'translateY(' + H + 'px) scaleY(.72)'; sheet.style.clipPath = 'inset(0)'; rib.style.opacity = 0; links.forEach(function (l) { l.style.clipPath = 'inset(0)'; l.style.opacity = 1; }); return; }
     // a little shiver before the lid gives way
     A(stage, [{ transform: 'rotate(0)' }, { transform: 'rotate(-1.6deg)' }, { transform: 'rotate(1.4deg)' }, { transform: 'rotate(-.8deg)' }, { transform: 'rotate(0)' }], { duration: 380, fill: 'none' });
     sheet.style.clipPath = 'inset(0 0 100% 0)'; links.forEach(function (l) { l.style.clipPath = 'inset(0 100% 0 0)'; l.style.opacity = 0; });
