@@ -211,7 +211,7 @@
   @keyframes cd-out { to { transform: translateY(-70%); opacity: 0; } }
   .cd-c { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 30px; line-height: 1.3; color: #b3ab9c; padding: 0 1px; }
   .cd-l { font-size: 9px; letter-spacing: 2px; color: #8a8478; margin-top: 2px; }
-  @media (prefers-reduced-motion: reduce) { .hgl-rot { transition: none; } .tl-card.is-active .tl-status::before { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .tl-card.is-active .tl-status::before { animation: none; } }
   @media (max-width: 760px) { .tl { max-width: 320px; gap: 0; }
     .tl-card { padding: 22px 8px; } .tl-card + .tl-card::before { left: 25%; right: 25%; top: 0; bottom: auto; border-left: 0; border-top: 1px solid #dcd6ca; }
     .tl-date, .tl-card.is-active .tl-date { font-size: 52px; } .cd-d { font-size: 32px; } }
@@ -384,7 +384,7 @@
     </li>
   </ol>
 </section>
-<script src="js/home-schedule.js?v=5" defer></script>
+<script src="js/home-schedule.js?v=6" defer></script>
   <div class="cards">
     <a class="card card--live" href="2026/submissions.html">
       <h3><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">提名影片</span><span data-l="zh-Hans">提名影片</span></h3>
