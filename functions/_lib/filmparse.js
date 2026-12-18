@@ -32,9 +32,15 @@ const SKIP = /^(劇場公開日|配信開始日|作品情報|映画館を探す|
 
 export function parseTokens(tokens) {
   // group into items: a new item starts at a movie link whose id differs from the current item's
+  // the HTML reader can hand over one piece of text in several chunks: join neighbouring text before splitting into lines
+  const merged = [];
+  for (const t of tokens) {
+    if (typeof t === 'string' && typeof merged[merged.length - 1] === 'string') merged[merged.length - 1] += t;
+    else merged.push(t);
+  }
   const items = [];
   let cur = null, pendingImg = null;
-  for (const t of tokens) {
+  for (const t of merged) {
     if (typeof t === 'object' && t.img) { if (cur && !cur.img) cur.img = t.img; else if (!cur) pendingImg = t.img; continue; }
     if (typeof t === 'object') {
       if (!cur || cur.id !== t.id) { cur = { id: t.id, lines: [], linkText: [], img: pendingImg }; pendingImg = null; items.push(cur); }
