@@ -45,11 +45,11 @@ export function parseTokens(tokens) {
     const iLab = L.findIndex(x => x === '劇場公開日' || x === '配信開始日');
     if (iLab < 0) continue;
     const kind = L[iLab] === '配信開始日' ? 'stream' : 'theater';
-    const dm = L.slice(iLab + 1, iLab + 3).map(x => typeof x === 'string' && x.match(/^(\d{1,2})月(\d{1,2})日$/)).find(Boolean);
+    const dm = L.slice(iLab + 1, iLab + 3).map(x => typeof x === 'string' && x.match(/^(?:\d{4}年)?(\d{1,2})月(\d{1,2})日$/)).find(Boolean);
     if (!dm) continue;
     let title = '', iTitle = -1;
     for (let i = 0; i < L.length - 1; i++) {
-      if (L[i] && L[i].link && typeof L[i + 1] === 'string' && !SKIP.test(L[i + 1]) && !/^\d{1,2}月\d{1,2}日$/.test(L[i + 1])) { title = L[i + 1]; iTitle = i + 1; break; }
+      if (L[i] && L[i].link && typeof L[i + 1] === 'string' && !SKIP.test(L[i + 1]) && !/^(?:\d{4}年)?\d{1,2}月\d{1,2}日$/.test(L[i + 1])) { title = L[i + 1]; iTitle = i + 1; break; }
     }
     if (!title) continue;
     const strs = L.filter(x => typeof x === 'string');
