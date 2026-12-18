@@ -542,3 +542,11 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
   .hero-title .t { font-size: 28px; letter-spacing: 5px; margin-left: 5px; }
   .hero-title .t[data-l="en"] { font-size: 28px; letter-spacing: 1px; }
 }
+
+/* jury login link: quiet, in the footer */
+.site-footer .footer-jury { margin: 14px 0 4px; }
+.site-footer .footer-jury a { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 2px;
+  color: #9aa3b2; border: 1px solid rgba(255,255,255,.22); padding: 6px 14px; border-radius: 999px; text-decoration: none;
+  transition: color .2s, border-color .2s, background .2s; }
+.site-footer .footer-jury a:hover { color: #fff; border-color: #fff; background: rgba(255,255,255,.06); }
+.site-footer .footer-jury svg { width: 13px; height: 13px; }
