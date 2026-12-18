@@ -83,11 +83,10 @@ export async function onRequestGet({ request, env }) {
   }
   const total = rows.filter(r => r.page % 100 === 1).reduce((a, r) => a + (r.total || 0), 0);
   const pages = want.size;
-  const seen = new Set(), films = [];
-  for (const r of rows) {
-    if (!want.has(r.page)) continue;
-    for (const f of JSON.parse(r.json)) { const key = f.id + ':' + f.k; if (!seen.has(key)) { seen.add(key); films.push(f); } }
-  }
-  films.sort((a, b) => a.m - b.m || a.d - b.d || a.t.localeCompare(b.t, 'ja'));
-  return json({ films, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, months: MONTH_TO, source: 'eiga.com' });
+  // Light on CPU: the stored JSON arrays are joined as text; the browser de-duplicates and sorts.
+  const parts = rows.filter(r => want.has(r.page)).map(r => r.json.trim().slice(1, -1)).filter(Boolean);
+  const meta = JSON.stringify({ total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
+  return new Response(meta.slice(0, -1) + ',"films":[' + parts.join(',') + ']}', {
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
+  });
 }
