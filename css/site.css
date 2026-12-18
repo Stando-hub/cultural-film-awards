@@ -524,3 +524,8 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
   .hero > .hero-about { right: 14px; bottom: 10px; font-size: 10px; }
   .hero > .hero-about [data-l="en"] { font-size: 12px; }
 }
+
+/* TMDB attribution logo: small, below our own branding */
+.site-footer .tmdb-logo { display: inline-block; margin: 0 0 8px; opacity: 0.85; }
+.site-footer .tmdb-logo:hover { opacity: 1; }
+.site-footer .tmdb-logo img { display: block; height: 12px; width: auto; }
