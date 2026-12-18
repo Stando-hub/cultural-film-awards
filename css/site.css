@@ -563,3 +563,12 @@ html:not([data-lang="en"]) .nav-group-btn > span[data-l] { font-size: 14px; }
 .nav-menu a { font-size: 14px; padding: 6px 0; }
 html[data-lang="en"] .nav-menu a { font-size: 15px; letter-spacing: 1px; }
 .nav-menu-label { font-size: 11px; }
+
+/* compact light footer (all pages) */
+.site-footer { padding: 16px 20px 14px; font-size: 11px; }
+.site-footer .footer-brand { font-size: 13px; margin: 0 0 6px; }
+.site-footer .footer-brand .en { font-size: 14px; }
+.site-footer .footer-jury { margin: 6px 0 2px; }
+.site-footer .footer-jury a { font-size: 11px; padding: 4px 12px; }
+.site-footer .footer-credit { margin-top: 8px; font-size: 10px; line-height: 1.5; }
+.site-footer .tmdb-logo { margin-bottom: 2px; }
