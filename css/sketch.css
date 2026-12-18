@@ -1,0 +1,88 @@
+/* "Pencil sketch" look for the nominations page, matching the hero banner:
+   thin ink outlines, faint echo outlines, and -32° hatching instead of solid black shadows.
+   Film cards cycle through five frame styles. */
+:root {
+  --sk-ink: 17,17,17;
+  --sk-hatch: repeating-linear-gradient(-32deg, rgba(var(--sk-ink), .5) 0 1px, transparent 1px 6px);
+  --sk-hatch-soft: repeating-linear-gradient(-32deg, rgba(var(--sk-ink), .22) 0 1px, transparent 1px 5px);
+}
+
+/* ---------- film cards ---------- */
+.film { position: relative; box-shadow: none !important; border: 1.2px solid rgba(var(--sk-ink), .82); background: #fff; }
+.film::before, .film::after { content: ""; position: absolute; pointer-events: none; transition: transform .35s ease, opacity .35s ease; }
+
+/* 1 · echo outline + hatched shadow (like the banner numerals) */
+.cat .film:nth-of-type(5n+1)::before { inset: -7px -9px -5px -5px; border: 1px solid rgba(var(--sk-ink), .28); transform: rotate(-.45deg); }
+.cat .film:nth-of-type(5n+1)::after  { inset: 11px -13px -13px 11px; background: var(--sk-hatch);
+  clip-path: polygon(calc(100% - 13px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 13px), calc(100% - 13px) calc(100% - 13px)); }
+
+/* 2 · two pencil passes, slightly askew, no shadow */
+.cat .film:nth-of-type(5n+2) { border-color: rgba(var(--sk-ink), .7); }
+.cat .film:nth-of-type(5n+2)::before { inset: -4px -3px -6px -5px; border: 1px solid rgba(var(--sk-ink), .45); transform: rotate(.55deg); }
+.cat .film:nth-of-type(5n+2)::after  { inset: -9px -10px -3px -2px; border: 1px dashed rgba(var(--sk-ink), .22); transform: rotate(-.35deg); }
+
+/* 3 · overshooting corner strokes (top-left) + hatched shadow to the lower left */
+.cat .film:nth-of-type(5n+3)::before { inset: -9px 18px 22px -9px; border-top: 1px solid rgba(var(--sk-ink), .55); border-left: 1px solid rgba(var(--sk-ink), .55); }
+.cat .film:nth-of-type(5n+3)::after  { inset: 12px 12px -13px -13px; background: var(--sk-hatch);
+  clip-path: polygon(0 0, 13px 0, 13px calc(100% - 13px), 100% calc(100% - 13px), 100% 100%, 0 100%); }
+
+/* 4 · loose sketchy box: three faint passes */
+.cat .film:nth-of-type(5n+4) { border-width: 1px; }
+.cat .film:nth-of-type(5n+4)::before { inset: -3px -6px -4px -2px; border: 1.1px solid rgba(var(--sk-ink), .38); transform: rotate(-.7deg); }
+.cat .film:nth-of-type(5n+4)::after  { inset: -6px -2px -2px -6px; border: 1px solid rgba(var(--sk-ink), .2); transform: rotate(.45deg) scale(1.004); }
+
+/* 5 · soft cross-hatched block to the upper right + overshooting bottom-right corner */
+.cat .film:nth-of-type(5n+5)::before { inset: -13px -13px 13px 13px; background: var(--sk-hatch-soft), repeating-linear-gradient(58deg, rgba(var(--sk-ink), .14) 0 1px, transparent 1px 7px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) calc(100% - 13px), calc(100% - 13px) 13px, 0 13px); }
+.cat .film:nth-of-type(5n+5)::after  { inset: 20px -9px -9px 24px; border-right: 1px solid rgba(var(--sk-ink), .5); border-bottom: 1px solid rgba(var(--sk-ink), .5); }
+
+/* a little movement on hover, like the drawing shifting */
+.cat .film:hover::before { transform: translate(-2px, -1px) rotate(-.6deg); }
+.cat .film:hover::after  { transform: translate(2px, 2px); }
+.cat .film:nth-of-type(5n+2):hover::before { transform: rotate(.9deg); }
+.cat .film:nth-of-type(5n+4):hover::after { transform: rotate(.9deg) scale(1.006); }
+
+/* poster: thin pencil edge instead of a hard box */
+.poster { outline: 1px solid rgba(var(--sk-ink), .25); outline-offset: 3px; }
+
+/* category heading: pencil double rule instead of one heavy line */
+.cat-h { border-bottom: 0 !important; position: relative; }
+.cat-h::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 5px;
+  border-top: 1.2px solid rgba(var(--sk-ink), .85); border-bottom: 1px solid rgba(var(--sk-ink), .3); transform: rotate(-.15deg); }
+
+/* pending: hatched like the banner */
+.pending { border: 1px solid rgba(var(--sk-ink), .45) !important; background: var(--sk-hatch-soft) !important; position: relative; }
+.pending::before { content: ""; position: absolute; inset: -5px -4px -4px -6px; border: 1px solid rgba(var(--sk-ink), .2); transform: rotate(-.4deg); pointer-events: none; }
+
+/* ---------- the 01–08 ledger ---------- */
+.ledger { box-shadow: none !important; border: 1.2px solid rgba(var(--sk-ink), .85) !important; position: relative; }
+.ledger::before { content: ""; position: absolute; inset: -7px -9px -6px -5px; border: 1px solid rgba(var(--sk-ink), .28); transform: rotate(-.3deg); pointer-events: none; }
+.ledger::after { content: ""; position: absolute; inset: 11px -13px -13px 11px; background: var(--sk-hatch); pointer-events: none;
+  clip-path: polygon(calc(100% - 13px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 13px), calc(100% - 13px) calc(100% - 13px)); }
+.ledger-stats { border-right: 1px solid rgba(var(--sk-ink), .55) !important; }
+.lc i { border: 1.2px solid rgba(var(--sk-ink), .9) !important; position: relative; }
+.lc.on i { background: var(--sk-hatch) !important; box-shadow: 2px 2px 0 -1px #fff, 3px 3px 0 -1px rgba(var(--sk-ink), .35); }
+.lc.off i { background: none !important; border-style: dashed !important; border-color: rgba(var(--sk-ink), .4) !important; }
+.lc:hover { background: rgba(var(--sk-ink), .03) !important; }
+@media (max-width: 768px) { .ledger-stats { border-right: 0 !important; border-bottom: 1px solid rgba(var(--sk-ink), .55) !important; } }
+
+/* ---------- sticky category bar ---------- */
+.cj { border-bottom: 0 !important; background: rgba(250,248,243,.97) !important; }
+.cj::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px;
+  border-top: 1.2px solid rgba(var(--sk-ink), .8); border-bottom: 1px solid rgba(var(--sk-ink), .25); pointer-events: none; }
+.cj a { border-right: 1px dotted rgba(var(--sk-ink), .25) !important; position: relative; }
+.cj a.cur { background: var(--sk-hatch-soft) !important; color: rgb(var(--sk-ink)) !important; }
+.cj a.cur b { color: rgb(var(--sk-ink)) !important; }
+.cj a.cur::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 5px; height: 4px;
+  border-top: 1.5px solid rgb(var(--sk-ink)); border-bottom: 1px solid rgba(var(--sk-ink), .35); transform: rotate(-.8deg); }
+.cj-top { box-shadow: none !important; }
+.cj-top::after { content: ""; position: absolute; inset: -5px -3px -3px -5px; border-radius: 50%; border: 1px solid rgba(var(--sk-ink), .3); pointer-events: none; }
+
+/* ---------- small screens: smaller offsets ---------- */
+@media (max-width: 768px) {
+  .cat .film:nth-of-type(5n+1)::after { inset: 8px -9px -9px 8px; clip-path: polygon(calc(100% - 9px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 9px), calc(100% - 9px) calc(100% - 9px)); }
+  .cat .film:nth-of-type(5n+3)::after { inset: 8px 8px -9px -9px; clip-path: polygon(0 0, 9px 0, 9px calc(100% - 9px), 100% calc(100% - 9px), 100% 100%, 0 100%); }
+  .cat .film:nth-of-type(5n+5)::before { inset: -9px -9px 9px 9px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) calc(100% - 9px), calc(100% - 9px) 9px, 0 9px); }
+  .ledger::after { inset: 8px -9px -9px 8px; clip-path: polygon(calc(100% - 9px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 9px), calc(100% - 9px) calc(100% - 9px)); }
+}
+@media (prefers-reduced-motion: reduce) { .film::before, .film::after { transition: none; } }
