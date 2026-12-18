@@ -809,7 +809,7 @@ async function loadFilmList() {
       }
       d = await get(); applyFilms(d);
     }
-    if (FL.films.length && (d.zhPending || d.origPending)) loadExtra(d);
+    if (FL.films.length && (d.zhPending || d.origPending || d.zh2Pending)) loadExtra(d);
     if (!FL.films.length) box.innerHTML = `<div class="empty">${t('listErr')}</div>`;
   } catch (e) { box.innerHTML = `<div class="empty">${t('listErr')}</div>`; }
 }
@@ -824,6 +824,7 @@ async function loadExtra(d0) {
     } };
   const refresh = async () => { const d = await fetch('/jury/films', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).catch(() => null); if (d && d.films && d.films.length) applyFilms(d); };
   await Promise.all([d0.zhPending ? run('zh', 25) : null, d0.origPending ? run('orig', 200) : null, d0.origPending ? run('orig', 200) : null]);
+  if (d0.zh2Pending || d0.origPending) await run('zh2', 40);
   await refresh();
 }
 // Other-language titles to show under the Japanese title: zh-Hant → Taiwan, Hong Kong (mainland); zh-Hans → mainland first; en/ja → English

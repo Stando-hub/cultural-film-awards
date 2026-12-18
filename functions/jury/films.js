@@ -17,7 +17,37 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 async function ensureTable(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_pages (page INTEGER PRIMARY KEY, json TEXT NOT NULL, total INTEGER, fetched_at INTEGER NOT NULL)').run();
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_orig (id INTEGER PRIMARY KEY, orig TEXT, checked_at INTEGER NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_zh_en (id INTEGER PRIMARY KEY, checked_at INTEGER NOT NULL)').run();
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_zh (title TEXT PRIMARY KEY, tw TEXT, hk TEXT, cn TEXT, en TEXT, checked_at INTEGER NOT NULL)').run();
+}
+
+const zhClean = v => { if (!v) return null; v = v.replace(/\s*[（(][^）)]*(電影|电影|映画|film|動畫|动画)[^）)]*[）)]\s*$/i, '').trim(); return /[\u3400-\u9fff]/.test(v) ? v : null; };
+// Second pass: match on the English / original title (as English or multilingual label), keeping only items whose
+// first release year is within a year of the production year, so titles like "Shelter" don't pick the wrong film.
+async function lookupZhByEn(titles) {
+  const lit = s => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+  const q = `SELECT ?q ?item (MIN(?yr) AS ?Y) (SAMPLE(?tw) AS ?TW) (SAMPLE(?hk) AS ?HK) (SAMPLE(?cn) AS ?CN) (SAMPLE(?zt) AS ?ZT) (SAMPLE(?zs) AS ?ZS) (SAMPLE(?zh) AS ?ZH) WHERE {
+    VALUES ?q { ${titles.map(t => lit(t) + '@en ' + lit(t) + '@mul').join(' ')} }
+    ?item rdfs:label ?q . ?item wdt:P31/wdt:P279* wd:Q11424 .
+    OPTIONAL { ?item wdt:P577 ?d . BIND(YEAR(?d) AS ?yr) }
+    OPTIONAL { ?item rdfs:label ?tw FILTER(LANG(?tw) = "zh-tw") } OPTIONAL { ?item rdfs:label ?hk FILTER(LANG(?hk) = "zh-hk") }
+    OPTIONAL { ?item rdfs:label ?cn FILTER(LANG(?cn) = "zh-cn") } OPTIONAL { ?item rdfs:label ?zt FILTER(LANG(?zt) = "zh-hant") }
+    OPTIONAL { ?item rdfs:label ?zs FILTER(LANG(?zs) = "zh-hans") } OPTIONAL { ?item rdfs:label ?zh FILTER(LANG(?zh) = "zh") }
+  } GROUP BY ?q ?item`;
+  const res = await fetch('https://query.wikidata.org/sparql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json', 'User-Agent': 'CFA-jury/1.0 (https://cultural-film-awards.pages.dev; film award jury reference)' },
+    body: 'query=' + encodeURIComponent(q),
+  });
+  if (!res.ok) throw new Error('wikidata ' + res.status);
+  const j = await res.json(), out = {};
+  for (const b of j.results.bindings) {
+    const v = k => b[k] ? b[k].value : null;
+    const tw = zhClean(v('TW')) || zhClean(v('ZT')), hk = zhClean(v('HK')), cn = zhClean(v('CN')) || zhClean(v('ZS')), zh = zhClean(v('ZH'));
+    if (!tw && !hk && !cn && !zh) continue;
+    (out[b.q.value] = out[b.q.value] || []).push({ item: b.item.value, year: v('Y') ? +v('Y') : null, tw: tw || (!cn ? zh : null), hk, cn: cn || (!tw ? zh : null) });
+  }
+  return out;
 }
 
 // Original / English title from a film's 映画.com page (「原題または英題：…」). The page is read only until that line.
@@ -63,7 +93,7 @@ async function lookupZh(titles) {
   const j = await res.json(), out = {};
   for (const b of j.results.bindings) {
     const v = k => b[k] ? b[k].value : null;
-    const tw = v('TW') || v('ZT'), hk = v('HK'), cn = v('CN') || v('ZS'), zh = v('ZH'), en = v('EN');
+    const tw = zhClean(v('TW')) || zhClean(v('ZT')), hk = zhClean(v('HK')), cn = zhClean(v('CN')) || zhClean(v('ZS')), zh = zhClean(v('ZH')), en = v('EN');
     out[b.ja.value] = { tw: tw || (!cn ? zh : null), hk, cn: cn || (!tw ? zh : null), en };
   }
   return out;
@@ -126,6 +156,35 @@ export async function onRequestGet({ request, env }) {
     return json({ ok: true, done: ok.length, found: ok.filter(g => g.orig).length, left: todo.length - ok.length });
   }
 
+  if (url.searchParams.get('zh2')) {
+    const rows = ((await env.DB.prepare('SELECT page, json FROM film_pages WHERE page >= 100').all()).results) || [];
+    const films = new Map(); for (const r of rows) for (const f of JSON.parse(r.json)) if (!films.has(f.id)) films.set(f.id, f);
+    const orig = new Map((((await env.DB.prepare('SELECT id, orig FROM film_orig WHERE orig IS NOT NULL').all()).results) || []).map(r => [r.id, r.orig]));
+    const hasZh = new Set((((await env.DB.prepare('SELECT title FROM film_zh WHERE tw IS NOT NULL OR hk IS NOT NULL OR cn IS NOT NULL').all()).results) || []).map(r => r.title));
+    const done = new Set((((await env.DB.prepare('SELECT id FROM film_zh_en').all()).results) || []).map(r => r.id));
+    const todo = [...films.values()].filter(f => orig.has(f.id) && !hasZh.has(f.t) && !done.has(f.id) && /[A-Za-z]/.test(orig.get(f.id)));
+    const batch = todo.slice(0, 50);
+    if (!batch.length) {
+      await env.DB.prepare('INSERT INTO film_zh_en (id, checked_at) VALUES (-1, ?) ON CONFLICT(id) DO UPDATE SET checked_at = excluded.checked_at').bind(now).run();
+      return json({ ok: true, left: 0 });
+    }
+    let found;
+    try { found = await lookupZhByEn([...new Set(batch.map(f => orig.get(f.id)))]); } catch (e) { return json({ ok: false, error: String(e.message || e), left: todo.length }, 502); }
+    const stmts = [], mark = env.DB.prepare('INSERT INTO film_zh_en (id, checked_at) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET checked_at = excluded.checked_at');
+    const up = env.DB.prepare('INSERT INTO film_zh (title, tw, hk, cn, en, checked_at) VALUES (?,?,?,?,?,?) ON CONFLICT(title) DO UPDATE SET tw = COALESCE(film_zh.tw, excluded.tw), hk = COALESCE(film_zh.hk, excluded.hk), cn = COALESCE(film_zh.cn, excluded.cn), en = COALESCE(film_zh.en, excluded.en)');
+    let matched = 0;
+    for (const f of batch) {
+      const cands = (found[orig.get(f.id)] || []);
+      const uniq = [...new Map(cands.map(c => [c.item, c])).values()];
+      const ok = uniq.filter(c => f.y && c.year && Math.abs(c.year - f.y) <= 1);
+      const pick = ok.length === 1 ? ok[0] : (!f.y && uniq.length === 1 ? uniq[0] : null);
+      if (pick) { matched++; stmts.push(up.bind(f.t, pick.tw, pick.hk, pick.cn, orig.get(f.id), now)); }
+      stmts.push(mark.bind(f.id, now));
+    }
+    await env.DB.batch(stmts);
+    return json({ ok: true, matched, left: todo.length - batch.length });
+  }
+
   if (url.searchParams.get('zh')) {
     const rows = ((await env.DB.prepare('SELECT page, json FROM film_pages WHERE page >= 100').all()).results) || [];
     const titles = new Set(); for (const r of rows) for (const f of JSON.parse(r.json)) titles.add(f.t);
@@ -168,10 +227,11 @@ export async function onRequestGet({ request, env }) {
   const parts = rows.filter(r => want.has(r.page)).map(r => r.json.trim().slice(1, -1)).filter(Boolean);
   const zhRows = ((await env.DB.prepare('SELECT title, tw, hk, cn, en, checked_at FROM film_zh').all()).results) || [];
   const zh = {}; let zhFresh = 0;
-  for (const r of zhRows) { if (r.checked_at > now - ZH_TTL) zhFresh++; if (r.tw || r.hk || r.cn || r.en) zh[r.title] = [r.tw, r.hk, r.cn, r.en]; }
+  for (const r of zhRows) { if (r.checked_at > now - ZH_TTL) zhFresh++; const tw = zhClean(r.tw), hk = zhClean(r.hk), cn = zhClean(r.cn); if (tw || hk || cn || r.en) zh[r.title] = [tw, hk, cn, r.en]; }
   const origRows = ((await env.DB.prepare('SELECT id, orig FROM film_orig').all()).results) || [];
   const orig = {}; for (const r of origRows) if (r.orig) orig[r.id] = r.orig;
-  const meta = JSON.stringify({ orig, origPending: origRows.length < total - 25, zh, zhPending: zhFresh < total - 25, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
+  const z2 = await env.DB.prepare('SELECT checked_at FROM film_zh_en WHERE id = -1').first();
+  const meta = JSON.stringify({ zh2Pending: !z2 || z2.checked_at < now - ZH_TTL, orig, origPending: origRows.length < total - 25, zh, zhPending: zhFresh < total - 25, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
   return new Response(meta.slice(0, -1) + ',"films":[' + parts.join(',') + ']}', {
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
   });
