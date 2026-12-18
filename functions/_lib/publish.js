@@ -2,6 +2,7 @@
 // It runs after every submission or withdrawal and is stored in D1, so the public page reads it instantly.
 import { nk, ensureTable, nextPending, enrichOne } from './enrich.js';
 import { trMap, nextUntranslated, translateOne, seedHand } from './translate.js';
+import { disqualified } from './elig.js';
 
 export async function buildPublic(env, origin) {
   const out = await build(env);
@@ -49,19 +50,27 @@ async function build(env) {
     const t = String(r.reason || '').trim();
     if (t && !it.reasons.some(x => x.r === t)) it.reasons.push({ r: t.slice(0, 1200), d: (r.created_at || '').slice(0, 10) });
   }
-  // enrich from the 映画.com film list (poster, year, country, director) and the stored original / Chinese titles
-  const titles = [...new Set(items.map(i => i.jp))];
-  const info = new Map();
+  // enrich from the 映画.com film list (poster, year, country, director) and the stored original / Chinese titles.
+  // Letter titles are looked up too: finding a film in the list (Dec 2025 – Nov 2026) gives its Japan release date.
+  let letterTitles = [];
+  try { letterTitles = ((await env.DB.prepare('SELECT DISTINCT film_jp FROM nominations').all()).results || []).map(r => r.film_jp).filter(Boolean); } catch (e) {}
+  const titles = [...new Set(items.map(i => i.jp).concat(letterTitles))];
+  const info = new Map(), check = {};
   for (const t of titles) {
     let row = null;
-    try { row = await env.DB.prepare('SELECT json FROM film_pages WHERE instr(json, ?) > 0 LIMIT 1').bind('"t":' + JSON.stringify(t)).first(); } catch (e) {}
+    try { row = await env.DB.prepare('SELECT page, json FROM film_pages WHERE instr(json, ?) > 0 ORDER BY page LIMIT 1').bind('"t":' + JSON.stringify(t)).first(); } catch (e) {}
+    check[nk(t)] = null;
     if (!row) continue;
     // parse only this film's record, not the whole page (keeps CPU low when many films are published at once)
     const j = row.json, at = j.indexOf('"t":' + JSON.stringify(t)), a = j.lastIndexOf('{"id":', at), b = j.indexOf('}', at);
     let f = null;
     try { f = a >= 0 && b > at ? JSON.parse(j.slice(a, b + 1)) : null; } catch (e) {}
     if (!f || f.t !== t) { try { f = JSON.parse(j).find(x => x.t === t); } catch (e) { f = null; } }
-    if (f) info.set(t, f);
+    if (f) {
+      info.set(t, f);
+      const mo = Math.floor(row.page / 100), yr = mo === 12 ? 2025 : 2026;
+      if (f.m && f.d) check[nk(t)] = `${yr}-${String(f.m).padStart(2, '0')}-${String(f.d).padStart(2, '0')}`;
+    }
   }
   for (const i of items) {
     const f = info.get(i.jp);
@@ -88,7 +97,10 @@ async function build(env) {
   const addKey = (cat, title) => { const t = nk(title); if (t && !keys.some(([c, x]) => c === cat && same(x, t))) keys.push([cat, t]); };
   try { for (const r of ((await env.DB.prepare('SELECT cat_no, film_jp FROM nominations').all()).results || [])) addKey(r.cat_no, r.film_jp); } catch (e) {}
   for (const i of items) addKey(i.cat, i.jp);
-  const out = { updated: new Date().toISOString(), total: keys.length, items };
+  // films finally marked "not eligible" stay on the list (greyed out) but are not counted
+  const dq = await disqualified(env);
+  const isDq = t => dq.some(d => same(d.k, t));
+  const out = { updated: new Date().toISOString(), total: keys.filter(([, t]) => !isDq(t)).length, items, dq, check };
   await env.DB.prepare('INSERT INTO pub_cache (id, json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at')
     .bind(JSON.stringify(out), out.updated).run();
   return out;

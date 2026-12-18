@@ -68,6 +68,9 @@
       FILMS.push(f);
       added++;
     }
-    if (added) render();
+    // films finally marked "not eligible" by the jury: greyed out with the reason, numbering unchanged
+    let marked = 0;
+    for (const x of (d.dq || [])) for (const f of FILMS) if (sameFilm(nk(f.jp), nk(x.title)) || sameFilm(nk(f.jp), x.k)) { f.dq = x; marked++; }
+    if (added || marked) render();
   }).catch(() => {});
 })();

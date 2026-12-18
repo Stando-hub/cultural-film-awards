@@ -54,6 +54,11 @@
     background: linear-gradient(180deg, rgba(122,104,78,.3), rgba(122,104,78,.9) 15%, rgba(122,104,78,.55) 55%, rgba(122,104,78,.85) 85%, rgba(122,104,78,.35)); }
   @media (hover: hover) { .film:hover::before { opacity: 1; transform: scaleX(1) rotate(-.25deg); } .film:hover::after { opacity: 1; transform: scaleY(1) rotate(.35deg); transition-delay: .12s; } }
   .ix-n { padding-top: 0; text-align: center; }
+  .film.is-dq > :not(.ix-dq) { opacity: .38; filter: grayscale(1); }
+  .film.is-dq { background: repeating-linear-gradient(-32deg, rgba(var(--ink-rgb), .04) 0 1px, transparent 1px 6px); }
+  .ix-dq { grid-column: 1 / -1; order: 99; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 10px 0 0 74px; font-size: 12.5px; color: #5a4632; }
+  .ix-dq b { font-weight: 600; letter-spacing: 2px; padding: 1px 8px; border: 1px solid #8a7458; color: #5a4632; font-size: 11.5px; }
+  @media (max-width: 860px) { .ix-dq { margin-left: 0; } }
   .ix-n .hgw { font-size: 30px; }
   .ix-n .hg::after { transform: translate(3px, 2px); }
   .ix-p { width: 86px; aspect-ratio: 2 / 3; overflow: hidden; background: #e9e5dc; position: relative; box-shadow: 0 0 0 1px rgba(var(--ink-rgb), .12); }
@@ -130,9 +135,16 @@
   document.head.appendChild(fl);
 
   // one catalogue row per film; no "details" button (everything is already shown)
+  const DQ = { ja: '対象外', en: 'Not eligible', 'zh-Hant': '不符合資格', 'zh-Hans': '不符合资格' };
+  const dqWhy = (x, l) => {
+    if (x.kind !== 'date') return esc(x.note || '');
+    const r = (x.release || '').replace(/-/g, '.'), P = '2025.12.01 – 2026.11.30';
+    return esc({ ja: `日本公開日 ${r} — 対象期間（${P}）外`, en: `Released in Japan on ${r}, outside the eligibility period (${P})`,
+      'zh-Hant': `日本上映日 ${r}，不在提名期間（${P}）內`, 'zh-Hans': `日本上映日 ${r}，不在提名期间（${P}）内` }[l]);
+  };
   window.card = card = function (f, l) {
     const meta = [esc(f.dir[l]), f.year, esc(f.country[l])].filter(Boolean).map(x => `<span>${x}</span>`).join('');
-    return `<article class="film">
+    return `<article class="film${f.dq ? ' is-dq' : ''}">${f.dq ? `<div class="ix-dq"><b>${esc(DQ[l])}</b><span>${dqWhy(f.dq, l)}</span></div>` : ''}
       <div class="ix-n">${f._n ? glyph(f._n, '', innerWidth > 860 ? 30 : 22) : ''}</div>
       <div class="ix-p"><img src="${esc(f.img)}" alt="${esc(f.jp)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${f.tag ? '<span class="tag4k">4K</span>' : ''}</div>
       <div class="ix-t">
@@ -155,9 +167,9 @@
     CATS.forEach(c => FILMS.filter(f => f.cat === c.k).forEach((f, j) => { f._n = j + 1; }));
     baseRender();
     const l = lang();
-    const used = new Set(FILMS.map(f => f.cat));
+    const used = new Set(FILMS.map(f => f.cat)), ELIG = FILMS.filter(f => !f.dq);
     document.getElementById('ledger').innerHTML =
-      `<div class="ix-total"><div class="tot">${(FILMS.length < 10 ? [null] : [0, 1, 2, 3, 4]).map((sd, k) => glyph(FILMS.length, k ? '' : 'on', 0, sd)).join('')}</div><span>${esc(UI.films[l])}</span></div>
+      `<div class="ix-total"><div class="tot">${(ELIG.length < 10 ? [null] : [0, 1, 2, 3, 4]).map((sd, k) => glyph(ELIG.length, k ? '' : 'on', 0, sd)).join('')}</div><span>${esc(UI.films[l])}</span></div>
        <div class="ix-sq">${CATS.map((c, i) => `<a class="lc ${used.has(c.k) ? 'on' : 'off'}" href="#cat-${c.k}" title="${esc(c.n[l])}">${glyph(i + 1, '')}<span>${pad(i + 1)}</span></a>`).join('')}</div>`;
     document.querySelectorAll('.cat-no').forEach((e, i) => { const g = numeral(i + 1, ORDER[i]); e.textContent = g; e.setAttribute('data-n', g); e.style.fontFamily = FONT[ORDER[i]]; });
   };

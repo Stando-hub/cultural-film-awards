@@ -31,6 +31,8 @@ async function verifyAccess(request, env) {
   return payload.email || payload.sub || 'judge';
 }
 
+import { ensureElig, eligAction, PERIOD } from '../_lib/elig.js';
+
 // Nominations close at this moment (Japan time). After it, new nominations and withdrawals are refused.
 const NOMINATION_DEADLINE = '2026-12-20T23:59:59+09:00';
 const nominationsOpen = () => Date.now() <= Date.parse(NOMINATION_DEADLINE);
@@ -102,9 +104,19 @@ export async function onRequestGet({ request, env }) {
   for (const j of jurors) { const k = key(j.name); if (!k) continue;
     const lk = [...letterBy.keys()].find(x => x === k || (x.length >= 3 && k.length >= 3 && (k.includes(x) || x.includes(k))));
     if (lk) for (const l of letters) if (key(l.nominator) === lk) linkedLetter[l.id] = j.email; }
+  // eligibility check: decisions, their log, and the Japan release dates found in the release list
+  await ensureElig(env);
+  const [elig, eligLog, pub] = await Promise.all([
+    all('SELECT k, title, status, kind, release, note, proposed_by, proposed_name, proposed_at, second_by, second_name, second_at, decided_at FROM elig'),
+    all('SELECT k, title, action, who_name, note, at FROM elig_log ORDER BY id DESC LIMIT 300'),
+    env.DB.prepare('SELECT json FROM pub_cache WHERE id = 1').first().catch(() => null),
+  ]);
+  let check = {}; try { check = (JSON.parse(pub.json).check) || {}; } catch (e) {}
+  const eligOut = elig.map(r => ({ ...r, mine: r.proposed_by === user, second_mine: r.second_by === user, proposed_by: undefined, second_by: undefined }));
   const letterOnly = [...letterBy.entries()].filter(([k]) => !matched.has(k)).map(([, g]) => ({ name: g.nominator, films: g.films, last: g.last }));
   return json({ user, admin: isAdmin, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
-    draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null, generated: new Date().toISOString() });
+    draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null,
+    elig: eligOut, eligLog, check, period: PERIOD, generated: new Date().toISOString() });
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -165,6 +177,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await env.DB.prepare('INSERT INTO drafts (email, json, name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET json = excluded.json, name = excluded.name, updated_at = excluded.updated_at')
       .bind(user, JSON.stringify(items), clean(body.name, 60), now).run();
     return json({ ok: true, saved: items.length, updated_at: now });
+  }
+
+  // eligibility check (open after the nomination deadline too)
+  if (body.action === 'elig') {
+    const r = await eligAction(env, user, user === env.JURY_ADMIN, body);
+    if (r.error) return json(r, 400);
+    if (r.changed && waitUntil) waitUntil(fetch(new URL(request.url).origin + '/api/nominations?fill=' + Date.now()).catch(() => {}));
+    return json(r);
   }
 
   if (!nominationsOpen()) return json({ error: 'closed' }, 403);
