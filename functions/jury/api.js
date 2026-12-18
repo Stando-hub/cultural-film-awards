@@ -1,3 +1,4 @@
+import { buildPublic } from '../_lib/publish.js';
 // Jury records API. Runs only on Cloudflare Pages, behind Cloudflare Access (/jury).
 // It also verifies the Access token itself, so the data is never served without a valid login.
 // The records live in the private D1 database bound as DB — never in this public repository.
@@ -98,8 +99,12 @@ export async function onRequestGet({ request, env }) {
       draft: draftBy.get(j.email) || 0, letter: lt ? { films: lt.films, last: lt.last } : null };
     return isAdmin ? { ...row, email: j.email, via: j.via } : row;
   });
+  const linkedLetter = {};  // letter id -> email of the registered juror who wrote it
+  for (const j of jurors) { const k = key(j.name); if (!k) continue;
+    const lk = [...letterBy.keys()].find(x => x === k || (x.length >= 3 && k.length >= 3 && (k.includes(x) || x.includes(k))));
+    if (lk) for (const l of letters) if (key(l.nominator) === lk) linkedLetter[l.id] = j.email; }
   const letterOnly = [...letterBy.entries()].filter(([k]) => !matched.has(k)).map(([, g]) => ({ name: g.nominator, films: g.films, last: g.last }));
-  return json({ user, admin: isAdmin, jurors: jurorList, letterOnly, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
+  return json({ user, admin: isAdmin, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null, generated: new Date().toISOString() });
 }
 
@@ -110,7 +115,7 @@ function sameOrigin(request) {
 }
 
 // Add nominations: { name, items: [{ cat_no, film, film_orig?, reason? }, ...] }
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
   if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
@@ -175,11 +180,12 @@ export async function onRequestPost({ request, env }) {
   if (name) stmts.push(env.DB.prepare('INSERT INTO judges (email, name, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at').bind(user, name, now));
   for (const i of items) stmts.push(env.DB.prepare('INSERT INTO entries (email, name, cat_no, film, film_orig, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user, name, i.cat, i.film, i.orig || null, i.reason || null, now));
   await env.DB.batch(stmts);
+  if (waitUntil) waitUntil(buildPublic(env).catch(() => {}));
   return json({ ok: true, added: items.length });
 }
 
 // Withdraw one of your own nominations: DELETE /jury/api?id=123 (kept on record as withdrawn)
-export async function onRequestDelete({ request, env }) {
+export async function onRequestDelete({ request, env, waitUntil }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
   if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
@@ -188,5 +194,6 @@ export async function onRequestDelete({ request, env }) {
   const id = parseInt(new URL(request.url).searchParams.get('id'), 10);
   if (!id) return json({ error: 'bad id' }, 400);
   const r = await env.DB.prepare('UPDATE entries SET deleted_at = ? WHERE id = ? AND email = ? AND deleted_at IS NULL').bind(new Date().toISOString(), id, user).run();
+  if (r.meta.changes === 1 && waitUntil) waitUntil(buildPublic(env).catch(() => {}));
   return json({ ok: r.meta.changes === 1 });
 }
