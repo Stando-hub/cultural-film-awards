@@ -218,31 +218,32 @@
 .site-footer {
   text-align: center;
   padding: 40px 20px 34px;
-  background-color: var(--night);
-  color: #9aa3b2;
+  background-color: #e2d8c6;
+  color: #6e5a40;
+  border-top: 1px solid rgba(74,54,34,.15);
   font-size: 12px;
   letter-spacing: 1px;
   margin-top: 20px;
 }
 .footer-brand {
   font-family: var(--font-jp);
-  color: #fff;
+  color: #3b2a17;
   font-size: 15px;
   letter-spacing: 3px;
   margin: 0 0 12px;
 }
 .footer-brand .en { font-family: var(--font-en); font-size: 16px; }
 .site-footer a {
-  color: #d6dbe3;
+  color: #4a3622;
   text-decoration: none;
   margin: 0 10px;
 }
-.site-footer a:hover { color: #fff; }
+.site-footer a:hover { color: #1f150b; }
 .footer-credit {
   margin: 18px auto 0;
   max-width: 640px;
   font-size: 11px;
-  color: #7d8594;
+  color: #85705a;
   line-height: 1.6;
 }
 
@@ -546,9 +547,9 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
 /* jury login link: quiet, in the footer */
 .site-footer .footer-jury { margin: 14px 0 4px; }
 .site-footer .footer-jury a { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 2px;
-  color: #9aa3b2; border: 1px solid rgba(255,255,255,.22); padding: 6px 14px; border-radius: 999px; text-decoration: none;
+  color: #6e5a40; border: 1px solid rgba(74,54,34,.3); padding: 6px 14px; border-radius: 999px; text-decoration: none;
   transition: color .2s, border-color .2s, background .2s; }
-.site-footer .footer-jury a:hover { color: #fff; border-color: #fff; background: rgba(255,255,255,.06); }
+.site-footer .footer-jury a:hover { color: #3b2a17; border-color: #4a3622; background: rgba(74,54,34,.05); }
 .site-footer .footer-jury svg { width: 13px; height: 13px; }
 
 /* v10: proper Chinese serif fonts (Shippori has no simplified glyphs) */

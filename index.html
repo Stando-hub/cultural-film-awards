@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&family=Shippori+Mincho+B1:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Devanagari:wght@300&text=%D9%A0%D9%A2%D9%A6%E0%A5%A6%E0%A5%A8%E0%A5%AC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/site.css?v=11">
 <script src="js/site.js?v=10" defer></script>
 <style>
   * { box-sizing: border-box; }
@@ -196,7 +196,7 @@
   @keyframes tl-dot { 50% { opacity: .2; } }
   .tl-count, .tl-count[style] { display: none; }
   .tl-card.is-active .tl-count { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 14px; }
-  .hgl { width: 78px; height: auto; overflow: visible; }
+  .hgl { width: 108px; height: auto; overflow: visible; }
   .hgl-rot { transform-box: view-box; transform-origin: 60px 90px; transition: transform .9s cubic-bezier(.5,0,.3,1); }
   .hgl-rot.flip { transform: rotate(180deg); }
   .cd { display: flex; align-items: flex-start; justify-content: center; gap: 2px; }
@@ -228,6 +228,78 @@
     color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: .9px rgba(17,17,17,.85);
     background: repeating-linear-gradient(-32deg, rgba(17,17,17,.45) 0 1px, transparent 1px 4px); -webkit-background-clip: text; background-clip: text; font-variant-numeric: lining-nums; }
   @media (max-width: 760px) { .card + .card::before { left: 30%; right: 30%; top: 0; bottom: auto; border-left: 0; border-top: 1px solid #dcd6ca; } }
+  /* v14: archive — light tan band, ornate chest, paper rising out of it; light footer */
+  .archive-band { --brown: #4a3622; background: #e9e1d2; color: var(--brown); padding: 44px 22px 40px; position: relative; border-top: 1px solid rgba(74,54,34,.18);
+    background-image: repeating-linear-gradient(-32deg, rgba(74,54,34,.035) 0 1px, transparent 1px 7px); }
+  .archive-band h2, html[data-lang="en"] .archive-band h2 { color: var(--brown); font-size: 17px; letter-spacing: 5px; margin: 0 0 4px; }
+  html[data-lang="en"] .archive-band h2 { font-size: 20px; letter-spacing: 3px; }
+  .archive-band p { margin: 0; font-size: 13px; letter-spacing: 3px; color: #7a6448; }
+  .chest-wrap { display: flex; flex-direction: column; align-items: center; }
+  .chest-stage { position: relative; width: 300px; height: 200px; margin-top: 28px; }
+  .chest-wrap.room .chest-stage { margin-top: 236px; }
+  .chest-stage::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -8px; height: 18px; border-radius: 50%; background: radial-gradient(ellipse, rgba(74,54,34,.32), transparent 70%); z-index: 0; }
+  .cb, .cf { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .cb { z-index: 1; } .cf { z-index: 3; pointer-events: none; }
+  .chest-btn { all: unset; position: absolute; left: 30px; right: 30px; top: 40px; bottom: 0; z-index: 4; cursor: pointer; border-radius: 30px 30px 6px 6px; }
+  .chest-btn:focus-visible { outline: 1px dashed var(--brown); outline-offset: 6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* lid: the closed dome folds back, then the velvet-lined inside rises */
+  .lid-closed, .lid-open { transform-box: view-box; transform-origin: 150px 86px; }
+  .lid-closed { transition: transform .38s cubic-bezier(.5,0,.9,.4) .32s, opacity .01s .7s; }
+  .lid-open { transform: scaleY(0); opacity: 0; transition: transform .5s cubic-bezier(.2,.9,.3,1.25), opacity .01s .5s; }
+  .open .lid-closed { transform: scaleY(0) translateY(-10px); opacity: 0; transition: transform .38s cubic-bezier(.5,0,.9,.4), opacity .01s .37s; }
+  .open .lid-open { transform: none; opacity: 1; transition: transform .55s cubic-bezier(.2,.9,.3,1.25) .38s, opacity .01s .37s; }
+  .chest-wrap:not(.open) .chest-stage:hover .lid-closed { transform: translateY(-3px) skewX(-.6deg); transition-delay: 0s; }
+  @keyframes chest-peek { 0%, 84%, 100% { transform: none; } 88% { transform: translateY(-5px); } 92% { transform: translateY(-1px); } 95% { transform: translateY(-3px); } }
+  .chest-wrap:not(.open) .lid-closed { animation: chest-peek 5.5s ease-in-out 2s infinite; }
+  /* the scroll: rises rolled, then unrolls */
+  .sparks { position: absolute; left: 150px; top: 88px; z-index: 2; width: 0; height: 0; pointer-events: none; }
+  .sparks i { position: absolute; left: var(--x); top: 0; width: calc(4px * var(--s)); height: calc(4px * var(--s)); border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, #fff6d0, #f0cc6a 45%, rgba(240,204,106,0) 70%); }
+  .open .sparks i { animation: spark 3.2s ease-out var(--d) infinite; }
+  @keyframes spark { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(calc(var(--x) * -.25), -150px) scale(1.2); opacity: 0; } }
+  .scroll2 { position: absolute; z-index: 2; left: 50%; top: -188px; width: 164px; margin-left: -82px; height: 270px; visibility: hidden; transform-origin: 50% 0; }
+  .scroll2.idle { animation: scroll-float 4.5s ease-in-out infinite; }
+  @keyframes scroll-float { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-4px) rotate(.6deg); } 70% { transform: translateY(2px) rotate(-.5deg); } }
+  .rod-t { position: absolute; left: -22px; right: -22px; top: -8px; height: 16px; z-index: 2; border-radius: 8px;
+    background: linear-gradient(180deg, #e8cfa0, #b88a52 35%, #6e4524 80%, #4e2f17); box-shadow: 0 3px 5px rgba(60,40,20,.3); }
+  .rod-t::before, .rod-t::after { content: ""; position: absolute; top: -3px; width: 12px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f6e2a0, #c79a3c 55%, #7a571d); }
+  .rod-t::before { left: -6px; } .rod-t::after { right: -6px; }
+  .sheet { position: absolute; left: 0; right: 0; top: 0; height: 248px; clip-path: inset(0 0 100% 0);
+    background: radial-gradient(circle at 22% 18%, rgba(150,100,40,.22) 0 2px, transparent 3px), radial-gradient(circle at 74% 36%, rgba(150,100,40,.2) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 34% 68%, rgba(150,100,40,.16) 0 1px, transparent 2px), radial-gradient(ellipse at 80% 12%, rgba(160,110,50,.22), transparent 30%),
+      radial-gradient(ellipse at 15% 48%, rgba(150,105,45,.18), transparent 35%), radial-gradient(ellipse at 60% 85%, rgba(140,95,40,.2), transparent 40%),
+      linear-gradient(90deg, rgba(120,80,35,.3), transparent 10%, transparent 88%, rgba(120,80,35,.32)), #efe0bf;
+    box-shadow: inset 0 0 18px rgba(120,80,30,.25); }
+  .sheet-in { position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 8px; }
+  .sheet-in a { color: #3b2a17; text-decoration: none; font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 500; letter-spacing: .5px; line-height: 1.2; text-align: center; padding: 10px 6px; position: relative; display: block; }
+  html[data-lang="ja"] .sheet-in a, html[data-lang^="zh"] .sheet-in a { font-family: var(--font-jp); font-size: 16px; letter-spacing: 4px; }
+  .sheet-in a::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 4px; height: 1px; background: #6e4f2c; transform: scaleX(0); transition: transform .3s; }
+  .sheet-in a:hover::after, .sheet-in a:focus-visible::after { transform: scaleX(1); }
+  .sheet-in a:hover { color: #7a3d1c; }
+  .sheet-in i { font-style: normal; color: #a07f50; font-size: 13px; display: block; }
+  .roll-b { position: absolute; left: -7px; right: -7px; top: 6px; height: 24px; z-index: 1; border-radius: 12px; transform-origin: 50% 50%;
+    background: repeating-linear-gradient(180deg, rgba(120,80,35,.0) 0 5px, rgba(120,80,35,.22) 5px 6px, rgba(255,250,230,.25) 6px 7px, rgba(120,80,35,0) 7px 10px),
+      linear-gradient(180deg, #f8edd2, #e6d1a4 40%, #b8955c 85%, #8a6a3a);
+    box-shadow: 0 4px 6px rgba(60,40,20,.3), inset 0 0 0 1px rgba(120,80,35,.25); }
+  .roll-b::before, .roll-b::after { content: ""; position: absolute; top: 2px; bottom: 2px; width: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #8a6a3a 0 2px, #e9d6a8 2.5px 4px, #b8955c 4.5px); }
+  .roll-b::before { left: -3px; } .roll-b::after { right: -3px; }
+  .ribbon { position: absolute; left: calc(50% - 7px); top: -3px; width: 14px; height: 30px; border-radius: 2px;
+    background: linear-gradient(90deg, #6e1f2a, #a8394a 50%, #6e1f2a); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .ribbon::after { content: ""; position: absolute; left: -6px; top: 30px; width: 26px; height: 12px;
+    background: linear-gradient(90deg, #8a2a38, #a8394a); clip-path: polygon(0 0, 45% 0, 30% 100%, 0 70%, 100% 0, 55% 0, 70% 100%, 100% 70%); }
+  .chest-hint { margin-top: 16px; font-size: 11px; letter-spacing: 4px; color: #7a6448; text-transform: uppercase; border-bottom: 1px solid rgba(74,54,34,.35); padding-bottom: 2px; cursor: pointer; }
+  .chest-hint .t-close, .open .chest-hint .t-open { display: none; } .open .chest-hint .t-close { display: inline; }
+  @media (max-width: 360px) { .chest-stage { transform: scale(.9); } }
+  @media (prefers-reduced-motion: reduce) { .lid-closed, .lid-open, .chest-stage { transition: none !important; } .chest-wrap:not(.open) .lid-closed, .open .sparks i, .scroll2.idle { animation: none; } }
+  /* footer: light, no black */
+  .site-footer { background: #e2d8c6; color: #6e5a40; margin-top: 0; border-top: 1px solid rgba(74,54,34,.15); }
+  .footer-brand { color: #3b2a17; }
+  .site-footer a { color: #4a3622; } .site-footer a:hover { color: #1f150b; }
+  .footer-credit { color: #85705a; }
+  .site-footer .footer-jury a { color: #6e5a40; border-color: rgba(74,54,34,.3); }
+  .site-footer .footer-jury a:hover { color: #3b2a17; border-color: #4a3622; background: rgba(74,54,34,.05); }
 </style>
 </head>
 <body>
@@ -311,7 +383,7 @@
     </li>
   </ol>
 </section>
-<script src="js/home-schedule.js?v=1" defer></script>
+<script src="js/home-schedule.js?v=3" defer></script>
   <div class="cards">
     <a class="card card--live" href="2026/submissions.html">
       <h3><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">提名影片</span><span data-l="zh-Hans">提名影片</span></h3>
@@ -354,15 +426,94 @@
   </details>
 </section>
 
-<section class="archive-band">
+<section class="archive-band" id="archive">
   <h2><span data-l="ja">アーカイブ</span><span data-l="en">Archive</span><span data-l="zh-Hant">歷屆回顧</span><span data-l="zh-Hans">历届回顾</span></h2>
   <p><span data-l="ja">第1回 · 2025</span><span data-l="en">1st Edition · 2025</span><span data-l="zh-Hant">第一屆 · 2025</span><span data-l="zh-Hans">第一届 · 2025</span></p>
-  <div class="btns">
-  <a class="btn" href="2025/index.html"><span data-l="ja">2025 受賞作品</span><span data-l="en">2025 Award Winners</span><span data-l="zh-Hant">2025 得獎作品</span><span data-l="zh-Hans">2025 得奖作品</span></a>
-  <a class="btn" href="2025/nominees.html"><span data-l="ja">2025 ノミネート作品</span><span data-l="en">2025 Official Nominees</span><span data-l="zh-Hant">2025 入圍作品</span><span data-l="zh-Hans">2025 入围作品</span></a>
-  <a class="btn" href="2025/submissions.html"><span data-l="ja">2025 選考応募作品</span><span data-l="en">2025 Official Selection Submissions</span><span data-l="zh-Hant">2025 提名影片</span><span data-l="zh-Hans">2025 提名影片</span></a>
-  </div>
+  <div class="chest-wrap">
+  <div class="chest-stage"><svg class="cb" viewBox="0 0 300 200" aria-hidden="true">
+  <!-- open lid: inside face, velvet lined -->
+  <g class="lid-open">
+    <path d="M50,86 L250,86 L262,14 C262,4 210,-6 150,-6 C90,-6 38,4 38,14 Z" fill="url(#cWoodL)"/>
+    <path d="M50,86 L250,86 L262,14 C262,4 210,-6 150,-6 C90,-6 38,4 38,14 Z" fill="url(#cGrain)"/>
+    <path d="M60,80 L240,80 L250,20 C250,12 205,4 150,4 C95,4 50,12 50,20 Z" fill="url(#cVel)" stroke="url(#cGold)" stroke-width="1.6"/>
+    <use href="#cOrn" transform="translate(150,40) scale(1.5)"/>
+    <use href="#cRos" transform="translate(70,70)"/><use href="#cRos" transform="translate(230,70)"/>
+  </g>
+  <!-- opening of the body, seen from slightly above -->
+  <path d="M40,100 L260,100 L250,86 L50,86 Z" fill="url(#cGlow)"/>
+  <path d="M40,100 L260,100 L250,86 L50,86 Z" fill="none" stroke="#3d2210" stroke-opacity=".6"/>
+</svg><div class="sparks" aria-hidden="true"><i style="--x:-70px;--d:0.00s;--s:1.0"></i><i style="--x:-40px;--d:0.90s;--s:0.7"></i><i style="--x:-15px;--d:0.35s;--s:1.2"></i><i style="--x:10px;--d:1.40s;--s:0.8"></i><i style="--x:38px;--d:0.60s;--s:1.0"></i><i style="--x:66px;--d:1.10s;--s:0.7"></i><i style="--x:-55px;--d:1.70s;--s:0.9"></i><i style="--x:25px;--d:2.10s;--s:1.1"></i><i style="--x:-28px;--d:2.50s;--s:0.8"></i><i style="--x:50px;--d:1.90s;--s:0.9"></i><i style="--x:0px;--d:2.80s;--s:1.0"></i><i style="--x:-82px;--d:3.10s;--s:0.7"></i></div><div class="scroll2" id="archScroll"><span class="rod-t" aria-hidden="true"></span><div class="sheet"><nav class="sheet-in"><a href="2025/index.html"><span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></a><i aria-hidden="true">❦</i><a href="2025/nominees.html"><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></a><i aria-hidden="true">❦</i><a href="2025/submissions.html"><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">提名影片</span><span data-l="zh-Hans">提名影片</span></a></nav></div><span class="roll-b" aria-hidden="true"><b class="ribbon"></b></span></div><svg class="cf" viewBox="0 0 300 200" aria-hidden="true"><defs>
+  <linearGradient id="cWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d5a33"/><stop offset=".55" stop-color="#6e4224"/><stop offset="1" stop-color="#55311a"/></linearGradient>
+  <linearGradient id="cWoodL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a06a3d"/><stop offset=".6" stop-color="#7a4a28"/><stop offset="1" stop-color="#5e371d"/></linearGradient>
+  <linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".45" stop-color="#d0a64c"/><stop offset="1" stop-color="#8c6522"/></linearGradient>
+  <linearGradient id="cVel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2f3a"/><stop offset="1" stop-color="#5a1c26"/></linearGradient>
+  <radialGradient id="cGlow" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#ffe9b0"/><stop offset=".45" stop-color="#b88440"/><stop offset="1" stop-color="#4a2a14"/></radialGradient>
+  <pattern id="cGrain" width="60" height="9" patternUnits="userSpaceOnUse"><path d="M0,4 C15,1 25,7 40,4 S55,2 60,4" fill="none" stroke="#3d2210" stroke-opacity=".22" stroke-width=".7"/><path d="M0,8 C12,6 30,9 44,7 S56,8 60,8" fill="none" stroke="#f0c890" stroke-opacity=".08" stroke-width=".6"/></pattern>
+  <g id="cCurl" fill="none" stroke="url(#cGold)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M0,0 C4,-9 15,-11 19,-4 C22,2 17,8 12,5 C8,3 10,-2 13,-1"/>
+    <path d="M0,0 C-1,7 3,12 10,13 C14,13.5 17,11 17,11"/>
+    <path d="M9,-8 C11,-13 16,-15 20,-13" stroke-width="1.1"/>
+  </g>
+  <g id="cOrn">
+    <use href="#cCurl" transform="translate(2,0)"/><use href="#cCurl" transform="translate(-2,0) scale(-1,1)"/>
+    <path d="M0,-14 C4,-8 4,1 0,7 C-4,1 -4,-8 0,-14Z" fill="url(#cGold)"/>
+    <circle cx="0" cy="11" r="2" fill="url(#cGold)"/>
+  </g>
+  <g id="cCorner" fill="none" stroke="url(#cGold)" stroke-width="1.6" stroke-linecap="round">
+    <path d="M0,0 L16,0 M0,0 L0,16" stroke-width="3"/>
+    <path d="M3,3 C10,3 14,7 13,12 C12,15 8,15 8,12"/>
+  </g>
+  <g id="cRos"><circle r="3.2" fill="url(#cGold)"/><circle r="5.4" fill="none" stroke="url(#cGold)" stroke-width=".9" stroke-dasharray="1.6 1.4"/></g>
+</defs>
+  <!-- feet -->
+  <g fill="url(#cGold)" stroke="#7a571d" stroke-width=".6">
+    <path d="M44,178 C40,186 46,194 56,194 C64,194 68,188 64,178 Z"/><path d="M256,178 C260,186 254,194 244,194 C236,194 232,188 236,178 Z"/>
+    <path d="M140,180 C140,186 160,186 160,180 Z"/>
+  </g>
+  <!-- plinth with gadroons -->
+  <path d="M32,170 L268,170 L272,180 L28,180 Z" fill="url(#cWood)" stroke="#3d2210" stroke-opacity=".55"/>
+  <g fill="url(#cGold)" opacity=".9"><ellipse cx="38" cy="175" rx="3.4" ry="2.2"/><ellipse cx="47" cy="175" rx="3.4" ry="2.2"/><ellipse cx="56" cy="175" rx="3.4" ry="2.2"/><ellipse cx="65" cy="175" rx="3.4" ry="2.2"/><ellipse cx="74" cy="175" rx="3.4" ry="2.2"/><ellipse cx="83" cy="175" rx="3.4" ry="2.2"/><ellipse cx="92" cy="175" rx="3.4" ry="2.2"/><ellipse cx="101" cy="175" rx="3.4" ry="2.2"/><ellipse cx="110" cy="175" rx="3.4" ry="2.2"/><ellipse cx="119" cy="175" rx="3.4" ry="2.2"/><ellipse cx="128" cy="175" rx="3.4" ry="2.2"/><ellipse cx="137" cy="175" rx="3.4" ry="2.2"/><ellipse cx="146" cy="175" rx="3.4" ry="2.2"/><ellipse cx="155" cy="175" rx="3.4" ry="2.2"/><ellipse cx="164" cy="175" rx="3.4" ry="2.2"/><ellipse cx="173" cy="175" rx="3.4" ry="2.2"/><ellipse cx="182" cy="175" rx="3.4" ry="2.2"/><ellipse cx="191" cy="175" rx="3.4" ry="2.2"/><ellipse cx="200" cy="175" rx="3.4" ry="2.2"/><ellipse cx="209" cy="175" rx="3.4" ry="2.2"/><ellipse cx="218" cy="175" rx="3.4" ry="2.2"/><ellipse cx="227" cy="175" rx="3.4" ry="2.2"/><ellipse cx="236" cy="175" rx="3.4" ry="2.2"/><ellipse cx="245" cy="175" rx="3.4" ry="2.2"/><ellipse cx="254" cy="175" rx="3.4" ry="2.2"/><ellipse cx="263" cy="175" rx="3.4" ry="2.2"/></g>
+  <!-- body -->
+  <rect x="40" y="100" width="220" height="70" fill="url(#cWood)"/>
+  <rect x="40" y="100" width="220" height="70" fill="url(#cGrain)"/>
+  <rect x="40" y="100" width="220" height="70" fill="none" stroke="#3d2210" stroke-opacity=".55"/>
+  <rect x="47" y="106" width="206" height="58" fill="none" stroke="url(#cGold)" stroke-width="1.3"/>
+  <rect x="51" y="110" width="198" height="50" fill="none" stroke="url(#cGold)" stroke-width=".6" stroke-opacity=".8"/>
+  <use href="#cOrn" transform="translate(96,135) scale(1.55)"/>
+  <use href="#cOrn" transform="translate(204,135) scale(1.55)"/>
+  <use href="#cRos" transform="translate(51,110)"/><use href="#cRos" transform="translate(249,110)"/><use href="#cRos" transform="translate(51,160)"/><use href="#cRos" transform="translate(249,160)"/>
+  <!-- escutcheon with keyhole -->
+  <g transform="translate(150,134)">
+    <path d="M0,-20 C9,-20 14,-13 13,-6 C17,-4 18,4 13,6 C14,14 8,20 0,22 C-8,20 -14,14 -13,6 C-18,4 -17,-4 -13,-6 C-14,-13 -9,-20 0,-20 Z" fill="url(#cGold)" stroke="#7a571d" stroke-width=".8"/>
+    <path d="M0,-20 C9,-20 14,-13 13,-6 C17,-4 18,4 13,6 C14,14 8,20 0,22 C-8,20 -14,14 -13,6 C-18,4 -17,-4 -13,-6 C-14,-13 -9,-20 0,-20 Z" fill="none" stroke="#fff3c8" stroke-opacity=".6" stroke-width=".6" transform="scale(.78)"/>
+    <circle cy="-2" r="3.4" fill="#3a2010"/><path d="M-2,0 L2,0 L3,10 L-3,10 Z" fill="#3a2010"/>
+  </g>
+  <!-- corner mounts -->
+  <use href="#cCorner" transform="translate(41,101)"/><use href="#cCorner" transform="translate(259,101) scale(-1,1)"/>
+  <use href="#cCorner" transform="translate(41,169) scale(1,-1)"/><use href="#cCorner" transform="translate(259,169) scale(-1,-1)"/>
+  <!-- rim moulding -->
+  <path d="M36,96 L264,96 L262,102 L38,102 Z" fill="url(#cGold)" stroke="#7a571d" stroke-width=".5"/>
+  <!-- closed, domed lid -->
+  <g class="lid-closed">
+    <path d="M36,96 L36,80 C36,58 90,46 150,46 C210,46 264,58 264,80 L264,96 Z" fill="url(#cWoodL)"/>
+    <path d="M36,96 L36,80 C36,58 90,46 150,46 C210,46 264,58 264,80 L264,96 Z" fill="url(#cGrain)"/>
+    <path d="M36,96 L36,80 C36,58 90,46 150,46 C210,46 264,58 264,80 L264,96 Z" fill="none" stroke="#3d2210" stroke-opacity=".55"/>
+    <path d="M42,92 L42,80 C42,62 92,52 150,52 C208,52 258,62 258,80 L258,92 Z" fill="none" stroke="url(#cGold)" stroke-width="1.2"/>
+    <path d="M36,80 C36,58 90,46 150,46 C210,46 264,58 264,80" fill="none" stroke="#ffe7b0" stroke-opacity=".35" stroke-width="1.2" transform="translate(0,1.5)"/>
+    <ellipse cx="150" cy="74" rx="27" ry="13" fill="#5a331a" stroke="url(#cGold)" stroke-width="1.5"/>
+    <ellipse cx="150" cy="74" rx="23" ry="10" fill="none" stroke="url(#cGold)" stroke-width=".6"/>
+    <text x="150" y="78" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="11" letter-spacing="1.5" fill="url(#cGold)">MMXXV</text>
+    <use href="#cOrn" transform="translate(92,76) scale(1.2) rotate(90)"/><use href="#cOrn" transform="translate(208,76) scale(1.2) rotate(-90)"/>
+    <path d="M150,46 C146,40 154,40 150,46 Z" fill="url(#cGold)"/>
+    <path d="M136,49 C136,38 164,38 164,49" fill="none" stroke="url(#cGold)" stroke-width="2.4" stroke-linecap="round"/>
+    <use href="#cCorner" transform="translate(37,95) scale(1,-1)"/><use href="#cCorner" transform="translate(263,95) scale(-1,-1)"/>
+    <g transform="translate(150,96)"><path d="M-6,0 L6,0 L4,10 C2,13 -2,13 -4,10 Z" fill="url(#cGold)" stroke="#7a571d" stroke-width=".5"/></g>
+  </g>
+</svg><button class="chest-btn" type="button" aria-expanded="false" aria-controls="archScroll"><span class="sr"><span data-l="ja">アーカイブを開く</span><span data-l="en">Open the archive</span><span data-l="zh-Hant">打開歷屆回顧</span><span data-l="zh-Hans">打开历届回顾</span></span></button></div>
+  <span class="chest-hint"><span class="t-open"><span data-l="ja">開く</span><span data-l="en">Open</span><span data-l="zh-Hant">打開</span><span data-l="zh-Hans">打开</span></span><span class="t-close"><span data-l="ja">閉じる</span><span data-l="en">Close</span><span data-l="zh-Hant">收起</span><span data-l="zh-Hans">收起</span></span></span>
+</div>
 </section>
+<script src="js/archive-chest.js?v=1" defer></script>
 
 <footer class="site-footer">
   <p class="footer-brand"><span data-l="ja">文化映像賞</span><span data-l="en">Cultural Film Awards</span><span data-l="zh-Hant">文化影像獎</span><span data-l="zh-Hans">文化影像奖</span> &nbsp;·&nbsp; <span class="en">CFA</span></p>
