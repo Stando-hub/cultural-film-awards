@@ -548,6 +548,10 @@ const T = {
   eErr_voting_open: L('投票期間中は決定できません。', '投票期間內不能決定。', '投票期间内不能决定。', 'You can decide only after voting closes.'),
   eErr_no_advisor: L('顧問がまだ指定されていません。委員長が指定してください。', '尚未指定顧問，請主席指定。', '尚未指定顾问，请主席指定。', 'No advisor has been chosen yet. The chair must choose one.'),
   eErr_locked: L('資格確認は締め切られました。', '資格確認已結束。', '资格确认已结束。', 'The eligibility check is closed.'),
+  hRole: L('職位', '職位', '职位', 'Title'), roleNone: L('（未設定）', '（未設定）', '（未设定）', '(not set)'), role2: L('兼任', '兼任', '兼任', 'Also'),
+  eAdvisorHint: L('顧問は未指定です。「審査員」タブで「最高顧問」を選んでください。', '尚未指定顧問，請在「評審名單」分頁選出「最高顧問」。', '尚未指定顾问，请在“评审名单”分页选出“最高顾问”。', 'No advisor yet. Give someone the title “Chief Advisor” in the Jurors tab.'),
+  eIsObserver: L('オブザーバーは提案・投票できません', '觀察員不參與提議與投票', '观察员不参与提议与投票', 'Observers do not propose or vote'),
+  eErr_is_observer: L('オブザーバーは提案・投票できません。', '觀察員不參與提議與投票。', '观察员不参与提议与投票。', 'Observers do not propose or vote.'),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
 };
 // Chinese uses 提名 (nominate), not 推薦／推荐 (recommend); Japanese keeps 推薦.
@@ -562,6 +566,15 @@ const CATN = {
 };
 const CATS = CATN.ja;  // CSV keeps Japanese names
 const catName = c => CATN[LANG][c - 1];
+const ROLE = {
+  supreme_advisor: L('最高顧問', '最高顧問', '最高顾问', 'Chief Advisor'), president: L('会長（代表）', '會長（代表）', '会长（代表）', 'President'),
+  standing_advisor: L('常任顧問', '常任顧問', '常任顾问', 'Standing Advisor'), secretary_general: L('事務総長', '事務總長', '事务总长', 'Secretary-General'),
+  ethics_chair: L('倫理審査会長', '倫理審查會長', '伦理审查会长', 'Ethics Review Chair'), secretariat_head: L('事務局長', '事務局長', '事务局长', 'Head of Secretariat'),
+  secretariat_acting: L('事務局長代行', '事務局長代行', '事务局长代行', 'Acting Head of Secretariat'), juror: L('審査委員', '評審委員', '评审委员', 'Juror'),
+  observer: L('オブザーバー（投票なし）', '觀察員（不投票）', '观察员（不投票）', 'Observer (no vote)') };
+const roleName = r => r && ROLE[r] ? (ROLE[r][LANG] || ROLE[r].en) : '';
+const roleSel = (email, key, val) => `<select class="role-sel" data-email="${esc(email)}" data-key="${key}"><option value="">${key === 'role2' ? '— ' + t('role2') + ' —' : t('roleNone')}</option>${Object.keys(ROLE).map(r => `<option value="${r}" ${r === val ? 'selected' : ''}>${esc(roleName(r))}</option>`).join('')}</select>`;
+
 const GENRE = { 'アニメ': L('アニメ', '動畫', '动画', 'Animation'), 'ドキュメンタリー': L('ドキュメンタリー', '紀錄片', '纪录片', 'Documentary'),
   'ライブ・音楽': L('ライブ・音楽', '演唱會・音樂', '演唱会・音乐', 'Music & live'), 'ホラー': L('ホラー', '恐怖', '恐怖', 'Horror'),
   'アクション': L('アクション', '動作', '动作', 'Action'), 'サスペンス・ミステリー': L('サスペンス・ミステリー', '懸疑・推理', '悬疑・推理', 'Thriller & mystery'),
@@ -813,9 +826,9 @@ function render() {
   };
   const done = js.filter(j => j.submitted || j.letter).length + lo.length, totalJ = js.length + lo.length;
   document.getElementById('jurors').innerHTML = `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
-    `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
-    js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
-    lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
+    `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hRole')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
+    js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td class="rolec">${d.admin ? roleSel(j.email, 'role', j.role) + roleSel(j.email, 'role2', j.role2) : esc([roleName(j.role), roleName(j.role2)].filter(Boolean).join('・'))}</td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
+    lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
     `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>`;
     js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
@@ -885,13 +898,14 @@ function renderElig() {
     if (r && r.status === 'voting') {
       if (!open) return r.iDecide ? btn('decide_yes', t('eDecideYes'), 'warn') + btn('decide_no', t('eDecideNo'), 'ok')
         : `<span class="wait">${tt(T.eWaitDecider(r.decider === 'advisor' ? t('eAdvisor') : t('eChair')))}</span>`;
+      if (d.iAmObserver) return `<span class="wait">${t('eIsObserver')}</span>`;
       if (r.iAmNominator) return `<span class="wait">${t('eIsNominator')}</span>`;
       if (r.mine) return `<span class="wait">${t('eIsProposer')}</span>${btn('withdraw', t('eWithdraw'))}`;
       return (r.myVote ? `<span class="wait">${t('eMyVote')}: ${r.myVote === 'yes' ? t('eYes') : t('eNo')}</span>` : '') +
         btn('yes', t('eVoteYes'), 'warn') + btn('no', t('eVoteNo'), 'ok');
     }
     if (r && ['disqualified', 'kept'].includes(r.status)) return '';
-    if (!open) return '';
+    if (!open || d.iAmObserver) return '';
     return btn('propose', t('ePropose'), 'warn') + (!e.rel && !(r && r.status === 'ok') ? btn('ok', t('eFine'), 'ok') : '');
   };
   const voting = films.filter(e => e.row && e.row.status === 'voting');
@@ -900,8 +914,7 @@ function renderElig() {
   const sec = (title, list, cls, extra) => `<h3 class="el-h">${title} <span class="n">${list.length}</span></h3>${extra || ''}` +
     (list.length ? list.map(e => eRow(e, e.row && e.row.status === 'disqualified' ? 'dq' : cls, actsFor(e), e.row && e.row.status !== 'ok' ? eWhy(e.row) : '')).join('') : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
   const intro = T.eIntro2(d.period.from, d.period.to, jst(d.voteEnd), jst(d.lock));
-  const adv = d.admin ? `<div class="el-adv">${t('eAdvisorPick')} <select id="eAdv"><option value="">—</option>${(d.jurorsForAdvisor || []).map(j => `<option value="${esc(j.email)}" ${j.email === d.advisor ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}</select></div>`
-    : `<div class="el-adv">${t('eAdvisor')}: <b>${esc(d.advisorName || '—')}</b></div>`;
+  const adv = d.advisorName ? `<div class="el-adv">${t('eAdvisor')}: <b>${esc(d.advisorName)}</b>（${esc(roleName('supreme_advisor'))}）</div>` : `<div class="el-adv">${t('eAdvisorHint')}</div>`;
   const log = d.eligLog || [];
   box.innerHTML = `<div class="el-intro">${tt(intro)}</div>${adv}` + (locked ? `<div class="el-closed">${t('eLocked')}</div>` : !open ? `<div class="el-closed">${t('eVoteClosed')}</div>` : '') +
     sec(t('eOpen'), voting, 'prop') +
@@ -909,7 +922,7 @@ function renderElig() {
     sec(t('eDone2'), done, 'kept') +
     `<h3 class="el-h">${t('eAll')} <span class="n">${films.length}</span></h3><table class="el-all"><thead><tr><th>${t('hFilm')}</th><th>${t('eNoms')}</th><th>${t('eRel')}</th><th>${t('eStatus')}</th><th></th></tr></thead><tbody>` +
     films.map(e => `<tr data-title="${esc(e.title)}"><td><div class="t-jp">${esc(e.title)}</div><div class="t-orig">${esc(e.orig)}</div></td><td style="font-size:12px">${e.nominators.map(esc).join('<br>')}</td><td>${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}</td>
-      <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${open && (!e.row || e.row.status === 'ok') ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
+      <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${open && !d.iAmObserver && (!e.row || e.row.status === 'ok') ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
     `<h3 class="el-h">${t('eLog')} <span class="n">${log.length}</span></h3>` + (log.length ? `<table class="el-log"><thead><tr><th>${t('hDate')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th></th><th>${t('hComment')}</th></tr></thead><tbody>` +
       log.map(x => `<tr><td style="white-space:nowrap">${esc(jst(x.at))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(T['eA_' + x.action] ? t('eA_' + x.action) : x.action)}</td><td class="reason">${esc(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
   if (EFORM) { const ta = box.querySelector('.el-form textarea'); if (ta) ta.focus(); }
@@ -923,7 +936,17 @@ async function eligSend(body) {
 const eErr = m => { const k = 'eErr_' + m; return T[k] ? t(k) : m; };
 async function eReload() { EFORM = null; await load(); showTab('elig'); }
 document.addEventListener('change', async e => {
-  if (e.target.id === 'eAdv') { try { await eligSend({ op: 'advisor', email: e.target.value }); await eReload(); } catch (err) { alert(eErr(err.message)); } return; }
+  if (e.target.classList.contains('role-sel')) {
+    const em = e.target.dataset.email, sels = document.querySelectorAll(`.role-sel[data-email="${CSS.escape(em)}"]`);
+    const body = { action: 'role', email: em }; sels.forEach(x => { body[x.dataset.key] = x.value; });
+    e.target.disabled = true;
+    try {
+      const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'http');
+      await load(); showTab('jurors');
+    } catch (err) { e.target.disabled = false; alert(err.message); }
+    return;
+  }
   if (!e.target.matches('#elig input[name=ek]')) return;
   const other = e.target.value === 'other', l = document.getElementById('eNoteL'); if (l) l.textContent = t(other ? 'eNoteOther' : 'eNote');
   const dt = document.getElementById('eDate'); if (dt) dt.disabled = other;

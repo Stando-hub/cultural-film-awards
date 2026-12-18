@@ -23,6 +23,7 @@ export async function ensureElig(env) {
       action TEXT NOT NULL, who_email TEXT, who_name TEXT, note TEXT, at TEXT NOT NULL)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS elig_votes (k TEXT NOT NULL, email TEXT NOT NULL, name TEXT, vote TEXT NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY (k, email))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS elig_config (key TEXT PRIMARY KEY, value TEXT)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS juror_roles (email TEXT PRIMARY KEY, role TEXT, role2 TEXT, updated_at TEXT)`),
   ]);
 }
 
@@ -51,18 +52,37 @@ async function nominatorsOf(env, k, jurors) {
   return out;
 }
 
+export const ROLES = ['supreme_advisor', 'president', 'standing_advisor', 'secretary_general', 'ethics_chair', 'secretariat_head', 'secretariat_acting', 'juror', 'observer'];
+const isObserver = j => j.role === 'observer' && (!j.role2 || j.role2 === 'observer');
 async function jurorList(env) {
-  return (await env.DB.prepare('SELECT j.email, COALESCE(g.name, j.name) AS name FROM jurors j LEFT JOIN judges g ON g.email = j.email').all()).results || [];
+  return (await env.DB.prepare('SELECT j.email, COALESCE(g.name, j.name) AS name, r.role, r.role2 FROM jurors j LEFT JOIN judges g ON g.email = j.email LEFT JOIN juror_roles r ON r.email = j.email').all()).results || [];
 }
+// the advisor is the juror the chair has given the title 最高顧問 (chief advisor)
 export async function getAdvisor(env) {
-  try { const r = await env.DB.prepare("SELECT value FROM elig_config WHERE key = 'advisor'").first(); return r ? r.value : null; } catch (e) { return null; }
+  try {
+    const r = await env.DB.prepare("SELECT email FROM juror_roles WHERE role = 'supreme_advisor' OR role2 = 'supreme_advisor' ORDER BY updated_at LIMIT 1").first();
+    return r ? r.email : null;
+  } catch (e) { return null; }
+}
+// the chair sets a juror's title (main and second); logged
+export async function setRole(env, user, admin, body) {
+  await ensureElig(env);
+  if (!admin || user !== admin) return { error: 'not_allowed' };
+  const email = String(body.email || '').trim().slice(0, 200);
+  const jurors = await jurorList(env);
+  if (!jurors.some(j => j.email === email)) return { error: 'not_found' };
+  const ok = v => (ROLES.includes(v) ? v : null);
+  const role = ok(body.role), role2 = ok(body.role2);
+  await env.DB.prepare('INSERT INTO juror_roles (email, role, role2, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET role = excluded.role, role2 = excluded.role2, updated_at = excluded.updated_at')
+    .bind(email, role, role2, new Date().toISOString()).run();
+  return { ok: true };
 }
 
 // the state of one proposal: votes, who may vote, how many are needed, who decides after voting closes
 async function stateOf(env, row, jurors, admin, advisor) {
   const noms = await nominatorsOf(env, row.k, jurors);
   const nomEmails = new Set(noms.map(n => n.email).filter(Boolean));
-  const voters = jurors.filter(j => !nomEmails.has(j.email));
+  const voters = jurors.filter(j => !nomEmails.has(j.email) && !isObserver(j));
   const votes = ((await env.DB.prepare('SELECT email, name, vote, note, at FROM elig_votes WHERE k = ? ORDER BY at').bind(row.k).all()).results || [])
     .filter(v => !nomEmails.has(v.email) && voters.some(j => j.email === v.email));
   const yes = votes.filter(v => v.vote === 'yes').length, no = votes.filter(v => v.vote === 'no').length;
@@ -92,8 +112,8 @@ export async function eligView(env, user, admin) {
       needsDecision: !votingOpen });
   }
   const advisorName = advisor ? ((jurors.find(j => j.email === advisor) || {}).name || advisor) : null;
-  return { elig: out, voteEnd: VOTE_END, lock: LOCK, votingOpen, locked, advisor: admin === user ? advisor : undefined, advisorName,
-    jurorsForAdvisor: admin === user ? jurors.filter(j => j.email !== admin).map(j => ({ email: j.email, name: j.name || j.email })) : undefined };
+  const me = jurors.find(j => j.email === user);
+  return { elig: out, voteEnd: VOTE_END, lock: LOCK, votingOpen, locked, advisorName, iAmObserver: !!(me && isObserver(me)) };
 }
 
 // body: { action: 'elig', op, title, kind?, release?, note?, vote?, email? }
@@ -108,18 +128,6 @@ export async function eligAction(env, user, admin, body) {
   const myName = (me && me.name) || user;
   const note = String(body.note ?? '').replace(/\u0000/g, '').trim().slice(0, 1000);
 
-  if (op === 'advisor') {          // the chair chooses the advisor
-    if (!isAdmin) return { error: 'not_allowed' };
-    const email = clean(body.email, 200);
-    if (email && !jurors.some(j => j.email === email)) return { error: 'not_found' };
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO elig_config (key, value) VALUES ('advisor', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(email || null),
-      env.DB.prepare('INSERT INTO elig_log (k, title, action, who_email, who_name, note, at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .bind('-', '—', 'advisor', user, myName, email ? ((jurors.find(j => j.email === email) || {}).name || email) : '—', now),
-    ]);
-    return { ok: true, changed: false };
-  }
-
   const title = clean(body.title, 200), k = nk(title);
   if (!k) return { error: 'no_title' };
   const row = await env.DB.prepare('SELECT * FROM elig WHERE k = ?').bind(k).first();
@@ -127,6 +135,7 @@ export async function eligAction(env, user, admin, body) {
     .bind(k, title, action, user, myName, n || null, now);
   const votingOpen = t <= Date.parse(VOTE_END);
 
+  if ((op === 'propose' || op === 'vote') && me && isObserver(me)) return { error: 'is_observer' };
   if (op === 'propose') {
     if (!votingOpen) return { error: 'voting_closed' };
     if (row && ['voting', 'disqualified'].includes(row.status)) return { error: 'exists' };

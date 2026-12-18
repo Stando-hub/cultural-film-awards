@@ -31,7 +31,7 @@ async function verifyAccess(request, env) {
   return payload.email || payload.sub || 'judge';
 }
 
-import { ensureElig, eligAction, eligView, PERIOD } from '../_lib/elig.js';
+import { ensureElig, eligAction, eligView, setRole, PERIOD } from '../_lib/elig.js';
 
 // Nominations close at this moment (Japan time). After it, new nominations and withdrawals are refused.
 const NOMINATION_DEADLINE = '2026-12-20T23:59:59+09:00';
@@ -75,7 +75,8 @@ export async function onRequestGet({ request, env }) {
     env.DB.prepare('SELECT json, name, updated_at FROM drafts WHERE email = ?').bind(user).first(),
   ]);
   const isAdmin = user === env.JURY_ADMIN;
-  const jurors = await all('SELECT j.email, COALESCE(g.name, j.name) AS name, j.registered_at, j.via FROM jurors j LEFT JOIN judges g ON g.email = j.email ORDER BY j.registered_at');
+  await ensureElig(env);
+  const jurors = await all('SELECT j.email, COALESCE(g.name, j.name) AS name, j.registered_at, j.via, r.role, r.role2 FROM jurors j LEFT JOIN judges g ON g.email = j.email LEFT JOIN juror_roles r ON r.email = j.email ORDER BY j.registered_at');
   // Submission status for every juror (web form), plus letter nominators (letters arrived before the jury page existed)
   const [subs, drafts] = await Promise.all([
     all('SELECT email, COUNT(*) AS n, MAX(created_at) AS last FROM entries WHERE deleted_at IS NULL GROUP BY email'),
@@ -96,7 +97,7 @@ export async function onRequestGet({ request, env }) {
     const s = subBy.get(j.email), k = key(j.name);
     const lk = k ? [...letterBy.keys()].find(x => x === k || (x.length >= 3 && k.length >= 3 && (k.includes(x) || x.includes(k)))) : null;
     const lt = lk ? letterBy.get(lk) : null; if (lt) matched.add(lk);
-    const row = { name: j.name || '—', registered_at: j.registered_at, submitted: s ? s.n : 0, last: s ? s.last : null,
+    const row = { name: j.name || '—', role: j.role || null, role2: j.role2 || null, registered_at: j.registered_at, submitted: s ? s.n : 0, last: s ? s.last : null,
       draft: draftBy.get(j.email) || 0, letter: lt ? { films: lt.films, last: lt.last } : null };
     return isAdmin ? { ...row, email: j.email, via: j.via } : row;
   });
@@ -176,6 +177,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await env.DB.prepare('INSERT INTO drafts (email, json, name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET json = excluded.json, name = excluded.name, updated_at = excluded.updated_at')
       .bind(user, JSON.stringify(items), clean(body.name, 60), now).run();
     return json({ ok: true, saved: items.length, updated_at: now });
+  }
+
+  // the chair sets a juror's title
+  if (body.action === 'role') {
+    const r = await setRole(env, user, env.JURY_ADMIN, body);
+    return r.error ? json(r, 400) : json(r);
   }
 
   // eligibility check (open after the nomination deadline too)
