@@ -290,6 +290,15 @@
   .el-st.s-flag { color: #8a6a1e; border-color: #e3d2a4; background: #fbf6e8; }
   table.el-all td, table.el-all th { font-size: 13px; }
   .el-log td { font-size: 12.5px; }
+ .el-adv { font-size: 13px; margin: -6px 0 14px; } .el-adv select { font: inherit; padding: 3px 6px; margin-left: 6px; }
+  .el-closed { background: #fbf1ec; border: 1px solid #e2bfae; color: #8a3a2a; padding: 8px 12px; margin: 0 0 14px; font-size: 13px; }
+  .el-tally { margin-top: 8px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .el-tally span { color: #8a8478; font-size: 12px; } .el-tally i { flex-basis: 100%; height: 5px; background: #ece5d6; display: block; }
+  .el-tally i u { display: block; height: 100%; background: #b5562f; }
+  .el-votes { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; }
+  .el-votes span { padding: 1px 8px; border: 1px solid #e2d9c7; background: #fff; } .el-votes .yes { color: #8a3a2a; } .el-votes .no { color: #1d5a2e; }
+  .el-row.kept { border-left: 4px solid #6c9a6a; }
+  .el-st.s-voting { color: #b5562f; border-color: #e2bfae; background: #fbf1ec; }
 </style>
 </head>
 <body>
@@ -506,6 +515,39 @@ const T = {
   eErr_date_in_period: L('この日付は対象期間内です。', '這個日期在提名期間內。', '这个日期在提名期间内。', 'That date is inside the eligibility period.'),
   eErr_exists: L('この作品はすでに審議中または確定済みです。', '這部作品已在審議中或已確定。', '这部作品已在审议中或已确定。', 'This film is already under review or decided.'),
   eErr_not_allowed: L('この操作はできません。', '無法進行此操作。', '无法进行此操作。', 'You can’t do this.'),
+  eIntro2: (a, b, v, z) => L(`<b>対象期間：日本公開日 ${a} 〜 ${b}</b><ol><li>期間外の作品は、審査員の一人が理由を書いて「対象外を提案」します。提案は「賛成」1票として数えます。その作品の推薦者は提案も投票もできません。</li><li>他の審査員が「賛成（対象外）」または「反対（対象のまま）」に投票します。投票できる審査員（登録審査員から推薦者を除く）の<b>過半数</b>が賛成すると対象外に確定します。</li><li>投票締切：<b>${v}</b>。それまでに決まらなかった提案は、締切後 ${z} までに委員長が決定します（委員長が推薦者または提案者の場合は顧問が決定）。</li><li>対象外の作品は公開ページで灰色表示になり「対象外」と理由が表示されます（番号は変わりません）。すべての操作は下の記録に残ります。</li></ol>`,
+    `<b>提名期間：日本上映日 ${a} 至 ${b}</b><ol><li>不在期間內的作品，由一位評審填寫理由後「提議取消資格」，提議本身算作一票「贊成」。該片的提名人不能提議，也不能投票。</li><li>其他評審投「贊成（取消資格）」或「反對（保留資格）」。可投票的評審（已登記評審扣除提名人）中<b>超過半數</b>贊成，即確定取消資格。</li><li>投票截止：<b>${v}</b>。截止時仍未有結果的提議，由主席在 ${z} 前決定（主席本身是提名人或提議人時，由顧問決定）。</li><li>被取消資格的作品在公開頁面以灰色顯示，並標示「不符合資格」與原因（編號不變）。所有操作都會記錄在下方。</li></ol>`,
+    `<b>提名期间：日本上映日 ${a} 至 ${b}</b><ol><li>不在期间内的作品，由一位评审填写理由后“提议取消资格”，提议本身算作一票“赞成”。该片的提名人不能提议，也不能投票。</li><li>其他评审投“赞成（取消资格）”或“反对（保留资格）”。可投票的评审（已登记评审扣除提名人）中<b>超过半数</b>赞成，即确定取消资格。</li><li>投票截止：<b>${v}</b>。截止时仍未有结果的提议，由主席在 ${z} 前决定（主席本身是提名人或提议人时，由顾问决定）。</li><li>被取消资格的作品在公开页面以灰色显示，并标示“不符合资格”与原因（编号不变）。所有操作都会记录在下方。</li></ol>`,
+    `<b>Eligibility period: Japan release ${a} – ${b}</b><ol><li>For a film outside the period, one juror writes the reason and presses “Propose: not eligible”; the proposal counts as one vote for. The film’s nominators cannot propose or vote.</li><li>Other jurors vote “For (not eligible)” or “Against (keep eligible)”. When <b>more than half</b> of the jurors who may vote (registered jurors minus the nominators) vote for, the film is not eligible.</li><li>Voting closes <b>${v}</b>. Any proposal still open is then decided by the chair before ${z} (by the advisor if the chair nominated the film or made the proposal).</li><li>A film that is not eligible is greyed out on the public page with “Not eligible” and the reason (numbering does not change). Every step is recorded in the log below.</li></ol>`),
+  eNeed: (n, m) => L(`過半数 ${n} 票で確定（投票できる審査員 ${m} 名）`, `需 ${n} 票過半數（可投票評審 ${m} 位）`, `需 ${n} 票过半数（可投票评审 ${m} 位）`, `${n} needed for a majority (${m} jurors may vote)`),
+  eWaitDecider: w => L(`投票締切。${w}の決定を待っています`, `投票已截止，等待${w}決定`, `投票已截止，等待${w}决定`, `Voting closed — waiting for the ${w}`),
+  eChair: L('委員長', '主席', '主席', 'chair'), eAdvisor: L('顧問', '顧問', '顾问', 'Advisor'),
+  eAdvisorPick: L('顧問（委員長が推薦者・提案者の場合に決定する人）:', '顧問（主席為提名人或提議人時負責決定）：', '顾问（主席为提名人或提议人时负责决定）：', 'Advisor (decides when the chair nominated the film or proposed it):'),
+  eNoms: L('推薦者', '提名人', '提名人', 'Nominated by'), eDecidedBy: L('決定', '決定', '决定', 'Decided by'),
+  eYes: L('賛成', '贊成', '赞成', 'For'), eNo: L('反対', '反對', '反对', 'Against'), eProposer: L('提案者', '提議人', '提议人', 'proposer'),
+  eVoteYes: L('賛成（対象外にする）', '贊成（取消資格）', '赞成（取消资格）', 'Vote for (not eligible)'), eVoteNo: L('反対（対象のまま）', '反對（保留資格）', '反对（保留资格）', 'Vote against (keep eligible)'),
+  eMyVote: L('あなたの投票', '您的投票', '您的投票', 'Your vote'),
+  eIsNominator: L('あなたはこの作品の推薦者のため、投票できません', '您是此片的提名人，不參與投票', '您是此片的提名人，不参与投票', 'You nominated this film, so you do not vote'),
+  eIsProposer: L('あなたの提案は賛成1票として数えられています', '您的提議已算作一票贊成', '您的提议已算作一票赞成', 'Your proposal counts as one vote for'),
+  eDecideYes: L('決定：対象外', '決定：取消資格', '决定：取消资格', 'Decide: not eligible'), eDecideNo: L('決定：対象のまま', '決定：保留資格', '决定：保留资格', 'Decide: keep eligible'),
+  eNoteNo: L('反対の理由（必須）', '反對理由（必填）', '反对理由（必填）', 'Why it should stay eligible (required)'),
+  eNoteDecide: L('決定の理由（必須）', '決定理由（必填）', '决定理由（必填）', 'Reason for the decision (required)'),
+  eNoteOk: L('メモ（任意）：例「片単では『〇〇』の表記」', '備註（選填）：例如「片單中寫作〇〇」', '备注（选填）：例如“片单中写作〇〇”', 'Note (optional), e.g. “listed as …”'),
+  eDone2: L('決定済み', '已決定', '已决定', 'Decided'),
+  eVoteClosed: L('投票は締め切られました。未決定の提案は委員長（または顧問）が決定します。', '投票已截止，未決定的提議由主席（或顧問）決定。', '投票已截止，未决定的提议由主席（或顾问）决定。', 'Voting is closed. Open proposals are decided by the chair (or the advisor).'),
+  eLocked: L('資格確認は締め切られました。', '資格確認已結束。', '资格确认已结束。', 'The eligibility check is closed.'),
+  eS_voting: L('投票中', '投票中', '投票中', 'Voting'),
+  eA_vote_yes: L('賛成票', '投贊成', '投赞成', 'voted for'), eA_vote_no: L('反対票', '投反對', '投反对', 'voted against'),
+  eA_vote_disqualify: L('投票で対象外に確定', '投票確定取消資格', '投票确定取消资格', 'vote: not eligible'), eA_vote_keep: L('投票で対象のまま', '投票確定保留資格', '投票确定保留资格', 'vote: stays eligible'),
+  eA_chair_keep: L('委員長：対象のまま', '主席：保留資格', '主席：保留资格', 'chair: eligible'), eA_chair_disqualify: L('委員長：対象外', '主席：取消資格', '主席：取消资格', 'chair: not eligible'),
+  eA_advisor_keep: L('顧問：対象のまま', '顧問：保留資格', '顾问：保留资格', 'advisor: eligible'), eA_advisor_disqualify: L('顧問：対象外', '顧問：取消資格', '顾问：取消资格', 'advisor: not eligible'),
+  eA_advisor: L('顧問を指定', '指定顧問', '指定顾问', 'set the advisor'),
+  eErr_is_nominator: L('あなたはこの作品の推薦者のため、提案・投票できません。', '您是此片的提名人，不能提議或投票。', '您是此片的提名人，不能提议或投票。', 'You nominated this film, so you cannot propose or vote.'),
+  eErr_is_proposer: L('提案者の票はすでに賛成として数えられています。', '提議人的票已算作贊成。', '提议人的票已算作赞成。', 'Your proposal already counts as a vote for.'),
+  eErr_voting_closed: L('投票は締め切られました。', '投票已截止。', '投票已截止。', 'Voting is closed.'),
+  eErr_voting_open: L('投票期間中は決定できません。', '投票期間內不能決定。', '投票期间内不能决定。', 'You can decide only after voting closes.'),
+  eErr_no_advisor: L('顧問がまだ指定されていません。委員長が指定してください。', '尚未指定顧問，請主席指定。', '尚未指定顾问，请主席指定。', 'No advisor has been chosen yet. The chair must choose one.'),
+  eErr_locked: L('資格確認は締め切られました。', '資格確認已結束。', '资格确认已结束。', 'The eligibility check is closed.'),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
 };
 // Chinese uses 提名 (nominate), not 推薦／推荐 (recommend); Japanese keeps 推薦.
@@ -788,76 +830,88 @@ function render() {
   document.getElementById('app').hidden = false;
 }
 
-/* ---------------- eligibility check ---------------- */
+/* ---------------- eligibility check (vote) ---------------- */
 const ekey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·:：\-–—_'"“”‘’!！?？.,、。()（）［］\[\]〜~]/g, ''); // same key as the server
 const esame = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
-let EFORM = null; // { title, mode: 'propose' | 'keep' | 'confirm' | ... }
+let EFORM = null; // { title, mode: 'propose' | 'no' | 'decide_yes' | 'decide_no' | 'ok' }
+const tt = o => o[LANG] ?? o.en;
+const jst = v => v ? new Date(v).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 function eligFilms() {
   const d = DATA, chk = {}, rows = d.elig || [];
   for (const [k, v] of Object.entries(d.check || {})) chk[ekey(k)] = v;
   return groupFilms(ALL).map(list => {
     const f = list.find(n => !n.form) || list[0];
-    const titles = [...new Set(list.map(n => n.film_jp))], keys = titles.map(ekey);
+    const keys = [...new Set(list.map(n => ekey(n.film_jp)))];
     let rel = null; for (const k of keys) if (chk[k]) { rel = chk[k]; break; }
-    const known = keys.some(k => k in chk);
     const row = rows.find(r => keys.some(k => esame(r.k, k))) || null;
-    const nominators = [...new Set(list.map(n => n.nominator))];
-    return { title: f.film_jp, orig: f.film_orig || '', cats: [...new Set(list.map(n => n.cat_no))].sort(), nominators, rel, known, row };
+    return { title: f.film_jp, orig: f.film_orig || '', cats: [...new Set(list.map(n => n.cat_no))].sort(), nominators: [...new Set(list.map(n => n.nominator))], rel, row };
   });
 }
 function eStatusTag(st) { return `<span class="el-st s-${st}">${esc(t('eS_' + st))}</span>`; }
 function eFormHtml(e) {
   if (!EFORM || EFORM.title !== e.title) return '';
-  const p = DATA.period;
+  const p = DATA.period, btns = `<div class="row"><button type="button" class="go" style="padding:8px 18px;font-size:13px" data-eop="send">${t('eSend')}</button><button type="button" class="mini" data-eop="cancel">${t('eCancel')}</button><span class="msg" id="eMsg"></span></div>`;
   if (EFORM.mode === 'propose') return `<div class="el-form" data-title="${esc(e.title)}">
     <div><b>${t('eKind')}</b></div>
     <label><input type="radio" name="ek" value="date" checked> ${t('eKindDate')}</label>
-    <div class="row" style="padding-left:22px">${t('eDate')} <input type="date" id="eDate" max="2027-12-31"> <small style="color:#8a8478">（${p.from} – ${p.to}）</small></div>
+    <div class="row" style="padding-left:22px">${t('eDate')} <input type="date" id="eDate"> <small style="color:#8a8478">（${p.from} – ${p.to}）</small></div>
     <label><input type="radio" name="ek" value="other"> ${t('eKindOther')}</label>
-    <label for="eNote" id="eNoteL" style="margin-top:4px">${t('eNote')}</label><textarea id="eNote" maxlength="1000"></textarea>
-    <div class="row"><button type="button" class="go" style="padding:8px 18px;font-size:13px" data-eop="send">${t('eSend')}</button><button type="button" class="mini" data-eop="cancel">${t('eCancel')}</button><span class="msg" id="eMsg"></span></div></div>`;
-  return `<div class="el-form" data-title="${esc(e.title)}"><label for="eNote">${EFORM.mode === 'keep' ? t('eNoteKeep') : ''}</label>
-    <textarea id="eNote" maxlength="1000" placeholder="${EFORM.mode === 'keep' ? '' : '…'}"></textarea>
-    <div class="row"><button type="button" class="go" style="padding:8px 18px;font-size:13px" data-eop="send">${t('eSend')}</button><button type="button" class="mini" data-eop="cancel">${t('eCancel')}</button><span class="msg" id="eMsg"></span></div></div>`;
+    <label for="eNote" id="eNoteL" style="margin-top:4px">${t('eNote')}</label><textarea id="eNote" maxlength="1000"></textarea>${btns}</div>`;
+  const lab = { no: t('eNoteNo'), decide_yes: t('eNoteDecide'), decide_no: t('eNoteDecide'), ok: t('eNoteOk') }[EFORM.mode];
+  return `<div class="el-form" data-title="${esc(e.title)}"><label for="eNote">${lab}</label><textarea id="eNote" maxlength="1000"></textarea>${btns}</div>`;
 }
 function eRow(e, cls, acts, extra) {
-  const sub = `${e.cats.map(c => `${cno(c)} ${esc(catName(c))}`).join('　')}<br>${e.nominators.map(esc).join('・')} · ${t('eRel')}: ${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}`;
+  const sub = `${e.cats.map(c => `${cno(c)} ${esc(catName(c))}`).join('　')}<br>${t('eNoms')}: <b>${e.nominators.map(esc).join('・')}</b> · ${t('eRel')}: ${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}`;
   return `<div class="el-row ${cls}" data-title="${esc(e.title)}"><div><div class="t-jp">${esc(e.title)}${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</div>${e.orig ? `<div class="t-orig">${esc(e.orig)}</div>` : ''}<div class="sub">${sub}</div>${extra || ''}</div>
     <div class="acts">${acts}</div>${eFormHtml(e)}</div>`;
 }
 function eWhy(r) {
-  const who = (n, at) => `${esc(n)} · ${esc((at || '').slice(0, 16).replace('T', ' '))}`;
-  let h = `<div class="why">${r.kind === 'date' ? `${t('eKindDate')}：<b>${esc(r.release)}</b><br>` : ''}${esc(r.note || '')}<div class="sub">${t('eBy')}: ${who(r.proposed_name, r.proposed_at)}`;
-  if (r.second_name) h += `　${r.status === 'disputed' ? t('eDisputedBy') : t('eSecond')}: ${who(r.second_name, r.second_at)}`;
-  return h + '</div></div>';
+  let h = `<div class="why">${r.kind === 'date' ? `${t('eKindDate')}：<b>${esc(r.release)}</b><br>` : ''}${esc(r.note || '')}<div class="sub">${t('eBy')}: ${esc(r.proposed_name)} · ${esc(jst(r.proposed_at))}`;
+  if (r.second_name && r.status !== 'voting') h += `　${t('eDecidedBy')}: ${esc(r.second_name)}`;
+  h += '</div>';
+  if (r.status === 'voting') {
+    const pct = Math.min(100, Math.round(r.yes / Math.max(1, r.need) * 100));
+    h += `<div class="el-tally"><b>${t('eYes')} ${r.yes}</b> · ${t('eNo')} ${r.no} <span>${tt(T.eNeed(r.need, r.eligible))}</span><i><u style="width:${pct}%"></u></i></div>`;
+    h += `<div class="el-votes">${(r.votes || []).map(v => `<span class="${v.vote}">${v.vote === 'yes' ? '✓' : '✗'} ${esc(v.name)}${v.proposer ? `（${t('eProposer')}）` : ''}${v.note ? `：${esc(v.note)}` : ''}</span>`).join('')}</div>`;
+  }
+  return h + '</div>';
 }
 function renderElig() {
   const box = document.getElementById('elig'); if (!box || !DATA || !DATA.period) return;
-  const d = DATA, films = eligFilms(), admin = !!d.admin;
+  const d = DATA, films = eligFilms(), open = d.votingOpen, locked = d.locked;
   const btn = (op, label, cls) => `<button type="button" class="mini ${cls || ''}" data-eop="${op}">${label}</button>`;
-  const flagged = films.filter(e => !e.rel && (!e.row || !['ok', 'kept', 'proposed', 'disputed', 'disqualified'].includes(e.row.status)));
-  const open = films.filter(e => e.row && ['proposed', 'disputed'].includes(e.row.status));
-  const done = films.filter(e => e.row && e.row.status === 'disqualified');
   const actsFor = e => {
-    const r = e.row;
-    if (r && r.status === 'proposed') return r.mine ? `<span class="wait">${t('eWaitOther')}</span>${btn('withdraw', t('eWithdraw'))}` : btn('confirm', t('eConfirm'), 'warn') + btn('keep', t('eKeep'), 'ok');
-    if (r && r.status === 'disputed') return admin ? btn('chairdq', t('eChairDq'), 'warn') + btn('chairkeep', t('eChairKeep'), 'ok') : `<span class="wait">${t('eWaitChair')}</span>`;
-    if (r && r.status === 'disqualified') return admin ? btn('restore', t('eRestore')) : '';
-    return btn('propose', t('ePropose'), 'warn') + (!e.rel && !(r && ['ok', 'kept'].includes(r.status)) ? btn('ok', t('eFine'), 'ok') : '');
+    const r = e.row; if (locked) return '';
+    if (r && r.status === 'voting') {
+      if (!open) return r.iDecide ? btn('decide_yes', t('eDecideYes'), 'warn') + btn('decide_no', t('eDecideNo'), 'ok')
+        : `<span class="wait">${tt(T.eWaitDecider(r.decider === 'advisor' ? t('eAdvisor') : t('eChair')))}</span>`;
+      if (r.iAmNominator) return `<span class="wait">${t('eIsNominator')}</span>`;
+      if (r.mine) return `<span class="wait">${t('eIsProposer')}</span>${btn('withdraw', t('eWithdraw'))}`;
+      return (r.myVote ? `<span class="wait">${t('eMyVote')}: ${r.myVote === 'yes' ? t('eYes') : t('eNo')}</span>` : '') +
+        btn('yes', t('eVoteYes'), 'warn') + btn('no', t('eVoteNo'), 'ok');
+    }
+    if (r && ['disqualified', 'kept'].includes(r.status)) return '';
+    if (!open) return '';
+    return btn('propose', t('ePropose'), 'warn') + (!e.rel && !(r && r.status === 'ok') ? btn('ok', t('eFine'), 'ok') : '');
   };
+  const voting = films.filter(e => e.row && e.row.status === 'voting');
+  const flagged = films.filter(e => !e.rel && !e.row);
+  const done = films.filter(e => e.row && ['disqualified', 'kept'].includes(e.row.status));
   const sec = (title, list, cls, extra) => `<h3 class="el-h">${title} <span class="n">${list.length}</span></h3>${extra || ''}` +
-    (list.length ? list.map(e => eRow(e, cls, actsFor(e), e.row && e.row.status !== 'ok' && e.row.status !== 'kept' ? eWhy(e.row) : '')).join('') : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
-  const intro = T.eIntro(d.period.from, d.period.to);
-  const log = (d.eligLog || []);
-  box.innerHTML = `<div class="el-intro">${intro[LANG] || intro.en}</div>` +
-    sec(t('eOpen'), open, 'prop') +
+    (list.length ? list.map(e => eRow(e, e.row && e.row.status === 'disqualified' ? 'dq' : cls, actsFor(e), e.row && e.row.status !== 'ok' ? eWhy(e.row) : '')).join('') : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
+  const intro = T.eIntro2(d.period.from, d.period.to, jst(d.voteEnd), jst(d.lock));
+  const adv = d.admin ? `<div class="el-adv">${t('eAdvisorPick')} <select id="eAdv"><option value="">—</option>${(d.jurorsForAdvisor || []).map(j => `<option value="${esc(j.email)}" ${j.email === d.advisor ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}</select></div>`
+    : `<div class="el-adv">${t('eAdvisor')}: <b>${esc(d.advisorName || '—')}</b></div>`;
+  const log = d.eligLog || [];
+  box.innerHTML = `<div class="el-intro">${tt(intro)}</div>${adv}` + (locked ? `<div class="el-closed">${t('eLocked')}</div>` : !open ? `<div class="el-closed">${t('eVoteClosed')}</div>` : '') +
+    sec(t('eOpen'), voting, 'prop') +
     sec(t('eFlag'), flagged, 'flag', `<p class="fl-note">${t('eFlagSub')}</p>`) +
-    sec(t('eDone'), done, 'dq') +
-    `<h3 class="el-h">${t('eAll')} <span class="n">${films.length}</span></h3><table class="el-all"><thead><tr><th>${t('hFilm')}</th><th>${t('eRel')}</th><th>${t('eStatus')}</th><th></th></tr></thead><tbody>` +
-    films.map(e => `<tr data-title="${esc(e.title)}"><td><div class="t-jp">${esc(e.title)}</div><div class="t-orig">${esc(e.orig)}</div></td><td>${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}</td>
-      <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${!e.row || ['ok', 'kept'].includes(e.row.status) ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
+    sec(t('eDone2'), done, 'kept') +
+    `<h3 class="el-h">${t('eAll')} <span class="n">${films.length}</span></h3><table class="el-all"><thead><tr><th>${t('hFilm')}</th><th>${t('eNoms')}</th><th>${t('eRel')}</th><th>${t('eStatus')}</th><th></th></tr></thead><tbody>` +
+    films.map(e => `<tr data-title="${esc(e.title)}"><td><div class="t-jp">${esc(e.title)}</div><div class="t-orig">${esc(e.orig)}</div></td><td style="font-size:12px">${e.nominators.map(esc).join('<br>')}</td><td>${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}</td>
+      <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${open && (!e.row || e.row.status === 'ok') ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
     `<h3 class="el-h">${t('eLog')} <span class="n">${log.length}</span></h3>` + (log.length ? `<table class="el-log"><thead><tr><th>${t('hDate')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th></th><th>${t('hComment')}</th></tr></thead><tbody>` +
-      log.map(x => `<tr><td style="white-space:nowrap">${esc((x.at || '').slice(0, 16).replace('T', ' '))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(t('eA_' + x.action))}</td><td class="reason">${esc(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
+      log.map(x => `<tr><td style="white-space:nowrap">${esc(jst(x.at))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(T['eA_' + x.action] ? t('eA_' + x.action) : x.action)}</td><td class="reason">${esc(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
   if (EFORM) { const ta = box.querySelector('.el-form textarea'); if (ta) ta.focus(); }
 }
 async function eligSend(body) {
@@ -866,36 +920,39 @@ async function eligSend(body) {
   if (!r.ok) throw new Error(j.error || 'http');
   return j;
 }
-document.addEventListener('click', async e => {
-  const b = e.target.closest('#elig [data-eop]'); if (!b) return;
-  const op = b.dataset.eop, title = b.closest('[data-title]') && b.closest('[data-title]').dataset.title;
-  if (op === 'cancel') { EFORM = null; renderElig(); return; }
-  if (op === 'propose' || op === 'keep' || op === 'confirm' || op === 'chairdq' || op === 'chairkeep' || op === 'restore' || op === 'ok') {
-    if (op === 'propose' && b.dataset.jump) {           // from the table: open the form on a card at the top
-      const f = eligFilms().find(x => x.title === title);
-      EFORM = { title, mode: 'propose' }; renderElig();
-      const box = document.getElementById('elig'); const card = box.querySelector(`.el-row[data-title="${CSS.escape(title)}"]`);
-      if (!card) { box.insertAdjacentHTML('afterbegin', eRow(f, 'flag', '')); }
-      box.querySelector('.el-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
-    }
-    EFORM = { title, mode: op }; renderElig(); return;
-  }
-  if (op === 'withdraw') { if (!confirm(t('eWithdraw') + '?')) return; try { await eligSend({ op: 'withdraw', title }); await load(); } catch (err) { const k = 'eErr_' + err.message; alert(T[k] ? t(k) : err.message); } return; }
-  if (op === 'send') {
-    const form = b.closest('.el-form'), msg = form.querySelector('#eMsg'), note = form.querySelector('#eNote').value.trim();
-    const body = { title: form.dataset.title, note };
-    const mode = EFORM && EFORM.mode;
-    if (mode === 'propose') { const k = (form.querySelector('input[name=ek]:checked') || {}).value || 'date'; body.op = 'propose'; body.kind = k; if (k === 'date') body.release = form.querySelector('#eDate').value; }
-    else body.op = { keep: 'keep', confirm: 'confirm', chairdq: 'confirm', chairkeep: 'keep', restore: 'restore', ok: 'ok' }[mode];
-    b.disabled = true;
-    try { await eligSend(body); EFORM = null; await load(); TAB = 'elig'; showTab('elig'); }
-    catch (err) { b.disabled = false; const k = 'eErr_' + err.message; msg.textContent = T[k] ? t(k) : err.message; }
-  }
-});
-document.addEventListener('change', e => {
+const eErr = m => { const k = 'eErr_' + m; return T[k] ? t(k) : m; };
+async function eReload() { EFORM = null; await load(); showTab('elig'); }
+document.addEventListener('change', async e => {
+  if (e.target.id === 'eAdv') { try { await eligSend({ op: 'advisor', email: e.target.value }); await eReload(); } catch (err) { alert(eErr(err.message)); } return; }
   if (!e.target.matches('#elig input[name=ek]')) return;
   const other = e.target.value === 'other', l = document.getElementById('eNoteL'); if (l) l.textContent = t(other ? 'eNoteOther' : 'eNote');
   const dt = document.getElementById('eDate'); if (dt) dt.disabled = other;
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#elig [data-eop]'); if (!b) return;
+  const op = b.dataset.eop, holder = b.closest('[data-title]'), title = holder && holder.dataset.title;
+  if (op === 'cancel') { EFORM = null; renderElig(); return; }
+  if (op === 'yes') { if (!confirm(t('eVoteYes') + '?')) return; try { await eligSend({ op: 'vote', vote: 'yes', title }); await eReload(); } catch (err) { alert(eErr(err.message)); } return; }
+  if (op === 'withdraw') { if (!confirm(t('eWithdraw') + '?')) return; try { await eligSend({ op: 'withdraw', title }); await eReload(); } catch (err) { alert(eErr(err.message)); } return; }
+  if (['propose', 'no', 'decide_yes', 'decide_no', 'ok'].includes(op)) {
+    EFORM = { title, mode: op }; renderElig();
+    if (b.dataset.jump) {                       // from the table: show the form on a card at the top
+      const box = document.getElementById('elig');
+      if (!box.querySelector(`.el-row[data-title="${CSS.escape(title)}"]`)) box.querySelector('.el-adv').insertAdjacentHTML('afterend', eRow(eligFilms().find(x => x.title === title), 'flag', ''));
+      box.querySelector('.el-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return;
+  }
+  if (op === 'send') {
+    const form = b.closest('.el-form'), msg = form.querySelector('#eMsg'), note = form.querySelector('#eNote').value.trim();
+    const mode = EFORM && EFORM.mode, body = { title: form.dataset.title, note };
+    if (mode === 'propose') { const k = (form.querySelector('input[name=ek]:checked') || {}).value || 'date'; Object.assign(body, { op: 'propose', kind: k }); if (k === 'date') body.release = form.querySelector('#eDate').value; }
+    else if (mode === 'no') Object.assign(body, { op: 'vote', vote: 'no' });
+    else if (mode === 'decide_yes' || mode === 'decide_no') Object.assign(body, { op: 'decide', vote: mode === 'decide_yes' ? 'yes' : 'no' });
+    else if (mode === 'ok') body.op = 'ok';
+    b.disabled = true;
+    try { await eligSend(body); await eReload(); } catch (err) { b.disabled = false; msg.textContent = eErr(err.message); }
+  }
 });
 
 /* ---------------- deadline ---------------- */

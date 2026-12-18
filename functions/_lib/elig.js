@@ -1,9 +1,18 @@
-// Eligibility check: a film released in Japan outside the award period can be marked "not eligible".
-// One juror proposes it (with a reason); a different juror must confirm. If another juror disagrees,
-// the chair (JURY_ADMIN) decides. Every step is kept in elig_log. Decisions apply to the film in every award.
+// Eligibility check: a film released in Japan outside the award period can be marked "not eligible" by a jury vote.
+// One juror proposes it (with a reason); that proposal counts as one vote for. Every other registered juror may vote,
+// except the film's nominators (conflict of interest). More than half of the eligible voters voting "for" disqualifies the
+// film; once that can no longer happen, it stays eligible. Voting closes at VOTE_END; any proposal still open is then
+// decided by the chair (JURY_ADMIN), or by the advisor when the chair nominated the film or made the proposal.
+// Everything locks at LOCK. Every step is kept in elig_log. Decisions apply to the film in every award.
 import { nk } from './enrich.js';
 
 export const PERIOD = { from: '2025-12-01', to: '2026-11-30' };
+export const VOTE_END = '2026-12-26T20:59:59+09:00';   // three hours before the record closes
+export const LOCK = '2026-12-26T23:59:59+09:00';
+
+const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
+const nameKey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·.\-_]/g, '');
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 export async function ensureElig(env) {
   await env.DB.batch([
@@ -12,10 +21,12 @@ export async function ensureElig(env) {
       second_by TEXT, second_name TEXT, second_at TEXT, decided_at TEXT)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS elig_log (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT NOT NULL, title TEXT,
       action TEXT NOT NULL, who_email TEXT, who_name TEXT, note TEXT, at TEXT NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS elig_votes (k TEXT NOT NULL, email TEXT NOT NULL, name TEXT, vote TEXT NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY (k, email))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS elig_config (key TEXT PRIMARY KEY, value TEXT)`),
   ]);
 }
 
-// films that are finally "not eligible", for the public list (no names)
+// films finally marked "not eligible", for the public list (no names)
 export async function disqualified(env) {
   try {
     await ensureElig(env);
@@ -24,24 +35,103 @@ export async function disqualified(env) {
   } catch (e) { return []; }
 }
 
-const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+// everyone who nominated this film (jury form + recommendation letters), with their juror email when they are registered
+async function nominatorsOf(env, k, jurors) {
+  const out = [];
+  const add = (name, email) => { if (!out.some(o => (email && o.email === email) || (!email && o.name === name))) out.push({ name, email: email || null }); };
+  const ents = (await env.DB.prepare('SELECT e.email, COALESCE(NULLIF(e.name, \'\'), j.name, e.email) AS name, e.film FROM entries e LEFT JOIN judges j ON j.email = e.email WHERE e.deleted_at IS NULL').all()).results || [];
+  for (const e of ents) if (same(nk(e.film), k)) add(e.name, e.email);
+  let lets = [];
+  try { lets = (await env.DB.prepare('SELECT n.film_jp, l.nominator FROM nominations n JOIN letters l ON l.id = n.letter_id').all()).results || []; } catch (e) {}
+  for (const l of lets) if (same(nk(l.film_jp), k)) {
+    const lk = nameKey(l.nominator);
+    const j = jurors.find(x => { const jk = nameKey(x.name); return jk && lk && (jk === lk || (jk.length >= 3 && lk.length >= 3 && (jk.includes(lk) || lk.includes(jk)))); });
+    add(l.nominator, j ? j.email : null);
+  }
+  return out;
+}
 
-// body: { action: 'elig', op, title, kind?, release?, note? }
-export async function eligAction(env, user, isAdmin, body) {
+async function jurorList(env) {
+  return (await env.DB.prepare('SELECT j.email, COALESCE(g.name, j.name) AS name FROM jurors j LEFT JOIN judges g ON g.email = j.email').all()).results || [];
+}
+export async function getAdvisor(env) {
+  try { const r = await env.DB.prepare("SELECT value FROM elig_config WHERE key = 'advisor'").first(); return r ? r.value : null; } catch (e) { return null; }
+}
+
+// the state of one proposal: votes, who may vote, how many are needed, who decides after voting closes
+async function stateOf(env, row, jurors, admin, advisor) {
+  const noms = await nominatorsOf(env, row.k, jurors);
+  const nomEmails = new Set(noms.map(n => n.email).filter(Boolean));
+  const voters = jurors.filter(j => !nomEmails.has(j.email));
+  const votes = ((await env.DB.prepare('SELECT email, name, vote, note, at FROM elig_votes WHERE k = ? ORDER BY at').bind(row.k).all()).results || [])
+    .filter(v => !nomEmails.has(v.email) && voters.some(j => j.email === v.email));
+  const yes = votes.filter(v => v.vote === 'yes').length, no = votes.filter(v => v.vote === 'no').length;
+  const eligible = voters.length, need = Math.floor(eligible / 2) + 1;
+  const chairConflict = !!admin && (nomEmails.has(admin) || row.proposed_by === admin);
+  const decider = chairConflict ? 'advisor' : 'chair';
+  const deciderEmail = chairConflict ? advisor : admin;
+  return { noms, nomEmails, votes, yes, no, eligible, need, decider, deciderEmail };
+}
+
+// one row for the jury page
+export async function eligView(env, user, admin) {
   await ensureElig(env);
+  const jurors = await jurorList(env), advisor = await getAdvisor(env);
+  const rows = (await env.DB.prepare('SELECT * FROM elig').all()).results || [];
+  const now = Date.now(), votingOpen = now <= Date.parse(VOTE_END), locked = now > Date.parse(LOCK);
+  const out = [];
+  for (const r of rows) {
+    const base = { k: r.k, title: r.title, status: r.status, kind: r.kind, release: r.release, note: r.note, proposed_name: r.proposed_name, proposed_at: r.proposed_at,
+      second_name: r.second_name, decided_at: r.decided_at, mine: r.proposed_by === user };
+    if (r.status !== 'voting') { out.push(base); continue; }
+    const s = await stateOf(env, r, jurors, admin, advisor);
+    const mv = s.votes.find(v => v.email === user);
+    out.push({ ...base, noms: s.noms.map(n => n.name), iAmNominator: s.nomEmails.has(user), myVote: mv ? mv.vote : null,
+      votes: s.votes.map(v => ({ name: v.name, vote: v.vote, note: v.note, at: v.at, proposer: v.email === r.proposed_by })),
+      yes: s.yes, no: s.no, eligible: s.eligible, need: s.need, decider: s.decider, iDecide: !!s.deciderEmail && s.deciderEmail === user,
+      needsDecision: !votingOpen });
+  }
+  const advisorName = advisor ? ((jurors.find(j => j.email === advisor) || {}).name || advisor) : null;
+  return { elig: out, voteEnd: VOTE_END, lock: LOCK, votingOpen, locked, advisor: admin === user ? advisor : undefined, advisorName,
+    jurorsForAdvisor: admin === user ? jurors.filter(j => j.email !== admin).map(j => ({ email: j.email, name: j.name || j.email })) : undefined };
+}
+
+// body: { action: 'elig', op, title, kind?, release?, note?, vote?, email? }
+export async function eligAction(env, user, admin, body) {
+  await ensureElig(env);
+  const isAdmin = !!admin && user === admin;
+  const now = new Date().toISOString(), t = Date.now();
+  if (t > Date.parse(LOCK)) return { error: 'locked' };
+  const op = body.op;
+  const jurors = await jurorList(env);
+  const me = jurors.find(j => j.email === user);
+  const myName = (me && me.name) || user;
+  const note = String(body.note ?? '').replace(/\u0000/g, '').trim().slice(0, 1000);
+
+  if (op === 'advisor') {          // the chair chooses the advisor
+    if (!isAdmin) return { error: 'not_allowed' };
+    const email = clean(body.email, 200);
+    if (email && !jurors.some(j => j.email === email)) return { error: 'not_found' };
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO elig_config (key, value) VALUES ('advisor', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(email || null),
+      env.DB.prepare('INSERT INTO elig_log (k, title, action, who_email, who_name, note, at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind('-', '—', 'advisor', user, myName, email ? ((jurors.find(j => j.email === email) || {}).name || email) : '—', now),
+    ]);
+    return { ok: true, changed: false };
+  }
+
   const title = clean(body.title, 200), k = nk(title);
   if (!k) return { error: 'no_title' };
-  const me = await env.DB.prepare('SELECT COALESCE(g.name, j.name) AS name FROM jurors j LEFT JOIN judges g ON g.email = j.email WHERE j.email = ?').bind(user).first();
-  const myName = (me && me.name) || user;
-  const now = new Date().toISOString();
   const row = await env.DB.prepare('SELECT * FROM elig WHERE k = ?').bind(k).first();
-  const note = String(body.note ?? '').replace(/\u0000/g, '').trim().slice(0, 1000);
   const log = (action, n) => env.DB.prepare('INSERT INTO elig_log (k, title, action, who_email, who_name, note, at) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(k, title, action, user, myName, n || null, now);
-  const op = body.op;
+  const votingOpen = t <= Date.parse(VOTE_END);
 
   if (op === 'propose') {
-    if (row && ['proposed', 'disputed', 'disqualified'].includes(row.status)) return { error: 'exists' };
+    if (!votingOpen) return { error: 'voting_closed' };
+    if (row && ['voting', 'disqualified'].includes(row.status)) return { error: 'exists' };
+    const noms = await nominatorsOf(env, k, jurors);
+    if (noms.some(n => n.email === user)) return { error: 'is_nominator' };
     const kind = body.kind === 'other' ? 'other' : 'date';
     const release = kind === 'date' ? clean(body.release, 10) : '';
     if (kind === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(release)) return { error: 'need_date' };
@@ -49,17 +139,19 @@ export async function eligAction(env, user, isAdmin, body) {
     if (!note) return { error: 'need_note' };
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO elig (k, title, status, kind, release, note, proposed_by, proposed_name, proposed_at, second_by, second_name, second_at, decided_at)
-        VALUES (?, ?, 'proposed', ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL)
-        ON CONFLICT(k) DO UPDATE SET title = excluded.title, status = 'proposed', kind = excluded.kind, release = excluded.release, note = excluded.note,
+        VALUES (?, ?, 'voting', ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL)
+        ON CONFLICT(k) DO UPDATE SET title = excluded.title, status = 'voting', kind = excluded.kind, release = excluded.release, note = excluded.note,
           proposed_by = excluded.proposed_by, proposed_name = excluded.proposed_name, proposed_at = excluded.proposed_at,
           second_by = NULL, second_name = NULL, second_at = NULL, decided_at = NULL`).bind(k, title, kind, release || null, note, user, myName, now),
+      env.DB.prepare('DELETE FROM elig_votes WHERE k = ?').bind(k),
+      env.DB.prepare('INSERT INTO elig_votes (k, email, name, vote, note, at) VALUES (?, ?, ?, ?, ?, ?)').bind(k, user, myName, 'yes', null, now), // the proposal counts as a vote for
       log('propose', (release ? release + ' · ' : '') + note),
     ]);
-    return { ok: true, changed: false };
+    return await settle(env, k, title, jurors, admin);
   }
-  // the checking juror can also mark a flagged film as fine (one person is enough to clear a flag; it is logged)
+  // a flagged film checked and found fine (one juror is enough to clear a flag; it is logged)
   if (op === 'ok') {
-    if (row && ['proposed', 'disputed', 'disqualified'].includes(row.status)) return { error: 'exists' };
+    if (row && ['voting', 'disqualified'].includes(row.status)) return { error: 'exists' };
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO elig (k, title, status, note, proposed_by, proposed_name, proposed_at) VALUES (?, ?, 'ok', ?, ?, ?, ?)
         ON CONFLICT(k) DO UPDATE SET status = 'ok', note = excluded.note, proposed_by = excluded.proposed_by, proposed_name = excluded.proposed_name, proposed_at = excluded.proposed_at`)
@@ -70,40 +162,59 @@ export async function eligAction(env, user, isAdmin, body) {
   }
   if (!row) return { error: 'not_found' };
 
-  if (op === 'withdraw') {          // the proposer takes the proposal back before anyone decides
-    if (row.status !== 'proposed' || row.proposed_by !== user) return { error: 'not_allowed' };
-    await env.DB.batch([env.DB.prepare('DELETE FROM elig WHERE k = ?').bind(k), log('withdraw', note)]);
+  if (op === 'withdraw') {          // the proposer takes the proposal back while voting is open
+    if (row.status !== 'voting' || row.proposed_by !== user || !votingOpen) return { error: 'not_allowed' };
+    await env.DB.batch([env.DB.prepare('DELETE FROM elig WHERE k = ?').bind(k), env.DB.prepare('DELETE FROM elig_votes WHERE k = ?').bind(k), log('withdraw', note)]);
     return { ok: true, changed: false };
   }
-  if (op === 'confirm') {           // a second, different juror agrees → not eligible
-    const can = (row.status === 'proposed' && row.proposed_by !== user) || (row.status === 'disputed' && isAdmin);
-    if (!can) return { error: row.proposed_by === user ? 'same_person' : 'not_allowed' };
+  if (op === 'vote') {              // for (yes) or against (no); a vote can be changed until voting closes
+    if (row.status !== 'voting') return { error: 'not_allowed' };
+    if (!votingOpen) return { error: 'voting_closed' };
+    if (row.proposed_by === user) return { error: 'is_proposer' };
+    const noms = await nominatorsOf(env, k, jurors);
+    if (noms.some(n => n.email === user)) return { error: 'is_nominator' };
+    const v = body.vote === 'yes' ? 'yes' : body.vote === 'no' ? 'no' : null;
+    if (!v) return { error: 'bad_vote' };
+    if (v === 'no' && !note) return { error: 'need_note' };
     await env.DB.batch([
-      env.DB.prepare("UPDATE elig SET status = 'disqualified', second_by = ?, second_name = ?, second_at = ?, decided_at = ? WHERE k = ?").bind(user, myName, now, now, k),
-      log(row.status === 'disputed' ? 'chair_disqualify' : 'confirm', note),
+      env.DB.prepare('INSERT INTO elig_votes (k, email, name, vote, note, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(k, email) DO UPDATE SET vote = excluded.vote, note = excluded.note, name = excluded.name, at = excluded.at')
+        .bind(k, user, myName, v, note || null, now),
+      log(v === 'yes' ? 'vote_yes' : 'vote_no', note),
     ]);
-    return { ok: true, changed: true };
+    return await settle(env, k, title, jurors, admin);
   }
-  if (op === 'keep') {              // a different juror disagrees → the chair decides; the chair's "keep" is final
-    if (row.status === 'proposed' && row.proposed_by !== user) {
-      if (isAdmin) {
-        await env.DB.batch([env.DB.prepare("UPDATE elig SET status = 'kept', second_by = ?, second_name = ?, second_at = ?, decided_at = ? WHERE k = ?").bind(user, myName, now, now, k), log('chair_keep', note)]);
-      } else {
-        if (!note) return { error: 'need_note' };
-        await env.DB.batch([env.DB.prepare("UPDATE elig SET status = 'disputed', second_by = ?, second_name = ?, second_at = ? WHERE k = ?").bind(user, myName, now, k), log('dispute', note)]);
-      }
-      return { ok: true, changed: false };
-    }
-    if (row.status === 'disputed' && isAdmin) {
-      await env.DB.batch([env.DB.prepare("UPDATE elig SET status = 'kept', decided_at = ? WHERE k = ?").bind(now, k), log('chair_keep', note)]);
-      return { ok: true, changed: false };
-    }
-    return { error: row.proposed_by === user ? 'same_person' : 'not_allowed' };
-  }
-  if (op === 'restore') {           // only the chair can undo a final decision
-    if (row.status !== 'disqualified' || !isAdmin) return { error: 'not_allowed' };
-    await env.DB.batch([env.DB.prepare("UPDATE elig SET status = 'kept', decided_at = ? WHERE k = ?").bind(now, k), log('restore', note)]);
-    return { ok: true, changed: true };
+  if (op === 'decide') {            // after voting closes: the chair, or the advisor when the chair has a conflict
+    if (row.status !== 'voting') return { error: 'not_allowed' };
+    if (votingOpen) return { error: 'voting_open' };
+    const s = await stateOf(env, row, jurors, admin, await getAdvisor(env));
+    if (!s.deciderEmail) return { error: 'no_advisor' };
+    if (s.deciderEmail !== user) return { error: 'not_allowed' };
+    if (!note) return { error: 'need_note' };
+    const dq = body.vote === 'yes';
+    await env.DB.batch([
+      env.DB.prepare('UPDATE elig SET status = ?, second_by = ?, second_name = ?, second_at = ?, decided_at = ? WHERE k = ?').bind(dq ? 'disqualified' : 'kept', user, myName, now, now, k),
+      log((s.decider === 'advisor' ? 'advisor_' : 'chair_') + (dq ? 'disqualify' : 'keep'), note),
+    ]);
+    return { ok: true, changed: dq };
   }
   return { error: 'bad_op' };
+}
+
+// after a proposal or vote: decide as soon as the outcome is certain
+async function settle(env, k, title, jurors, admin) {
+  const row = await env.DB.prepare('SELECT * FROM elig WHERE k = ?').bind(k).first();
+  if (!row || row.status !== 'voting') return { ok: true, changed: false };
+  const s = await stateOf(env, row, jurors, admin, null);
+  const now = new Date().toISOString();
+  const logDecision = (action, n) => env.DB.prepare('INSERT INTO elig_log (k, title, action, who_email, who_name, note, at) VALUES (?, ?, ?, NULL, ?, ?, ?)').bind(k, title, action, '—', n, now);
+  const tally = `${s.yes} / ${s.no} (${s.eligible}, ${s.need})`;
+  if (s.yes >= s.need) {
+    await env.DB.batch([env.DB.prepare("UPDATE elig SET status = 'disqualified', decided_at = ? WHERE k = ?").bind(now, k), logDecision('vote_disqualify', tally)]);
+    return { ok: true, changed: true };
+  }
+  if (s.yes + (s.eligible - s.votes.length) < s.need) {   // even if everyone left voted for, it could not pass
+    await env.DB.batch([env.DB.prepare("UPDATE elig SET status = 'kept', decided_at = ? WHERE k = ?").bind(now, k), logDecision('vote_keep', tally)]);
+    return { ok: true, changed: false };
+  }
+  return { ok: true, changed: false };
 }
