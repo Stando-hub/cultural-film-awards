@@ -45,6 +45,14 @@
     opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease, background-color .25s; }
   .film.in { opacity: 1; transform: none; }
   .film:hover { background: repeating-linear-gradient(-32deg, rgba(var(--ink-rgb), .045) 0 1px, transparent 1px 6px); }
+  .film:hover { box-shadow: none !important; }
+  /* hover: two pencil strokes (bottom + right) in a darker banner tone, drawn in */
+  .film::before, .film::after { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: transform .45s cubic-bezier(.3,.7,.3,1), opacity .2s; }
+  .film::before { left: 14px; right: -12px; bottom: -6px; height: 1.6px; transform-origin: left center; transform: scaleX(0) rotate(-.25deg);
+    background: linear-gradient(90deg, rgba(122,104,78,.25), rgba(122,104,78,.85) 12%, rgba(122,104,78,.6) 45%, rgba(122,104,78,.9) 78%, rgba(122,104,78,.4)); }
+  .film::after { top: 12px; bottom: -14px; right: -6px; width: 1.6px; transform-origin: center top; transform: scaleY(0) rotate(.35deg);
+    background: linear-gradient(180deg, rgba(122,104,78,.3), rgba(122,104,78,.9) 15%, rgba(122,104,78,.55) 55%, rgba(122,104,78,.85) 85%, rgba(122,104,78,.35)); }
+  @media (hover: hover) { .film:hover::before { opacity: 1; transform: scaleX(1) rotate(-.25deg); } .film:hover::after { opacity: 1; transform: scaleY(1) rotate(.35deg); transition-delay: .12s; } }
   .ix-n { padding-top: 0; text-align: center; }
   .ix-n .hgw { font-size: 30px; }
   .ix-n .hg::after { transform: translate(3px, 2px); }
