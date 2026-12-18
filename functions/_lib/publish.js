@@ -22,14 +22,15 @@ export async function kick(env, origin, items) {
 export async function fillStep(env, origin) {
   await ensureTable(env);
   const items = (await build(env)).items; // always refresh the public list first (repairs a missed update)
-  const it = await nextPending(env, items);
-  if (it) await enrichOne(env, it);
+  // reasons first (readers see them), then film details
+  const map = await trMap(env);
+  const seeded = await seedHand(env, origin, items, map);
+  const t = nextUntranslated(items, map);
+  if (t) await translateOne(env, t);
   else {
-    const map = await trMap(env);
-    await seedHand(env, origin, items, map);
-    const t = nextUntranslated(items, map);
-    if (!t) { await build(env); return; }
-    await translateOne(env, t);
+    const it = await nextPending(env, items);
+    if (!it) { if (seeded) await build(env); return; }
+    await enrichOne(env, it);
   }
   const out = await build(env);
   await new Promise(r => setTimeout(r, 3000)); // pause before the next film
