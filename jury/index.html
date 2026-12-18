@@ -137,6 +137,17 @@
   .savebtn:disabled { opacity: .45; cursor: default; }
   .savest { font-size: 12.5px; color: #2c6b3c; } .savest.err { color: #a12a1a; }
   .cart .savest { color: #9fd3a6; }
+  .addrow { position: relative; }
+  .ac { position: absolute; left: 14px; right: 14px; top: calc(100% - 6px); z-index: 25; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 10px 24px rgba(0,0,0,.18); max-height: 360px; overflow-y: auto; }
+  .ac .opt { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; padding: 7px 10px; border-bottom: 1px solid #efebe3; cursor: pointer; }
+  .ac .opt.hl, .ac .opt:hover { background: #fff6df; }
+  .ac .opt img, .ac .opt .ph { width: 34px; height: 48px; object-fit: cover; background: #ebe6dc; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .ac .opt b { display: block; font-family: var(--jp); font-size: 14.5px; line-height: 1.35; }
+  .ac .opt b mark { background: #f6e2a8; color: inherit; }
+  .ac .opt small { font-size: 11.5px; color: var(--mute); }
+  .ac .opt.done { opacity: .5; cursor: default; }
+  .ac .foot { padding: 8px 10px; font-size: 12px; color: var(--mute); background: #faf8f3; }
+  .ac .foot b { color: var(--ink); }
   /* film list */
   .fl-note { font-size: 13px; color: var(--mute); line-height: 1.7; margin: 0 0 12px; }
   .fl-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -284,14 +295,21 @@ const T = {
   dl: L('12/20（日）23:59 日本時間', '12/20（日）23:59 日本時間', '12/20（日）23:59 日本时间', 'Sun 20 Dec, 23:59 JST'),
   closed: L('推薦受付は終了しました', '提名已截止', '提名已截止', 'Nominations are closed'),
   closedTxt: L('12/20 23:59（日本時間）をもって推薦の受付・取消を締め切りました。', '已於 12/20 23:59（日本時間）截止，無法再新增或撤回。', '已于 12/20 23:59（日本时间）截止，无法再新增或撤回。', 'Nominations closed on 20 Dec at 23:59 JST. They can no longer be added or withdrawn.'),
-  how1: L('「作品リストから選ぶ」で作品の「＋ 推薦」を押し、部門を選ぶ', '在「從片單挑選」按電影旁的「＋ 推薦」，選擇獎項', '在“从片单挑选”按电影旁的“＋ 推荐”，选择奖项', 'In “Pick from film list”, tap “+ Nominate” and choose an award'),
-  how2: L('ここで推薦理由を書く（任意）。リストにない作品は各部門の欄に直接入力', '在此填寫推薦理由（選填）。片單沒有的電影可直接在各獎項欄位輸入', '在此填写推荐理由（选填）。片单没有的电影可直接在各奖项栏位输入', 'Add reasons here (optional). Films not in the list can be typed in under each award'),
+  how1: L('作品を選ぶ：「作品リストから選ぶ」で「＋ 推薦」を押す　または　下の各部門の欄に作品名の最初の数文字を入力（候補から選べます）',
+    '選片：在「從片單挑選」按「＋ 推薦」，或在下方各獎項欄位輸入片名的前幾個字（會跳出建議）',
+    '选片：在“从片单挑选”按“＋ 推荐”，或在下方各奖项栏位输入片名的前几个字（会跳出建议）',
+    'Choose films: tap “+ Nominate” in “Pick from film list”, or type the first letters of a title under any award below and pick a suggestion'),
+  how2: L('推薦理由を書く（任意）。リストにない作品は全タイトルを入力して「追加」', '填寫推薦理由（選填）。片單沒有的電影請輸入完整片名後按「新增」', '填写推荐理由（选填）。片单没有的电影请输入完整片名后按“添加”', 'Add reasons (optional). For a film not on the list, type the full title and press “Add”'),
   how3: L('「送信」を押して完了。送信後も締切までは取消できます', '按「送出」即完成。截止前仍可撤回', '按“送出”即完成。截止前仍可撤回', 'Press “Submit”. You can withdraw until the deadline'),
   yourName: L('お名前', '姓名', '姓名', 'Your name'), acct: L('ログイン', '登入帳號', '登录账号', 'Signed in as'),
   namePh: L('例：山田太郎', '例：陳大文', '例：陈大文', 'e.g. Jane Doe'),
   nItems: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n} film${n === 1 ? '' : 's'}`),
-  addPh: L('作品名を入力（リストにない作品も可）', '輸入片名（片單沒有的也可以）', '输入片名（片单没有的也可以）', 'Type a film title (any film)'),
+  addPh: L('作品名の最初の数文字を入力', '輸入片名的前幾個字', '输入片名的前几个字', 'Type the first letters of a title'),
   add: L('追加', '新增', '添加', 'Add'),
+  acHint: L('リストにある作品は、最初の数文字を入力すると候補が出ます', '片單中的電影，輸入前幾個字就會出現建議', '片单中的电影，输入前几个字就会出现建议', 'Type the first few letters — films on our list will appear'),
+  acFoot: L(v => `リストにない場合は <b>「${v}」</b> のまま「追加」を押してください`, v => `片單裡沒有？直接按「新增」以 <b>「${v}」</b> 加入`, v => `片单里没有？直接按“添加”以 <b>“${v}”</b> 加入`, v => `Not listed? Press “Add” to add <b>“${v}”</b> as typed`),
+  acNone: L(v => `リストに該当なし。「追加」で <b>「${v}」</b> をそのまま追加します`, v => `片單中沒有符合的作品。按「新增」即以 <b>「${v}」</b> 加入`, v => `片单中没有符合的作品。按“添加”即以 <b>“${v}”</b> 加入`, v => `No match in the list. Press “Add” to add <b>“${v}”</b> as typed`),
+  already: L('追加済み', '已加入', '已加入', 'added'),
   manual: L('作品名を入力', '手動輸入', '手动输入', 'Type a title'),
   reasonBtn: L('理由', '理由', '理由', 'Reason'),
   reasonPh: L('推薦理由（任意）', '推薦理由（選填）', '推荐理由（选填）', 'Reason (optional)'),
@@ -660,16 +678,17 @@ function renderForm() {
         <span class="sentmark">${t('sent')}</span>${open ? `<button type="button" class="mini x withdraw" data-id="${e.id}">${t('withdraw')}</button>` : '<span></span>'}</div>`).join('');
     const n = dr.length + sn.length;
     return `<div class="ncat c${c}${n ? ' has has-items' : ''}" data-cat="${c}"><h3>${cno(c)}<span>${esc(catName(c))}</span><span class="n">${n ? t('nItems', n) : ''}</span>${open && !n ? `<button type="button" class="mini manual">＋ ${t('manual')}</button>` : ''}</h3>${items}
-      ${open ? `<div class="addrow"><input class="f addin" list="cfaFilms" autocomplete="off" maxlength="200" placeholder="${esc(t('addPh'))}"><button type="button" class="mini addbtn">＋ ${t('add')}</button></div>` : ''}</div>`;
+      ${open ? `<div class="addrow"><input class="f addin" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="200" placeholder="${esc(t('addPh'))}"><button type="button" class="mini addbtn">＋ ${t('add')}</button></div>` : ''}</div>`;
   }).join('');
   box.innerHTML = head + cards + (open ? `<div class="sendbar"><button type="button" class="go" id="nfGo" ${DRAFT.length ? '' : 'disabled'}>${t('submit', DRAFT.length)}</button>
     <button type="button" class="savebtn" id="nfSave" ${DRAFT.length ? '' : 'disabled'}>💾 ${t('saveBtn')}</button><span class="savest"></span><span class="msg" id="nfMsg">${DRAFT.length ? '' : esc(t('nothing'))}</span></div>` : '');
   showSave();
 }
 function addManual(card) {
+  acClose();
   const inp = card.querySelector('.addin'), v = inp.value.trim(); if (!v) { inp.focus(); return; }
-  const c = +card.dataset.cat, f = FL.films.find(x => x.t === v);
-  if (!addDraft(c, v, f ? { id: f.id, meta: metaShort(f) } : {})) { toast(t('dup')); return; }
+  const c = +card.dataset.cat, f = FL.films.find(x => kana(x.t) === kana(v));
+  if (!addDraft(c, f ? f.t : v, f ? { id: f.id, meta: metaShort(f) } : {})) { toast(t('dup')); return; }
   renderForm(); renderTabsBadge();
   const nc = document.querySelector(`#nominate .ncat[data-cat="${c}"] .addin`); if (nc) nc.focus();
 }
@@ -836,6 +855,58 @@ document.addEventListener('click', e => {
     else if (addDraft(cat, f.t, { id: f.id, meta: metaShort(f) })) toast(t('added', f.t, pad(cat) + ' ' + catName(cat)));
     drawList();
   }
+});
+
+/* ---------- type-ahead: suggest films from our list while typing in the form ---------- */
+const kana = s => norm(s).replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[・\s]/g, '');
+let AC = { box: null, input: null, list: [], hl: -1 };
+function acClose() { if (AC.box) AC.box.remove(); AC = { box: null, input: null, list: [], hl: -1 }; }
+function acOpen(inp) {
+  const v = inp.value.trim(), q = kana(v); acClose();
+  if (!q || !FL.films.length) return;
+  const card = inp.closest('.ncat'), cat = +card.dataset.cat, seen = new Set();
+  const scored = [];
+  for (const f of FL.films) {
+    if (seen.has(f.t)) continue;
+    const k = kana(f.t), pos = k.indexOf(q), dpos = kana(f.dir).indexOf(q);
+    if (pos < 0 && dpos < 0) continue;
+    seen.add(f.t); scored.push([pos === 0 ? 0 : pos > 0 ? 1 : 2, f.k === 'stream' ? 1 : 0, f]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const list = scored.slice(0, 8).map(x => x[2]);
+  const hi = t2 => { const i = t2.toLowerCase().indexOf(v.toLowerCase()); return i < 0 ? esc(t2) : esc(t2.slice(0, i)) + '<mark>' + esc(t2.slice(i, i + v.length)) + '</mark>' + esc(t2.slice(i + v.length)); };
+  const box = document.createElement('div'); box.className = 'ac';
+  box.innerHTML = list.map((f, i) => { const done = has(cat, f.t) || sentHas(cat, f.t);
+    return `<div class="opt${done ? ' done' : ''}" data-fi="${f.i}" data-i="${i}">${f.p ? `<img src="${esc(f.p)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;ph&quot;>🎬</span>'">` : '<span class="ph">🎬</span>'}
+      <div><b>${hi(f.t)}</b><small>${esc(mLabel(f.m))} · ${esc(f.c.map(cName).join('・'))}${f.y ? ' · ' + esc(t('made', f.y)) : ''}${f.dir ? ' · ' + esc(t('dirBy') + ' ' + f.dir) : ''}${done ? ' · ✓ ' + t('already') : ''}</small></div></div>`; }).join('') +
+    `<div class="foot">${list.length ? t('acFoot', esc(v)) : t('acNone', esc(v))}</div>`;
+  inp.closest('.addrow').appendChild(box);
+  AC = { box, input: inp, list, hl: -1 };
+  const r = box.getBoundingClientRect(), vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+  if (r.bottom > vh) window.scrollBy({ top: Math.min(r.bottom - vh + 12, r.top - 120), behavior: 'smooth' });
+}
+function acPick(f, inp) {
+  const card = inp.closest('.ncat'), c = +card.dataset.cat; acClose();
+  if (!addDraft(c, f.t, { id: f.id, meta: metaShort(f) })) { toast(t('dup')); return; }
+  toast(t('added', f.t, pad(c) + ' ' + catName(c)));
+  renderForm(); if (FL.films.length) drawList();
+  const nc = document.querySelector(`#nominate .ncat[data-cat="${c}"] .addin`); if (nc) nc.focus();
+}
+document.addEventListener('input', e => { if (e.target.classList.contains('addin')) acOpen(e.target); });
+document.addEventListener('keydown', e => {
+  if (!AC.box || e.target !== AC.input) return;
+  const n = AC.list.length;
+  if (e.key === 'ArrowDown' && n) { e.preventDefault(); AC.hl = (AC.hl + 1) % n; }
+  else if (e.key === 'ArrowUp' && n) { e.preventDefault(); AC.hl = (AC.hl - 1 + n) % n; }
+  else if (e.key === 'Escape') { acClose(); return; }
+  else if (e.key === 'Enter' && AC.hl >= 0) { e.preventDefault(); e.stopImmediatePropagation(); acPick(AC.list[AC.hl], AC.input); return; }
+  else return;
+  AC.box.querySelectorAll('.opt').forEach((o, i) => o.classList.toggle('hl', i === AC.hl));
+}, true);
+document.addEventListener('pointerdown', e => {
+  const o = e.target.closest('.ac .opt');
+  if (o) { e.preventDefault(); if (!o.classList.contains('done')) acPick(FL.films[+o.dataset.fi], AC.input); return; }
+  if (AC.box && !e.target.closest('.ac') && e.target !== AC.input && !e.target.closest('.addbtn')) acClose();
 });
 
 setLang(LANG);
