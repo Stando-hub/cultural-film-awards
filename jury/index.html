@@ -304,7 +304,7 @@
   .el-votes { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; }
   .el-votes span { padding: 1px 8px; border: 1px solid #e2d9c7; background: #fff; } .el-votes .yes { color: #8a3a2a; } .el-votes .no { color: #1d5a2e; }
   .el-row.kept { border-left: 4px solid #6c9a6a; }
-  .el-st.s-voting { color: #b5562f; border-color: #e2bfae; background: #fbf1ec; }
+  .el-st.s-voting, .el-st.s-confirm { color: #b5562f; border-color: #e2bfae; background: #fbf1ec; }
 </style>
 </head>
 <body>
@@ -501,7 +501,7 @@ const T = {
   eWaitChair: L('委員長の判断を待っています', '等待主席決定', '等待主席决定', 'Waiting for the chair to decide'),
   eKind: L('理由', '理由', '理由', 'Reason'), eKindDate: L('日本公開日が対象期間外', '日本上映日不在提名期間內', '日本上映日不在提名期间内', 'Japan release date is outside the period'),
   eKindOther: L('その他の理由', '其他理由', '其他理由', 'Other reason'), eDate: L('日本公開日', '日本上映日', '日本上映日', 'Japan release date'),
-  eNote: L('説明（必須・審査員のみ閲覧）', '說明（必填・僅評審可見）', '说明（必填・仅评审可见）', 'Explanation (required, jurors only)'),
+  eNote: L('補足（任意・審査員のみ閲覧）：例「公式サイトで確認」', '補充（選填・僅評審可見）：例如「已在官網確認」', '补充（选填・仅评审可见）：例如“已在官网确认”', 'Note (optional, jurors only), e.g. “checked on the official site”'),
   eNoteOther: L('説明（必須・公開ページにも表示されます）', '說明（必填・也會顯示在公開頁面）', '说明（必填・也会显示在公开页面）', 'Explanation (required, also shown on the public page)'),
   eNoteKeep: L('対象のままにする理由（必須）', '保留資格的理由（必填）', '保留资格的理由（必填）', 'Why it should stay eligible (required)'),
   eSend: L('送信', '送出', '送出', 'Send'), eCancel: L('キャンセル', '取消', '取消', 'Cancel'),
@@ -521,10 +521,17 @@ const T = {
   eErr_date_in_period: L('この日付は対象期間内です。', '這個日期在提名期間內。', '这个日期在提名期间内。', 'That date is inside the eligibility period.'),
   eErr_exists: L('この作品はすでに審議中または確定済みです。', '這部作品已在審議中或已確定。', '这部作品已在审议中或已确定。', 'This film is already under review or decided.'),
   eErr_not_allowed: L('この操作はできません。', '無法進行此操作。', '无法进行此操作。', 'You can’t do this.'),
-  eIntro2: (a, b, v, z) => L(`<b>対象期間：日本公開日 ${a} 〜 ${b}</b><ol><li>期間外の作品は、審査員の一人が理由を書いて「対象外を提案」します。提案は「賛成」1票として数えます。その作品の推薦者は提案も投票もできません。</li><li>他の審査員が「賛成（対象外）」または「反対（対象のまま）」に投票します。投票できる審査員（登録審査員から推薦者を除く）の<b>過半数</b>が賛成すると対象外に確定します。</li><li>投票締切：<b>${v}</b>。それまでに決まらなかった提案は、締切後 ${z} までに委員長が決定します（委員長が推薦者または提案者の場合は顧問が決定）。</li><li>対象外の作品は公開ページで灰色表示になり「対象外」と理由が表示されます（番号は変わりません）。すべての操作は下の記録に残ります。</li></ol>`,
-    `<b>提名期間：日本上映日 ${a} 至 ${b}</b><ol><li>不在期間內的作品，由一位評審填寫理由後「提議取消資格」，提議本身算作一票「贊成」。該片的提名人不能提議，也不能投票。</li><li>其他評審投「贊成（取消資格）」或「反對（保留資格）」。可投票的評審（已登記評審扣除提名人）中<b>超過半數</b>贊成，即確定取消資格。</li><li>投票截止：<b>${v}</b>。截止時仍未有結果的提議，由主席在 ${z} 前決定（主席本身是提名人或提議人時，由顧問決定）。</li><li>被取消資格的作品在公開頁面以灰色顯示，並標示「不符合資格」與原因（編號不變）。所有操作都會記錄在下方。</li></ol>`,
-    `<b>提名期间：日本上映日 ${a} 至 ${b}</b><ol><li>不在期间内的作品，由一位评审填写理由后“提议取消资格”，提议本身算作一票“赞成”。该片的提名人不能提议，也不能投票。</li><li>其他评审投“赞成（取消资格）”或“反对（保留资格）”。可投票的评审（已登记评审扣除提名人）中<b>超过半数</b>赞成，即确定取消资格。</li><li>投票截止：<b>${v}</b>。截止时仍未有结果的提议，由主席在 ${z} 前决定（主席本身是提名人或提议人时，由顾问决定）。</li><li>被取消资格的作品在公开页面以灰色显示，并标示“不符合资格”与原因（编号不变）。所有操作都会记录在下方。</li></ol>`,
-    `<b>Eligibility period: Japan release ${a} – ${b}</b><ol><li>For a film outside the period, one juror writes the reason and presses “Propose: not eligible”; the proposal counts as one vote for. The film’s nominators cannot propose or vote.</li><li>Other jurors vote “For (not eligible)” or “Against (keep eligible)”. When <b>more than half</b> of the jurors who may vote (registered jurors minus the nominators) vote for, the film is not eligible.</li><li>Voting closes <b>${v}</b>. Any proposal still open is then decided by the chair before ${z} (by the advisor if the chair nominated the film or made the proposal).</li><li>A film that is not eligible is greyed out on the public page with “Not eligible” and the reason (numbering does not change). Every step is recorded in the log below.</li></ol>`),
+  eIntro2: (a, b, v, z) => L(`<b>対象期間：日本公開日 ${a} 〜 ${b}</b><ol><li><b>公開日が期間外の場合（投票なし）</b>：審査員の一人が実際の日本公開日を入力して「対象外を提案」し、<b>別の審査員</b>が日付を確認して「確認」を押すと対象外に確定します。日付が違う場合は理由を書いて「日付が違う」を押すと提案は取り消されます（${z} まで）。</li><li><b>期間内だが、本質的に文化映像賞の趣旨に合わない場合（投票）</b>：提案は賛成1票として数え、推薦者は提案・投票できません。投票できる審査員（登録審査員から推薦者とオブザーバーを除く）の<b>過半数</b>が賛成すると対象外です。投票締切 <b>${v}</b>、決まらなかった提案は ${z} までに委員長（委員長が推薦者・提案者の場合は最高顧問）が決定します。</li><li>対象外の作品は公開ページで灰色表示になり「対象外」と理由が表示されます（番号は変わりません）。すべての操作は下の記録に残ります。</li></ol>`,
+    `<b>提名期間：日本上映日 ${a} 至 ${b}</b><ol><li><b>上映日期不在期間內（不需投票）</b>：一位評審填入實際日本上映日並「提議取消資格」，由<b>另一位評審</b>核對日期後按「確認」即確定取消。若日期有誤，寫明原因後按「日期有誤」，提議即撤銷（至 ${z}）。</li><li><b>日期符合，但本質上不符合文化影像獎宗旨（需投票）</b>：提議算作一票贊成，提名人不能提議或投票。可投票評審（已登記評審扣除提名人與觀察員）<b>超過半數</b>贊成即取消資格。投票截止 <b>${v}</b>，未有結果的提議由主席在 ${z} 前決定（主席為提名人或提議人時由最高顧問決定）。</li><li>被取消資格的作品在公開頁面以灰色顯示，並標示「不符合資格」與原因（編號不變）。所有操作都會記錄在下方。</li></ol>`,
+    `<b>提名期间：日本上映日 ${a} 至 ${b}</b><ol><li><b>上映日期不在期间内（不需投票）</b>：一位评审填入实际日本上映日并“提议取消资格”，由<b>另一位评审</b>核对日期后按“确认”即确定取消。若日期有误，写明原因后按“日期有误”，提议即撤销（至 ${z}）。</li><li><b>日期符合，但本质上不符合文化影像奖宗旨（需投票）</b>：提议算作一票赞成，提名人不能提议或投票。可投票评审（已登记评审扣除提名人与观察员）<b>超过半数</b>赞成即取消资格。投票截止 <b>${v}</b>，未有结果的提议由主席在 ${z} 前决定（主席为提名人或提议人时由最高顾问决定）。</li><li>被取消资格的作品在公开页面以灰色显示，并标示“不符合资格”与原因（编号不变）。所有操作都会记录在下方。</li></ol>`,
+    `<b>Eligibility period: Japan release ${a} – ${b}</b><ol><li><b>Release date outside the period (no vote)</b>: one juror enters the actual Japan release date and proposes; <b>a different juror</b> checks the date and presses “Confirm” to make it final. If the date is wrong, they press “Wrong date” with a reason and the proposal is cancelled (until ${z}).</li><li><b>Inside the period but not suited to the award (vote)</b>: the proposal counts as one vote for; nominators cannot propose or vote. <b>More than half</b> of the jurors who may vote (registered jurors minus nominators and observers) voting for makes the film not eligible. Voting closes <b>${v}</b>; open proposals are then decided by the chair before ${z} (by the Chief Advisor if the chair nominated or proposed).</li><li>A film that is not eligible is greyed out on the public page with “Not eligible” and the reason (numbering does not change). Every step is recorded in the log below.</li></ol>`),
+  eConfirmDate: L('確認（日付を確認、対象外）', '確認（已核對日期，取消資格）', '确认（已核对日期，取消资格）', 'Confirm (date checked, not eligible)'),
+  eRejectDate: L('日付が違う', '日期有誤', '日期有误', 'Wrong date'),
+  eWaitConfirm: L('別の審査員の確認を待っています', '等待另一位評審確認', '等待另一位评审确认', 'Waiting for another juror to confirm'),
+  eNoteReject: L('正しい日付・理由（必須）', '正確日期與理由（必填）', '正确日期与理由（必填）', 'Correct date and reason (required)'),
+  eS_confirm: L('日付確認待ち', '待確認日期', '待确认日期', 'Date to confirm'),
+  eA_date_confirm: L('日付を確認 → 対象外', '核對日期 → 取消資格', '核对日期 → 取消资格', 'confirmed the date → not eligible'),
+  eA_date_reject: L('日付が違う → 取消', '日期有誤 → 撤銷', '日期有误 → 撤销', 'wrong date → cancelled'),
   eNeed: (n, m) => L(`過半数 ${n} 票で確定（投票できる審査員 ${m} 名）`, `需 ${n} 票過半數（可投票評審 ${m} 位）`, `需 ${n} 票过半数（可投票评审 ${m} 位）`, `${n} needed for a majority (${m} jurors may vote)`),
   eWaitDecider: w => L(`投票締切。${w}の決定を待っています`, `投票已截止，等待${w}決定`, `投票已截止，等待${w}决定`, `Voting closed — waiting for the ${w}`),
   eChair: L('委員長', '主席', '主席', 'chair'), eAdvisor: L('顧問', '顧問', '顾问', 'Advisor'),
@@ -877,9 +884,9 @@ function eFormHtml(e) {
     <div><b>${t('eKind')}</b></div>
     <label><input type="radio" name="ek" value="date" checked> ${t('eKindDate')}</label>
     <div class="row" style="padding-left:22px">${t('eDate')} <input type="date" id="eDate"> <small style="color:#8a8478">（${p.from} – ${p.to}）</small></div>
-    <label><input type="radio" name="ek" value="other"> ${t('eKindOther')}</label>
+    ${DATA.votingOpen ? `<label><input type="radio" name="ek" value="other"> ${t('eKindOther')}</label>` : ''}
     <label for="eNote" id="eNoteL" style="margin-top:4px">${t('eNote')}</label><textarea id="eNote" maxlength="1000"></textarea>${btns}</div>`;
-  const lab = { no: t('eNoteNo'), decide_yes: t('eNoteDecide'), decide_no: t('eNoteDecide'), ok: t('eNoteOk') }[EFORM.mode];
+  const lab = { no: t('eNoteNo'), decide_yes: t('eNoteDecide'), decide_no: t('eNoteDecide'), ok: t('eNoteOk'), reject: t('eNoteReject') }[EFORM.mode];
   return `<div class="el-form" data-title="${esc(e.title)}"><label for="eNote">${lab}</label><textarea id="eNote" maxlength="1000"></textarea>${btns}</div>`;
 }
 function eRow(e, cls, acts, extra) {
@@ -904,6 +911,11 @@ function renderElig() {
   const btn = (op, label, cls) => `<button type="button" class="mini ${cls || ''}" data-eop="${op}">${label}</button>`;
   const actsFor = e => {
     const r = e.row; if (locked) return '';
+    if (r && r.status === 'confirm') {
+      if (d.iAmObserver) return `<span class="wait">${t('eIsObserver')}</span>`;
+      if (r.mine) return `<span class="wait">${t('eWaitConfirm')}</span>${btn('withdraw', t('eWithdraw'))}`;
+      return btn('confirm', t('eConfirmDate'), 'warn') + btn('reject', t('eRejectDate'), 'ok');
+    }
     if (r && r.status === 'voting') {
       if (!open) return r.iDecide ? btn('decide_yes', t('eDecideYes'), 'warn') + btn('decide_no', t('eDecideNo'), 'ok')
         : `<span class="wait">${tt(T.eWaitDecider(r.decider === 'advisor' ? t('eAdvisor') : t('eChair')))}</span>`;
@@ -914,10 +926,10 @@ function renderElig() {
         btn('yes', t('eVoteYes'), 'warn') + btn('no', t('eVoteNo'), 'ok');
     }
     if (r && ['disqualified', 'kept'].includes(r.status)) return '';
-    if (!open || d.iAmObserver) return '';
+    if (d.iAmObserver) return '';
     return btn('propose', t('ePropose'), 'warn') + (!e.rel && !(r && r.status === 'ok') ? btn('ok', t('eFine'), 'ok') : '');
   };
-  const voting = films.filter(e => e.row && e.row.status === 'voting');
+  const voting = films.filter(e => e.row && ['voting', 'confirm'].includes(e.row.status));
   const flagged = films.filter(e => !e.rel && !e.row);
   const done = films.filter(e => e.row && ['disqualified', 'kept'].includes(e.row.status));
   const sec = (title, list, cls, extra) => `<h3 class="el-h">${title} <span class="n">${list.length}</span></h3>${extra || ''}` +
@@ -931,7 +943,7 @@ function renderElig() {
     sec(t('eDone2'), done, 'kept') +
     `<h3 class="el-h">${t('eAll')} <span class="n">${films.length}</span></h3><table class="el-all"><thead><tr><th>${t('hFilm')}</th><th>${t('eNoms')}</th><th>${t('eRel')}</th><th>${t('eStatus')}</th><th></th></tr></thead><tbody>` +
     films.map(e => `<tr data-title="${esc(e.title)}"><td><div class="t-jp">${esc(e.title)}</div><div class="t-orig">${esc(e.orig)}</div></td><td style="font-size:12px">${e.nominators.map(esc).join('<br>')}</td><td>${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}</td>
-      <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${open && !d.iAmObserver && (!e.row || e.row.status === 'ok') ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
+      <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${!d.iAmObserver && (!e.row || e.row.status === 'ok') ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
     `<h3 class="el-h">${t('eLog')} <span class="n">${log.length}</span></h3>` + (log.length ? `<table class="el-log"><thead><tr><th>${t('hDate')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th></th><th>${t('hComment')}</th></tr></thead><tbody>` +
       log.map(x => `<tr><td style="white-space:nowrap">${esc(jst(x.at))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(T['eA_' + x.action] ? t('eA_' + x.action) : x.action)}</td><td class="reason">${esc(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
   if (EFORM) { const ta = box.querySelector('.el-form textarea'); if (ta) ta.focus(); }
@@ -966,7 +978,8 @@ document.addEventListener('click', async e => {
   if (op === 'cancel') { EFORM = null; renderElig(); return; }
   if (op === 'yes') { if (!confirm(t('eVoteYes') + '?')) return; try { await eligSend({ op: 'vote', vote: 'yes', title }); await eReload(); } catch (err) { alert(eErr(err.message)); } return; }
   if (op === 'withdraw') { if (!confirm(t('eWithdraw') + '?')) return; try { await eligSend({ op: 'withdraw', title }); await eReload(); } catch (err) { alert(eErr(err.message)); } return; }
-  if (['propose', 'no', 'decide_yes', 'decide_no', 'ok'].includes(op)) {
+  if (op === 'confirm') { if (!confirm(t('eConfirmDate') + '?')) return; try { await eligSend({ op: 'confirm', title }); await eReload(); } catch (err) { alert(eErr(err.message)); } return; }
+  if (['propose', 'no', 'decide_yes', 'decide_no', 'ok', 'reject'].includes(op)) {
     EFORM = { title, mode: op }; renderElig();
     if (b.dataset.jump) {                       // from the table: show the form on a card at the top
       const box = document.getElementById('elig');
@@ -982,6 +995,7 @@ document.addEventListener('click', async e => {
     else if (mode === 'no') Object.assign(body, { op: 'vote', vote: 'no' });
     else if (mode === 'decide_yes' || mode === 'decide_no') Object.assign(body, { op: 'decide', vote: mode === 'decide_yes' ? 'yes' : 'no' });
     else if (mode === 'ok') body.op = 'ok';
+    else if (mode === 'reject') body.op = 'reject';
     b.disabled = true;
     try { await eligSend(body); await eReload(); } catch (err) { b.disabled = false; msg.textContent = eErr(err.message); }
   }

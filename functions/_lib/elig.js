@@ -1,4 +1,7 @@
-// Eligibility check: a film released in Japan outside the award period can be marked "not eligible" by a jury vote.
+// Eligibility check. Two kinds:
+//  · 'date'  — released in Japan outside the award period: a fact, so no vote. One juror proposes with the date, any other
+//              juror checks it and confirms (or rejects it as a wrong date). Open until LOCK.
+//  · 'other' — inside the period but not suited to the award: decided by a jury vote, as below.
 // One juror proposes it (with a reason); that proposal counts as one vote for. Every other registered juror may vote,
 // except the film's nominators (conflict of interest). More than half of the eligible voters voting "for" disqualifies the
 // film; once that can no longer happen, it stays eligible. Voting closes at VOTE_END; any proposal still open is then
@@ -136,17 +139,31 @@ export async function eligAction(env, user, admin, body) {
     .bind(k, title, action, user, myName, n || null, now);
   const votingOpen = t <= Date.parse(VOTE_END);
 
-  if ((op === 'propose' || op === 'vote') && me && isObserver(me)) return { error: 'is_observer' };
+  if (['propose', 'vote', 'confirm', 'reject'].includes(op) && me && isObserver(me)) return { error: 'is_observer' };
   if (op === 'propose') {
-    if (!votingOpen) return { error: 'voting_closed' };
-    if (row && ['voting', 'disqualified'].includes(row.status)) return { error: 'exists' };
-    const noms = await nominatorsOf(env, k, jurors);
-    if (noms.some(n => n.email === user)) return { error: 'is_nominator' };
+    if (row && ['voting', 'confirm', 'disqualified'].includes(row.status)) return { error: 'exists' };
     const kind = body.kind === 'other' ? 'other' : 'date';
+    if (kind === 'other') {
+      if (!votingOpen) return { error: 'voting_closed' };
+      const noms = await nominatorsOf(env, k, jurors);
+      if (noms.some(n => n.email === user)) return { error: 'is_nominator' };
+    }
     const release = kind === 'date' ? clean(body.release, 10) : '';
     if (kind === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(release)) return { error: 'need_date' };
     if (kind === 'date' && release >= PERIOD.from && release <= PERIOD.to) return { error: 'date_in_period' };
-    if (!note) return { error: 'need_note' };
+    if (!note && kind === 'other') return { error: 'need_note' };
+    if (kind === 'date') {          // a date outside the period: no vote, another juror checks and confirms
+      await env.DB.batch([
+        env.DB.prepare(`INSERT INTO elig (k, title, status, kind, release, note, proposed_by, proposed_name, proposed_at, second_by, second_name, second_at, decided_at)
+          VALUES (?, ?, 'confirm', 'date', ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL)
+          ON CONFLICT(k) DO UPDATE SET title = excluded.title, status = 'confirm', kind = 'date', release = excluded.release, note = excluded.note,
+            proposed_by = excluded.proposed_by, proposed_name = excluded.proposed_name, proposed_at = excluded.proposed_at,
+            second_by = NULL, second_name = NULL, second_at = NULL, decided_at = NULL`).bind(k, title, release, note || null, user, myName, now),
+        env.DB.prepare('DELETE FROM elig_votes WHERE k = ?').bind(k),
+        log('propose', release + (note ? ' · ' + note : '')),
+      ]);
+      return { ok: true, changed: false };
+    }
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO elig (k, title, status, kind, release, note, proposed_by, proposed_name, proposed_at, second_by, second_name, second_at, decided_at)
         VALUES (?, ?, 'voting', ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL)
@@ -161,7 +178,7 @@ export async function eligAction(env, user, admin, body) {
   }
   // a flagged film checked and found fine (one juror is enough to clear a flag; it is logged)
   if (op === 'ok') {
-    if (row && ['voting', 'disqualified'].includes(row.status)) return { error: 'exists' };
+    if (row && ['voting', 'confirm', 'disqualified'].includes(row.status)) return { error: 'exists' };
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO elig (k, title, status, note, proposed_by, proposed_name, proposed_at) VALUES (?, ?, 'ok', ?, ?, ?, ?)
         ON CONFLICT(k) DO UPDATE SET status = 'ok', note = excluded.note, proposed_by = excluded.proposed_by, proposed_name = excluded.proposed_name, proposed_at = excluded.proposed_at`)
@@ -173,9 +190,20 @@ export async function eligAction(env, user, admin, body) {
   if (!row) return { error: 'not_found' };
 
   if (op === 'withdraw') {          // the proposer takes the proposal back while voting is open
-    if (row.status !== 'voting' || row.proposed_by !== user || !votingOpen) return { error: 'not_allowed' };
+    if (!((row.status === 'voting' && votingOpen) || row.status === 'confirm') || row.proposed_by !== user) return { error: 'not_allowed' };
     await env.DB.batch([env.DB.prepare('DELETE FROM elig WHERE k = ?').bind(k), env.DB.prepare('DELETE FROM elig_votes WHERE k = ?').bind(k), log('withdraw', note)]);
     return { ok: true, changed: false };
+  }
+  if (op === 'confirm' || op === 'reject') {   // a release date outside the period, checked by a second juror
+    if (row.status !== 'confirm') return { error: 'not_allowed' };
+    if (row.proposed_by === user) return { error: 'same_person' };
+    if (op === 'reject' && !note) return { error: 'need_note' };
+    const dq = op === 'confirm';
+    await env.DB.batch([
+      env.DB.prepare('UPDATE elig SET status = ?, second_by = ?, second_name = ?, second_at = ?, decided_at = ? WHERE k = ?').bind(dq ? 'disqualified' : 'ok', user, myName, now, now, k),
+      log(dq ? 'date_confirm' : 'date_reject', note),
+    ]);
+    return { ok: true, changed: dq };
   }
   if (op === 'vote') {              // for (yes) or against (no); a vote can be changed until voting closes
     if (row.status !== 'voting') return { error: 'not_allowed' };
