@@ -68,7 +68,7 @@ export function parseTokens(tokens) {
     if (!title) continue;
     const strs = L.filter(x => typeof x === 'string');
     let iSyn = iTitle + 1; while (typeof L[iSyn] === 'string' && SKIP.test(L[iSyn])) iSyn++;
-    const syn = (typeof L[iSyn] === 'string' && !/監督$/.test(L[iSyn]) && L[iSyn] !== title && L[iSyn] !== '劇場公開日' && L[iSyn] !== '配信開始日') ? L[iSyn] : '';
+    const syn = (typeof L[iSyn] === 'string' && !/監督$/.test(L[iSyn]) && L[iSyn] !== title && L[iSyn] !== '劇場公開日' && L[iSyn] !== '配信開始日' && !/^(?:\d{4}年)?\d{1,2}月\d{1,2}日$/.test(L[iSyn])) ? L[iSyn] : '';
     let dir = (strs.find(x => /.\s*監督$/.test(x)) || '').replace(/\s*監督$/, '');
     if (!dir) { const k = strs.indexOf('監督'); if (k > 0 && strs[k - 1] !== title) dir = strs[k - 1]; }
     let year = null, mins = null, countries = [];
