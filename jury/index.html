@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>審査員専用 · Jury Records | 文化映像賞</title>
+<link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#141416; --paper:#f1ece2; --night:#16181c; --mute:#6a665e; --line:#d9d3c7;
+          --jp:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif; --en:'Cormorant Garamond','Times New Roman',serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fbfaf7; color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", sans-serif; font-size: 14px; }
+  header.top { background: var(--night); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 10; }
+  header.top img { width: 30px; height: 26px; }
+  .brand { font-family: var(--jp); font-weight: 700; letter-spacing: 3px; font-size: 15px; }
+  .brand small { font-family: var(--en); font-weight: 500; letter-spacing: 2px; margin-left: 8px; color: #9aa3b2; font-size: 14px; }
+  .who { margin-left: auto; font-size: 12px; color: #c4cad4; letter-spacing: .5px; }
+  .who a { color: #c4cad4; margin-left: 12px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 34px 22px 80px; }
+  .lock { display: inline-block; font-size: 11px; letter-spacing: 2px; border: 1.5px solid var(--ink); padding: 3px 10px; margin-bottom: 10px; }
+  h1 { margin: 0; font-family: var(--jp); font-size: 24px; letter-spacing: 5px; }
+  h1 small { display: block; font-family: var(--en); font-size: 17px; letter-spacing: 2px; color: var(--mute); font-weight: 500; margin-top: 4px; }
+  .note { color: var(--mute); font-size: 12px; line-height: 1.8; margin: 12px 0 0; max-width: 760px; }
+  .stats { display: flex; gap: 0; margin: 26px 0 8px; border: 1.5px solid var(--ink); background: #fff; box-shadow: 5px 5px 0 var(--ink); width: fit-content; }
+  .stats div { padding: 12px 22px; border-right: 1px dotted #b9b2a4; text-align: center; }
+  .stats div:last-child { border-right: 0; }
+  .stats b { display: block; font-family: "Courier New", monospace; font-size: 24px; }
+  .stats span { font-size: 10px; letter-spacing: 1.5px; color: var(--mute); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 30px 0 18px; border-bottom: 2px solid var(--ink); }
+  .tab { font: inherit; font-size: 13px; letter-spacing: 1px; padding: 9px 16px; border: 1.5px solid var(--ink); border-bottom: 0; background: #fff; cursor: pointer; margin-bottom: -2px; }
+  .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; padding-bottom: 6px; }
+  .btn { font: inherit; font-size: 12px; letter-spacing: 1px; padding: 7px 14px; border: 1.5px solid var(--ink); background: #fff; cursor: pointer; }
+  .btn:hover { background: var(--ink); color: #fff; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1.5px solid var(--ink); }
+  th { text-align: left; font-size: 11px; letter-spacing: 1.5px; color: var(--mute); font-weight: 600; padding: 10px 12px; border-bottom: 1.5px solid var(--ink); background: #f6f3ec; white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid #ece8df; vertical-align: top; line-height: 1.7; }
+  tr:last-child td { border-bottom: 0; }
+  .t-jp { font-family: var(--jp); font-weight: 700; font-size: 15px; }
+  .t-orig { font-family: var(--en); font-style: italic; color: var(--mute); font-size: 15px; }
+  .cat { font-family: "Courier New", monospace; font-weight: 700; }
+  .who-tag { display: inline-block; background: var(--ink); color: #fff; font-size: 12px; padding: 2px 9px; margin: 0 4px 4px 0; letter-spacing: .5px; }
+  .who-tag small { opacity: .7; margin-left: 6px; }
+  .count { font-family: "Courier New", monospace; font-weight: 700; font-size: 18px; text-align: center; }
+  .reason { color: #3a3833; font-size: 13px; }
+  .pending { color: var(--mute); font-style: italic; }
+  .empty { padding: 40px; text-align: center; color: var(--mute); background: #fff; border: 1.5px dashed #8a8478; }
+  .state { padding: 60px 0; text-align: center; color: var(--mute); }
+  .letter { background: #fff; border: 1.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 18px 22px; margin-bottom: 22px; }
+  .letter h3 { margin: 0 0 6px; font-family: var(--jp); font-size: 17px; letter-spacing: 2px; }
+  .letter .meta { color: var(--mute); font-size: 12px; letter-spacing: .5px; }
+  .letter p { margin: 10px 0 0; line-height: 1.8; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) {
+    .who { display: none; }
+    table, tbody, tr, td { display: block; } thead { display: none; }
+    tr { border-bottom: 1px solid #ece8df; padding: 8px 0; } td { border: 0; padding: 4px 12px; }
+    .tools { margin-left: 0; width: 100%; }
+  }
+  @media print {
+    header.top, .tabs, .tools { display: none; } [hidden] { display: block !important; }
+    section { break-before: page; } .stats, .letter { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="../images/logo.svg" alt="">
+  <span class="brand">文化映像賞<small>CFA</small></span>
+  <span class="who" id="who"></span>
+</header>
+
+<main>
+  <span class="lock">🔒 審査員専用 · JURY ONLY</span>
+  <h1>推薦・投票記録<small>Nomination &amp; Voting Records — 2026 · 第2回</small></h1>
+  <p class="note">この頁は登録された審査員のみ閲覧できます。推薦者名を含む内部記録のため、外部への共有はご遠慮ください。<br>
+  This page is visible only to registered judges. It contains internal records, including the names of nominators — please do not share it.</p>
+
+  <div id="state" class="state">読み込み中… Loading…</div>
+  <div id="app" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="films" aria-selected="true">作品別 · By film</button>
+      <button class="tab" role="tab" data-tab="cats" aria-selected="false">部門別 · By category</button>
+      <button class="tab" role="tab" data-tab="letters" aria-selected="false">推薦書 · Letters</button>
+      <button class="tab" role="tab" data-tab="votes" aria-selected="false">最終投票 · Final votes</button>
+      <div class="tools">
+        <button class="btn" id="csv" type="button">CSV ダウンロード</button>
+        <button class="btn" type="button" onclick="window.print()">印刷 · Print</button>
+      </div>
+    </div>
+    <section id="films"></section>
+    <section id="cats" hidden></section>
+    <section id="letters" hidden></section>
+    <section id="votes" hidden></section>
+  </div>
+</main>
+
+<script>
+const CATS = ['最優秀文化芸術賞','最優秀社会課題賞','最優秀視覚美術賞','ジェンダー・身体表現賞','最優秀ドキュメンタリー賞','実験映画賞','クラシック・リバイバル賞','最優秀長編アニメーション賞'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad = n => String(n).padStart(2, '0');
+const key = n => (n.film_orig || n.film_jp).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
+let DATA = null;
+
+fetch('/jury/api', { credentials: 'same-origin', cache: 'no-store' })
+  .then(r => r.status === 401 ? Promise.reject('auth') : r.ok ? r.json() : Promise.reject('http'))
+  .then(d => { DATA = d; render(); })
+  .catch(e => {
+    document.getElementById('state').innerHTML = e === 'auth'
+      ? 'ログインが必要です。<a href="./">再読み込み</a>してください。<br>Please sign in — <a href="./">reload this page</a>.'
+      : '記録を読み込めませんでした。この頁は文化映像賞の Cloudflare サイト（cultural-film-awards.pages.dev/jury/）でのみ利用できます。<br>Records could not be loaded. This page works only at cultural-film-awards.pages.dev/jury/.';
+  });
+
+function render() {
+  const d = DATA;
+  document.getElementById('who').innerHTML = esc(d.user) + ' <a href="/cdn-cgi/access/logout">ログアウト</a>';
+  const films = new Map();
+  d.nominations.forEach(n => { const k = key(n); if (!films.has(k)) films.set(k, []); films.get(k).push(n); });
+  const cats = new Set(d.nominations.map(n => n.cat_no));
+  document.getElementById('stats').innerHTML =
+    `<div><b>${pad(films.size)}</b><span>作品 FILMS</span></div><div><b>${pad(d.nominations.length)}</b><span>推薦 NOMINATIONS</span></div>` +
+    `<div><b>${cats.size}/8</b><span>部門 CATEGORIES</span></div><div><b>${pad(d.letters.length)}</b><span>推薦書 LETTERS</span></div>` +
+    `<div><b>${pad(d.votes.length)}</b><span>投票 VOTES</span></div>`;
+
+  // by film
+  const rows = [...films.values()].sort((a, b) => a[0].cat_no - b[0].cat_no).map(list => {
+    const f = list[0];
+    const catsOf = [...new Set(list.map(n => `<span class="cat">${pad(n.cat_no)}</span> ${esc(CATS[n.cat_no - 1])}`))].join('<br>');
+    return `<tr><td><div class="t-jp">${esc(f.film_jp)}</div><div class="t-orig">${esc(f.film_orig)}</div>
+      <div style="font-size:12px;color:#6a665e">${esc(f.director)} · ${f.year ?? ''} · ${esc(f.countries)}${f.version ? ' · ' + esc(f.version) : ''}</div></td>
+      <td>${catsOf}</td><td class="count">${list.length}</td>
+      <td>${list.map(n => `<span class="who-tag">${esc(n.nominator)}<small>${esc(n.affiliation || '')} · ${esc(n.submitted)}</small></span>`).join('')}</td></tr>`;
+  }).join('');
+  document.getElementById('films').innerHTML = rows
+    ? `<table><thead><tr><th>作品 Film</th><th>部門 Category</th><th>推薦数</th><th>推薦者 Nominated by</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<div class="empty">まだ推薦はありません。</div>';
+
+  // by category
+  document.getElementById('cats').innerHTML = `<table><thead><tr><th>部門</th><th>作品</th><th>推薦者</th><th>推薦理由</th></tr></thead><tbody>` +
+    CATS.map((c, i) => {
+      const ns = d.nominations.filter(n => n.cat_no === i + 1);
+      const ps = d.pending.filter(p => p.cat_no === i + 1);
+      const head = `<td rowspan="${Math.max(1, ns.length + ps.length)}"><span class="cat">${pad(i + 1)}</span><br>${esc(c)}</td>`;
+      if (!ns.length && !ps.length) return `<tr>${head}<td colspan="3" class="pending">推薦なし</td></tr>`;
+      return ns.map((n, j) => `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(n.film_jp)}</div><div class="t-orig">${esc(n.film_orig)}</div></td>
+          <td><span class="who-tag">${esc(n.nominator)}<small>${esc(n.submitted)}</small></span></td><td class="reason">${esc(n.reason)}</td></tr>`).join('') +
+        ps.map((p, j) => `<tr>${!ns.length && j === 0 ? head : ''}<td class="pending" colspan="2">${esc(p.nominator)}（${esc(p.submitted)}）：推薦なし</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
+    }).join('') + `</tbody></table>`;
+
+  // letters
+  document.getElementById('letters').innerHTML = d.letters.map(l => {
+    const ns = d.nominations.filter(n => n.letter_id === l.id);
+    return `<div class="letter"><h3>推薦書 No.${l.id} — ${esc(l.nominator)}</h3>
+      <div class="meta">${esc(l.affiliation)} · 提出日 ${esc(l.submitted)} · ${esc(l.round)} · 宛先：${esc(l.addressed_to)}</div>
+      <p>${esc(l.summary)}</p>
+      <p>${ns.map(n => `<span class="cat">${pad(n.cat_no)}</span> ${esc(n.film_jp)}（${esc(n.film_orig)}）`).join('<br>')}</p></div>`;
+  }).join('') || '<div class="empty">推薦書はまだありません。</div>';
+
+  // final votes
+  document.getElementById('votes').innerHTML = d.votes.length
+    ? `<table><thead><tr><th>部門</th><th>作品</th><th>審査員</th><th>コメント</th><th>日付</th></tr></thead><tbody>` +
+      d.votes.map(v => `<tr><td><span class="cat">${pad(v.cat_no)}</span> ${esc(CATS[v.cat_no - 1])}</td><td class="t-jp">${esc(v.film_jp)}</td><td><span class="who-tag">${esc(v.juror)}</span></td><td class="reason">${esc(v.comment)}</td><td>${esc(v.voted_at)}</td></tr>`).join('') + `</tbody></table>`
+    : '<div class="empty">最終投票の記録はまだありません。投票が始まり次第ここに記録されます。<br>No final votes recorded yet.</div>';
+
+  document.getElementById('state').hidden = true;
+  document.getElementById('app').hidden = false;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b === t));
+  ['films', 'cats', 'letters', 'votes'].forEach(id => document.getElementById(id).hidden = id !== t.dataset.tab);
+});
+document.getElementById('csv').addEventListener('click', () => {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [['部門No','部門','作品','原題','製作年','監督','製作国','推薦対象','推薦者','所属','提出日','推薦書No','推薦理由'].map(q).join(',')]
+    .concat(DATA.nominations.map(n => [n.cat_no, CATS[n.cat_no - 1], n.film_jp, n.film_orig, n.year, n.director, n.countries, n.version, n.nominator, n.affiliation, n.submitted, n.letter_id, n.reason].map(q).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'CFA2026_nominations.csv' });
+  document.body.appendChild(a); a.click(); a.remove();
+});
+</script>
+</body>
+</html>
