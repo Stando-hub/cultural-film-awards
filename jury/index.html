@@ -4,205 +4,241 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>審査員専用 · Jury Records | 文化映像賞</title>
+<title>審査員専用 · Jury | 文化映像賞</title>
 <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Shippori+Mincho+B1:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#141416; --paper:#f1ece2; --night:#16181c; --mute:#6a665e; --line:#d9d3c7;
-          --jp:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif; --en:'Cormorant Garamond','Times New Roman',serif; }
+  :root { --ink:#141416; --night:#16181c; --mute:#6a665e; --line:#e3ded3; --bg:#f7f5f0;
+          --jp:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif; --en:'Cormorant Garamond','Times New Roman',serif;
+          --sans:"Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "PingFang TC", "Noto Sans CJK JP", sans-serif; }
+  html[lang="zh-Hant"] { --jp:'Noto Serif TC','Shippori Mincho B1',serif; }
+  html[lang="zh-Hans"] { --jp:'Noto Serif SC','Shippori Mincho B1',serif; }
+  html[lang="en"] { --jp:'Cormorant Garamond','Shippori Mincho B1',serif; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #fbfaf7; color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", sans-serif; font-size: 14px; }
-  header.top { background: var(--night); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 10; }
-  header.top img { width: 30px; height: 26px; }
-  .brand { font-family: var(--jp); font-weight: 700; letter-spacing: 3px; font-size: 15px; }
+  html, body { overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; -webkit-text-size-adjust: 100%; }
+  button { font: inherit; color: var(--ink); -webkit-appearance: none; appearance: none; border-radius: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+
+  /* header */
+  header.top { background: var(--night); color: #fff; padding: 10px 22px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; }
+  header.top a.home { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+  header.top img { width: 28px; height: 24px; }
+  .brand { font-family: 'Shippori Mincho B1', serif; font-weight: 700; letter-spacing: 3px; font-size: 15px; white-space: nowrap; }
   .brand small { font-family: var(--en); font-weight: 500; letter-spacing: 2px; margin-left: 8px; color: #9aa3b2; font-size: 14px; }
-  header.top a.home { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; }
-  header.top a.back { color: #fff; text-decoration: none; font-size: 12px; letter-spacing: 1px; border: 1px solid rgba(255,255,255,.35); padding: 6px 12px; border-radius: 999px; transition: background .2s, border-color .2s; }
-  header.top a.back .sm { display: none; }
-  .brand { white-space: nowrap; }
-  header.top a.back:hover { background: rgba(255,255,255,.1); border-color: #fff; }
-  .who { margin-left: auto; font-size: 12px; color: #c4cad4; letter-spacing: .5px; }
-  .who a { color: #c4cad4; margin-left: 12px; }
-  main { max-width: 1100px; margin: 0 auto; padding: 34px 22px 80px; }
-  .lock { display: inline-block; font-size: 11px; letter-spacing: 2px; border: 1.5px solid var(--ink); padding: 3px 10px; margin-bottom: 10px; }
-  h1 { margin: 0; font-family: var(--jp); font-size: 24px; letter-spacing: 5px; }
-  h1 small { display: block; font-family: var(--en); font-size: 17px; letter-spacing: 2px; color: var(--mute); font-weight: 500; margin-top: 4px; }
-  .note { color: var(--mute); font-size: 12px; line-height: 1.8; margin: 12px 0 0; max-width: 760px; }
-  .stats { display: flex; gap: 0; margin: 26px 0 8px; border: 1.5px solid var(--ink); background: #fff; box-shadow: 5px 5px 0 var(--ink); width: fit-content; }
-  .stats div { padding: 12px 22px; border-right: 1px dotted #b9b2a4; text-align: center; }
+  header.top a.back { color: #fff; text-decoration: none; font-size: 12px; letter-spacing: 1px; border: 1px solid rgba(255,255,255,.35); padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+  header.top a.back:hover { background: rgba(255,255,255,.1); }
+  .langs { margin-left: auto; display: flex; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; }
+  .langs button { background: transparent; color: #c4cad4; border: 0; padding: 6px 11px; font-size: 12px; letter-spacing: .5px; }
+  .langs button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; }
+  .who { font-size: 12px; color: #c4cad4; white-space: nowrap; }
+  .who a { color: #c4cad4; margin-left: 10px; }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 120px; }
+  .lock { display: inline-block; font-size: 11px; letter-spacing: 2px; border: 1.5px solid var(--ink); padding: 3px 10px; margin-bottom: 8px; }
+  h1 { margin: 0; font-family: var(--jp); font-size: 24px; letter-spacing: 4px; }
+  .note { color: var(--mute); font-size: 12.5px; line-height: 1.8; margin: 8px 0 0; max-width: 760px; }
+  .stats { display: grid; grid-template-columns: repeat(5, auto); margin: 20px 0 0; border: 1.5px solid var(--ink); background: #fff; width: fit-content; }
+  .stats div { padding: 10px 20px; border-right: 1px dotted #b9b2a4; text-align: center; }
   .stats div:last-child { border-right: 0; }
-  .stats b { display: block; font-family: "Courier New", monospace; font-size: 24px; }
-  .stats span { font-size: 10px; letter-spacing: 1.5px; color: var(--mute); }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 30px 0 18px; border-bottom: 2px solid var(--ink); }
-  .tab { font: inherit; font-size: 13px; letter-spacing: 1px; padding: 9px 16px; border: 1.5px solid var(--ink); border-bottom: 0; background: #fff; cursor: pointer; margin-bottom: -2px; }
+  .stats b { display: block; font-family: "Courier New", monospace; font-size: 22px; }
+  .stats span { font-size: 10.5px; letter-spacing: 1px; color: var(--mute); }
+
+  /* tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 18px; align-items: stretch; }
+  .tab { border: 1.5px solid var(--ink); background: #fff; padding: 10px 16px; font-size: 14px; letter-spacing: .5px; display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.3; }
+  .tab:hover { background: #efebe2; }
   .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
-  .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; padding-bottom: 6px; }
-  .btn { font: inherit; font-size: 12px; letter-spacing: 1px; padding: 7px 14px; border: 1.5px solid var(--ink); background: #fff; cursor: pointer; }
+  .tab .badge { background: #c9a24a; color: #141416; font-weight: 700; font-size: 11px; border-radius: 999px; padding: 1px 7px; min-width: 20px; text-align: center; }
+  .tab.main { font-weight: 700; }
+  .subtabs { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; align-items: center; }
+  .subtabs .lbl { font-size: 11px; letter-spacing: 1.5px; color: var(--mute); margin-right: 4px; }
+  .subtabs .tab { font-size: 12.5px; padding: 7px 12px; border-width: 1px; }
+  .tools { margin-left: auto; display: flex; gap: 6px; }
+  .btn { border: 1px solid var(--ink); background: #fff; font-size: 12px; padding: 7px 12px; letter-spacing: .5px; }
   .btn:hover { background: var(--ink); color: #fff; }
+
+  /* records tables */
   table { width: 100%; border-collapse: collapse; background: #fff; border: 1.5px solid var(--ink); }
-  th { text-align: left; font-size: 11px; letter-spacing: 1.5px; color: var(--mute); font-weight: 600; padding: 10px 12px; border-bottom: 1.5px solid var(--ink); background: #f6f3ec; white-space: nowrap; }
-  td { padding: 12px; border-bottom: 1px solid #ece8df; vertical-align: top; line-height: 1.7; }
+  th { text-align: left; font-size: 11px; letter-spacing: 1px; color: var(--mute); font-weight: 600; padding: 10px 12px; border-bottom: 1.5px solid var(--ink); background: #f6f3ec; white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid #ece8df; vertical-align: top; line-height: 1.65; }
   tr:last-child td { border-bottom: 0; }
   .t-jp { font-family: var(--jp); font-weight: 700; font-size: 15px; }
   .t-orig { font-family: var(--en); font-style: italic; color: var(--mute); font-size: 15px; }
-  .cat { font-family: "Courier New", monospace; font-weight: 700; }
-  .who-tag { display: inline-block; background: var(--ink); color: #fff; font-size: 12px; padding: 2px 9px; margin: 0 4px 4px 0; letter-spacing: .5px; }
+  .who-tag { display: inline-block; background: var(--ink); color: #fff; font-size: 12px; padding: 2px 9px; margin: 0 4px 4px 0; }
   .who-tag small { opacity: .7; margin-left: 6px; }
   .count { font-family: "Courier New", monospace; font-weight: 700; font-size: 18px; text-align: center; }
   .reason { color: #3a3833; font-size: 13px; }
   .pending { color: var(--mute); font-style: italic; }
-  .empty { padding: 40px; text-align: center; color: var(--mute); background: #fff; border: 1.5px dashed #8a8478; }
+  .empty { padding: 34px 20px; text-align: center; color: var(--mute); background: #fff; border: 1.5px dashed #a29b8e; line-height: 1.8; }
   .state { padding: 60px 0; text-align: center; color: var(--mute); }
-  .letter { background: #fff; border: 1.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 18px 22px; margin-bottom: 22px; }
+  .letter { background: #fff; border: 1.5px solid var(--ink); padding: 16px 20px; margin-bottom: 18px; }
   .letter h3 { margin: 0 0 6px; font-family: var(--jp); font-size: 17px; letter-spacing: 2px; }
-  .letter .meta { color: var(--mute); font-size: 12px; letter-spacing: .5px; }
+  .letter .meta { color: var(--mute); font-size: 12px; }
   .letter p { margin: 10px 0 0; line-height: 1.8; }
-  /* nomination form */
-  .nf-intro { background: #fff; border: 1.5px solid var(--ink); padding: 16px 20px; margin-bottom: 22px; line-height: 1.8; font-size: 13px; }
-  .nf-intro b { font-family: var(--jp); }
-  .nf-name { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 10px; }
-  .nf-name label { font-size: 12px; letter-spacing: 1px; color: var(--mute); }
-  input.f, textarea.f { font: inherit; font-size: 14px; padding: 9px 11px; border: 1.5px solid #bdb6a8; background: #fff; width: 100%; border-radius: 0; }
+
+  /* category colours */
+  .c1 { --c:#b5452f; } .c2 { --c:#2f6b8a; } .c3 { --c:#9a7424; } .c4 { --c:#8a3f6b; }
+  .c5 { --c:#3d7a4c; } .c6 { --c:#5b4fa0; } .c7 { --c:#8c5a2b; } .c8 { --c:#24807b; }
+  .cno { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 24px; padding: 0 6px; background: var(--c, var(--ink)); color: #fff; font-family: "Courier New", monospace; font-weight: 700; font-size: 13px; }
+
+  /* deadline */
+  .deadline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--ink); color: #fff; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; }
+  .deadline b { font-family: "Courier New", monospace; font-size: 16px; letter-spacing: 1px; }
+  .deadline .cd { margin-left: auto; font-family: "Courier New", monospace; font-size: 14px; color: #e6c77a; }
+  .closed { background: #fff; border: 2px solid var(--ink); padding: 22px; text-align: center; margin-bottom: 18px; line-height: 1.9; }
+  .closed b { display: block; font-family: var(--jp); font-size: 18px; letter-spacing: 2px; }
+
+  /* nomination tab */
+  .howto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1.5px solid var(--ink); background: #fff; margin-bottom: 16px; }
+  .howto div { padding: 12px 14px; font-size: 13px; line-height: 1.6; border-right: 1px dotted #b9b2a4; }
+  .howto div:last-child { border-right: 0; }
+  .howto b { display: block; font-family: "Courier New", monospace; font-size: 12px; color: var(--mute); letter-spacing: 1px; }
+  .howto a { font-weight: 700; }
+  .namebox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; }
+  .namebox label { color: var(--mute); }
+  .namebox input { width: 240px; }
+  .namebox .acct { font-size: 12px; color: var(--mute); }
+  input.f, textarea.f { font: inherit; font-size: 15px; padding: 9px 11px; border: 1.5px solid #c9c2b4; background: #fff; width: 100%; border-radius: 0; color: var(--ink); }
   input.f:focus, textarea.f:focus { outline: none; border-color: var(--ink); }
-  .nf-name input.f { width: 260px; }
-  .nf-cat { background: #fff; border: 1.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); margin-bottom: 22px; }
-  .nf-cat h3 { margin: 0; padding: 12px 18px; border-bottom: 1.5px solid var(--ink); display: flex; gap: 12px; align-items: baseline; font-family: var(--jp); font-size: 16px; letter-spacing: 2px; }
-  .nf-cat h3 small { font-family: inherit; font-size: 12px; color: var(--mute); letter-spacing: 1px; font-weight: 500; }
-  .nf-cat h3 .n { margin-left: auto; font-family: "Courier New", monospace; font-size: 12px; color: var(--mute); }
-  .nf-rows { padding: 14px 18px 6px; }
-  .nf-row { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: start; }
-  .nf-row .more { grid-column: 1 / 3; display: none; }
-  .nf-row.open .more { display: block; }
-  .nf-row .acts { display: flex; gap: 6px; }
-  .ib { font: inherit; font-size: 12px; border: 1.5px solid #bdb6a8; background: #fff; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
-  .ib:hover { border-color: var(--ink); }
-  .nf-add { font: inherit; font-size: 13px; margin: 4px 18px 16px; padding: 8px 14px; border: 1.5px dashed var(--ink); background: #fbfaf7; cursor: pointer; letter-spacing: 1px; }
-  .nf-add:hover { background: var(--ink); color: #fff; border-style: solid; }
-  .nf-submit { position: sticky; bottom: 0; background: rgba(251,250,247,.96); padding: 14px 0; border-top: 1.5px solid var(--ink); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; z-index: 5; }
-  .nf-submit .go { font: inherit; font-size: 15px; letter-spacing: 2px; padding: 12px 28px; background: var(--ink); color: #fff; border: 0; cursor: pointer; }
-  .nf-submit .go:disabled { opacity: .5; cursor: default; }
-  .nf-msg { font-size: 13px; }
-  .nf-msg.ok { color: #1d6b3a; } .nf-msg.err { color: #a12a1a; }
-  .mine { margin-top: 34px; }
-  .mine h3 { font-family: var(--jp); font-size: 16px; letter-spacing: 2px; margin: 0 0 12px; }
-  .src { display: inline-block; font-size: 10px; letter-spacing: 1px; border: 1px solid #bdb6a8; padding: 0 5px; margin-left: 6px; color: var(--mute); vertical-align: middle; }
-  @media (max-width: 760px) { .nf-row { grid-template-columns: 1fr; } .nf-row .more { grid-column: 1; } .nf-name input.f { width: 100%; } }
-  .nf-deadline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--ink); color: #fff; padding: 12px 18px; margin-bottom: 18px; font-size: 13px; letter-spacing: 1px; }
-  .nf-deadline b { font-family: "Courier New", monospace; font-size: 18px; letter-spacing: 2px; }
-  .nf-deadline .cd { margin-left: auto; font-family: "Courier New", monospace; font-size: 15px; }
-  .nf-closed { background: #fff; border: 2px solid var(--ink); padding: 26px 22px; text-align: center; margin-bottom: 22px; line-height: 1.9; }
-  .nf-closed b { display: block; font-family: var(--jp); font-size: 18px; letter-spacing: 3px; margin-bottom: 4px; }
-  .join { max-width: 520px; margin: 30px auto; background: #fff; border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 28px 28px 24px; text-align: left; color: var(--ink); }
-  .join h2 { margin: 0 0 8px; font-family: var(--jp); font-size: 19px; letter-spacing: 3px; }
-  .join p { margin: 0 0 16px; font-size: 13px; line-height: 1.8; color: #4a463f; }
-  .join label { display: block; font-size: 12px; letter-spacing: 1px; color: var(--mute); margin: 12px 0 4px; }
-  .join .go { margin-top: 18px; font: inherit; font-size: 15px; letter-spacing: 2px; padding: 11px 24px; background: var(--ink); color: #fff; border: 0; cursor: pointer; width: 100%; }
-  .join .go:disabled { opacity: .5; }
-  .join .msg { margin-top: 12px; font-size: 13px; min-height: 1em; }
-  .join .msg.err { color: #a12a1a; }
-  .join .meta { margin-top: 14px; font-size: 11px; color: var(--mute); }
-  [hidden] { display: none !important; }
+  .ncat { background: #fff; border: 1.5px solid var(--line); border-left: 6px solid var(--c); margin-bottom: 12px; }
+  .ncat h3 { margin: 0; padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-family: var(--jp); font-size: 16px; letter-spacing: 1px; }
+  .ncat h3 .n { margin-left: auto; font-size: 12px; color: var(--mute); font-family: var(--sans); white-space: nowrap; }
+  .ncat.has h3 { border-bottom: 1px solid var(--line); }
+  .item { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 8px; align-items: center; padding: 9px 14px; border-bottom: 1px solid #f0ece4; }
+  .item:last-of-type { border-bottom: 0; }
+  .item .ttl { font-family: var(--jp); font-weight: 700; font-size: 15px; line-height: 1.4; }
+  .item .ttl small { display: block; font-family: var(--sans); font-weight: 400; font-size: 11.5px; color: var(--mute); }
+  .item .more { grid-column: 1 / -1; display: none; gap: 6px; }
+  .item.open .more { display: grid; }
+  .item.sent { background: #f6f8f4; }
+  .sentmark { font-size: 11.5px; color: #2c6b3c; white-space: nowrap; }
+  .mini { border: 1px solid #c9c2b4; background: #fff; font-size: 12.5px; padding: 6px 10px; white-space: nowrap; }
+  .mini:hover { border-color: var(--ink); }
+  .mini.on { background: #fff6df; border-color: #c9a24a; }
+  .mini.x { color: #8a3a2a; }
+  .addrow { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 8px 14px 12px; }
+  .addrow input.f { font-size: 14px; padding: 7px 10px; }
+  .addrow .mini { padding: 7px 12px; }
+  .ncat .addrow { display: none; } .ncat.adding .addrow, .ncat.has-items .addrow { display: grid; }
+  .ncat h3 .manual { margin-left: 8px; font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
+  .ncat.adding .manual, .ncat.has-items .manual { display: none; }
+  .sendbar { position: sticky; bottom: 0; background: rgba(247,245,240,.97); border-top: 1.5px solid var(--ink); padding: 12px 0; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; z-index: 8; margin-top: 6px; }
+  .go { background: var(--ink); color: #fff; border: 0; font-size: 15px; letter-spacing: 1px; padding: 12px 26px; }
+  .go:disabled { opacity: .45; cursor: default; }
+  .msg { font-size: 13px; }
+  .msg.ok { color: #1d6b3a; } .msg.err { color: #a12a1a; }
+
+  /* film list */
+  .fl-note { font-size: 13px; color: var(--mute); line-height: 1.7; margin: 0 0 12px; }
+  .fl-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+  .fl-bar select, .fl-bar input { font: inherit; font-size: 14px; padding: 9px 10px; border: 1.5px solid var(--ink); background: #fff; border-radius: 0; -webkit-appearance: none; appearance: none; color: var(--ink); min-width: 0; width: 100%; }
+  .fl-opts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+  .fl-opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .fl-count { margin-left: auto; font-family: "Courier New", monospace; font-weight: 700; }
+  .fl-month { font-family: var(--jp); font-size: 18px; letter-spacing: 2px; margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; }
+  .fl-month small { font-family: "Courier New", monospace; font-size: 12px; color: var(--mute); }
+  .fl-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; padding: 10px 6px; border-bottom: 1px solid var(--line); align-items: center; background: #fff; }
+  .fl-row.picked { background: #fffaf0; }
+  .fl-poster { width: 56px; height: 80px; object-fit: cover; background: #ebe6dc; border: 1px solid #ddd6c8; display: block; }
+  .fl-poster.none { display: flex; align-items: center; justify-content: center; color: #b3ab9c; font-size: 20px; }
+  .fl-t { font-family: var(--jp); font-weight: 700; font-size: 15.5px; line-height: 1.4; }
+  .fl-t a { text-decoration: none; } .fl-t a:hover { text-decoration: underline; }
+  .fl-m { font-size: 12px; color: var(--mute); line-height: 1.6; margin-top: 3px; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border: 1px solid #a29b8e; margin: 0 4px 2px 0; line-height: 18px; }
+  .tag.re { background: #f2e3c4; border-color: #b08a3e; } .tag.st { background: #e3ecf3; border-color: #6b8aa3; }
+  .chips { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips .cno { height: 20px; min-width: 26px; font-size: 11.5px; }
+  .pick { border: 1.5px solid var(--ink); background: #fff; font-size: 13px; padding: 8px 12px; white-space: nowrap; }
+  .pick:hover, .pick.open { background: var(--ink); color: #fff; }
+  .picker { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 0 2px; }
+  .picker button { display: grid; grid-template-columns: 34px 1fr 18px; align-items: center; gap: 8px; min-height: 48px; text-align: left; border: 1.5px solid var(--c); background: #fff; padding: 6px 10px; font-size: 13px; line-height: 1.3; }
+  .picker button .cno { height: 24px; }
+  .picker button .ck { font-weight: 700; color: var(--c); text-align: right; }
+  .picker button.on { background: var(--c); color: #fff; }
+  .picker button.on .cno { background: #fff; color: var(--c); }
+  .picker button.on .ck { color: #fff; }
+  .picker button:disabled { opacity: .55; cursor: default; }
+  .picker .hint { grid-column: 1 / -1; font-size: 12px; color: var(--mute); }
+  .fl-more { display: block; margin: 16px auto; }
+  .cart { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--night); color: #fff; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; box-shadow: 0 -4px 16px rgba(0,0,0,.15); }
+  .cart .txt { font-size: 13.5px; line-height: 1.4; }
+  .cart .txt b { font-size: 17px; color: #e6c77a; font-family: "Courier New", monospace; }
+  .cart button { margin-left: auto; background: #e6c77a; color: #141416; border: 0; font-weight: 700; font-size: 14px; padding: 10px 16px; white-space: nowrap; }
+  .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: #fff; color: var(--ink); border: 1.5px solid var(--ink); padding: 9px 16px; font-size: 13px; z-index: 40; box-shadow: 0 6px 20px rgba(0,0,0,.15); max-width: 90vw; text-align: center; }
+
+  /* join */
+  .join { max-width: 520px; margin: 30px auto; background: #fff; border: 1.5px solid var(--ink); padding: 26px; text-align: left; color: var(--ink); }
+  .join h2 { margin: 0 0 8px; font-family: var(--jp); font-size: 19px; letter-spacing: 2px; }
+  .join p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.8; color: #4a463f; }
+  .join label { display: block; font-size: 12px; color: var(--mute); margin: 12px 0 4px; }
+  .join .go { margin-top: 16px; width: 100%; }
+  .join .msg { margin-top: 12px; min-height: 1em; }
+  .join .meta { margin-top: 12px; font-size: 11px; color: var(--mute); }
+
   @media (max-width: 760px) {
-    .who { display: none; } header.top .brand small { display: none; } header.top a.back { margin-left: auto; font-size: 12px; padding: 5px 12px; } header.top a.back .lg { display: none; } header.top a.back .sm { display: inline; }
-    table, tbody, tr, td { display: block; } thead { display: none; }
-    tr { border-bottom: 1px solid #ece8df; padding: 8px 0; } td { border: 0; padding: 4px 12px; }
-    .tools { margin-left: 0; width: 100%; }
-  }
-  @media print {
-    header.top, .tabs, .tools { display: none; } [hidden] { display: block !important; }
-    section { break-before: page; } .stats, .letter { box-shadow: none; }
-  }
-  /* v2 layout: tidy tabs + tools, consistent on phones */
-  html, body { overflow-x: hidden; }
-  .tab, .btn, .ib, .nf-add, .go { -webkit-appearance: none; appearance: none; border-radius: 0; color: var(--ink); }
-  .tab[aria-selected="true"], .go, .nf-submit .go { color: #fff; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 0; margin: 30px 0 22px; align-items: stretch; }
-  .tab { margin: 0; border: 1.5px solid var(--ink); padding: 9px 14px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.35; }
-  .tab:hover { background: #f1ece2; } .tab[aria-selected="true"]:hover { background: var(--ink); }
-  .tools { margin-left: auto; padding: 0; display: flex; gap: 8px; align-items: stretch; }
-  .tools .btn { display: flex; align-items: center; justify-content: center; }
-  section#nominate, section#list, section#films, section#cats, section#letters, section#votes, section#jurors { border-top: 2px solid var(--ink); padding-top: 22px; }
-  @media (max-width: 760px) {
-    main { padding: 24px 16px 70px; }
-    h1 { font-size: 21px; letter-spacing: 3px; }
-    .stats { display: grid; grid-template-columns: repeat(6, 1fr); width: 100%; box-shadow: 4px 4px 0 var(--ink); }
-    .stats div { grid-column: span 2; padding: 10px 4px; border-right: 1px dotted #b9b2a4; border-bottom: 1px dotted #b9b2a4; }
+    header.top { padding: 9px 12px; gap: 8px; }
+    .brand small, .who { display: none; }
+    header.top a.back { padding: 5px 10px; font-size: 11.5px; }
+    header.top .brand { display: none; }
+    .langs button { padding: 5px 8px; font-size: 11.5px; }
+    main { padding: 20px 14px 130px; }
+    h1 { font-size: 20px; letter-spacing: 2px; }
+    .stats { grid-template-columns: repeat(6, 1fr); width: 100%; }
+    .stats div { grid-column: span 2; padding: 8px 4px; border-bottom: 1px dotted #b9b2a4; }
     .stats div:nth-child(3) { border-right: 0; }
     .stats div:nth-child(n+4) { grid-column: span 3; border-bottom: 0; }
     .stats div:nth-child(5) { border-right: 0; }
-    .stats b { font-size: 20px; } .stats span { font-size: 9px; letter-spacing: .5px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tab { min-height: 50px; padding: 8px 6px; font-size: 13px; letter-spacing: .5px; }
-    .tab:first-child { grid-column: 1 / -1; font-size: 15px; min-height: 54px; }
-    .tab[data-tab="jurors"], .tab[data-tab="list"] { grid-column: 1 / -1; }
-    .tools { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 0; width: 100%; }
-    .tools .btn { min-height: 42px; font-size: 12px; padding: 8px; background: #fbfaf7; }
-  }
-
-  /* 2026 film list */
-  .fl-note { font-size: 12.5px; color: var(--mute); line-height: 1.8; margin: 0 0 14px; }
-  .fl-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
-  .fl-bar select, .fl-bar input { font: inherit; font-size: 13px; padding: 9px 10px; border: 1.5px solid var(--ink); background: #fff; border-radius: 0; -webkit-appearance: none; appearance: none; color: var(--ink); min-width: 0; }
-  .fl-opts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12.5px; margin-bottom: 14px; }
-  .fl-opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-  .fl-count { margin-left: auto; font-family: "Courier New", monospace; font-weight: 700; }
-  .fl-month { font-family: var(--jp); font-size: 18px; letter-spacing: 3px; margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; }
-  .fl-month small { font-family: "Courier New", monospace; font-size: 12px; letter-spacing: 1px; color: var(--mute); }
-  .fl-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 4px 12px; padding: 10px 4px; border-bottom: 1px solid #e4dfd4; align-items: center; background: #fff; }
-  .fl-poster { display: block; width: 56px; height: 80px; object-fit: cover; background: #e9e4d9; margin-bottom: 4px; border: 1px solid #d8d2c4; }
-  .fl-date { font-family: "Courier New", monospace; font-size: 12px; color: var(--mute); }
-  .fl-t { font-family: var(--jp); font-weight: 700; font-size: 15px; line-height: 1.45; }
-  .fl-t a { color: inherit; text-decoration: none; } .fl-t a:hover { text-decoration: underline; }
-  .fl-m { font-size: 11.5px; color: var(--mute); line-height: 1.6; margin-top: 2px; }
-  .fl-tag { display: inline-block; font-size: 10.5px; padding: 1px 6px; border: 1px solid #8a8478; margin-right: 4px; letter-spacing: .5px; }
-  .fl-tag.re { background: #f2e3c4; border-color: #b08a3e; } .fl-tag.st { background: #e3ecf3; border-color: #6b8aa3; }
-  .fl-pick { font: inherit; font-size: 12px; padding: 6px 10px; border: 1.5px solid var(--ink); background: #fff; cursor: pointer; white-space: nowrap; border-radius: 0; -webkit-appearance: none; color: var(--ink); }
-  .fl-pick:hover { background: var(--ink); color: #fff; }
-  .fl-menu { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 2px; }
-  .fl-menu button { font: inherit; font-size: 12px; padding: 6px 9px; border: 1px solid var(--ink); background: #fbfaf7; cursor: pointer; border-radius: 0; -webkit-appearance: none; color: var(--ink); }
-  .fl-menu button:hover { background: var(--ink); color: #fff; }
-  .fl-more { display: block; margin: 16px auto; }
-  @media print { section#list { display: none !important; } }
-  @media (max-width: 760px) {
+    .stats b { font-size: 18px; } .stats span { font-size: 10px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .tab.main { min-height: 52px; font-size: 14px; padding: 8px 6px; }
+    .subtabs { grid-column: 1 / -1; }
+    .subtabs .lbl { width: 100%; }
+    .tools { margin-left: 0; }
+    .howto { grid-template-columns: 1fr; }
+    .howto div { border-right: 0; border-bottom: 1px dotted #b9b2a4; padding: 9px 12px; }
+    .howto div:last-child { border-bottom: 0; }
+    .namebox input { width: 100%; }
     .fl-bar { grid-template-columns: 1fr 1fr; } .fl-bar .q { grid-column: 1 / -1; }
-    .fl-row { grid-template-columns: 60px 1fr auto; } .fl-poster { width: 52px; height: 74px; }
     .fl-count { margin-left: 0; width: 100%; }
+    .fl-row { grid-template-columns: 52px 1fr auto; gap: 4px 10px; padding: 10px 4px; }
+    .fl-poster { width: 52px; height: 74px; }
+    .pick { padding: 8px 10px; }
+    .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .picker button { grid-template-columns: 30px 1fr 14px; min-height: 54px; font-size: 12.5px; padding: 6px 8px; gap: 6px; }
+    table, tbody, tr, td { display: block; } thead { display: none; }
+    tr { border-bottom: 1px solid #ece8df; padding: 8px 0; } td { border: 0; padding: 4px 12px; }
+  }
+  @media print {
+    header.top, .tabs, .cart, .sendbar, .langs { display: none !important; }
+    #list, #nominate { display: none !important; }
+    #films, #cats, #letters, #votes, #jurors { display: block !important; break-before: page; }
   }
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="home" href="/" title="公式サイト · 官方網站 · Official site"><img src="../images/logo.svg" alt=""><span class="brand">文化映像賞<small>CFA</small></span></a>
-  <a class="back" href="/"><span class="lg">← 公式サイトへ戻る · 返回官網 · Back to site</span><span class="sm">← 官網 · Site</span></a>
+  <a class="home" href="/" title="Official site"><img src="../images/logo.svg" alt=""><span class="brand">文化映像賞<small>CFA</small></span></a>
+  <a class="back" href="/" id="backLink"></a>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="ja">日本語</button><button type="button" data-lang="zh-Hant">繁中</button><button type="button" data-lang="zh-Hans">简中</button><button type="button" data-lang="en">EN</button>
+  </div>
   <span class="who" id="who"></span>
 </header>
 
 <main>
-  <span class="lock">🔒 審査員専用 · JURY ONLY</span>
-  <h1>推薦・投票記録<small>Nomination &amp; Voting Records — 2026 · 第2回</small></h1>
-  <p class="note">この頁は登録された審査員のみ閲覧できます。推薦者名を含む内部記録のため、外部への共有はご遠慮ください。<br>
-  This page is visible only to registered judges. It contains internal records, including the names of nominators — please do not share it.</p>
-
-  <div id="state" class="state">読み込み中… Loading…</div>
+  <span class="lock" id="lockTxt"></span>
+  <h1 id="h1"></h1>
+  <p class="note" id="noteTxt"></p>
+  <div id="state" class="state">…</div>
   <div id="app" hidden>
     <div class="stats" id="stats"></div>
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="nominate" aria-selected="true">✎ 推薦する · 我要推薦 · Nominate</button>
-      <button class="tab" role="tab" data-tab="list" aria-selected="false">🎬 公開作品 2025.12–2026.11 · 上映片單 · Film list</button>
-      <button class="tab" role="tab" data-tab="films" aria-selected="false">作品別 · By film</button>
-      <button class="tab" role="tab" data-tab="cats" aria-selected="false">部門別 · By category</button>
-      <button class="tab" role="tab" data-tab="letters" aria-selected="false">推薦書 · Letters</button>
-      <button class="tab" role="tab" data-tab="votes" aria-selected="false">最終投票 · Final votes</button>
-      <button class="tab" role="tab" data-tab="jurors" aria-selected="false">評審名單 · Jurors</button>
-      <div class="tools">
-        <button class="btn" id="csv" type="button">CSV ダウンロード</button>
-        <button class="btn" type="button" onclick="window.print()">印刷 · Print</button>
-      </div>
-    </div>
-    <section id="nominate"></section>
-    <section id="list" hidden></section>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <section id="list"></section>
+    <section id="nominate" hidden></section>
     <section id="films" hidden></section>
     <section id="cats" hidden></section>
     <section id="letters" hidden></section>
@@ -210,69 +246,249 @@
     <section id="jurors" hidden></section>
   </div>
 </main>
+<div class="cart" id="cart" hidden></div>
 
 <script>
-const CATS = ['最優秀文化芸術賞','最優秀社会課題賞','最優秀視覚美術賞','ジェンダー・身体表現賞','最優秀ドキュメンタリー賞','実験映画賞','クラシック・リバイバル賞','最優秀長編アニメーション賞'];
-const CATS_ZH = ['最佳文化藝術','最佳社會議題','最佳視覺美術','最佳性別議題','最佳紀錄片','最佳實驗電影','最佳經典重映','最佳長編動畫電影'];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* ---------------- language ---------------- */
+const LANGS = ['ja', 'zh-Hant', 'zh-Hans', 'en'];
+let LANG = (() => { try { const l = localStorage.getItem('cfa-lang'); if (LANGS.includes(l)) return l; } catch (e) {} const n = (navigator.language || '').toLowerCase();
+  return n.startsWith('zh') ? (/cn|sg|hans/.test(n) ? 'zh-Hans' : 'zh-Hant') : n.startsWith('ja') ? 'ja' : n ? 'en' : 'ja'; })();
+const L = (ja, zt, zs, en) => ({ ja, 'zh-Hant': zt, 'zh-Hans': zs, en });
+const T = {
+  back: L('← 公式サイト', '← 返回官網', '← 返回官网', '← Official site'),
+  lock: L('🔒 審査員専用', '🔒 評審專用', '🔒 评审专用', '🔒 JURY ONLY'),
+  h1: L('推薦・投票', '提名與投票', '提名与投票', 'Nominations & Voting'),
+  note: L('この頁は登録された審査員のみ閲覧できます。推薦者名を含む内部記録のため、外部への共有はご遠慮ください。',
+          '本頁僅限已登記的評審瀏覽。內容包含推薦人姓名等內部紀錄，請勿外傳。',
+          '本页仅限已登记的评审浏览。内容包含推荐人姓名等内部记录，请勿外传。',
+          'Only registered jurors can see this page. It holds internal records, including who nominated what — please do not share it.'),
+  loading: L('読み込み中…', '載入中…', '加载中…', 'Loading…'),
+  logout: L('ログアウト', '登出', '退出', 'Log out'),
+  tabList: L('🎬 作品リストから選ぶ', '🎬 從片單挑選', '🎬 从片单挑选', '🎬 Pick from film list'),
+  tabNom: L('✎ 私の推薦・送信', '✎ 我的推薦・送出', '✎ 我的推荐・送出', '✎ My nominations'),
+  records: L('記録', '紀錄', '记录', 'Records'),
+  tFilms: L('作品別', '依作品', '按作品', 'By film'),
+  tCats: L('部門別', '依獎項', '按奖项', 'By award'),
+  tLetters: L('推薦書', '推薦書', '推荐书', 'Letters'),
+  tVotes: L('最終投票', '最終投票', '最终投票', 'Final votes'),
+  tJurors: L('審査員', '評審名單', '评审名单', 'Jurors'),
+  csv: L('CSV', 'CSV', 'CSV', 'CSV'), print: L('印刷', '列印', '打印', 'Print'),
+  sFilms: L('作品', '作品', '作品', 'Films'), sNoms: L('推薦', '推薦', '推荐', 'Nominations'), sCats: L('部門', '獎項', '奖项', 'Awards'),
+  sJudges: L('推薦者', '推薦人', '推荐人', 'Nominators'), sVotes: L('投票', '投票', '投票', 'Votes'),
+  deadline: L('推薦締切', '提名截止', '提名截止', 'Deadline'), left: L('残り', '還有', '还有', 'left'),
+  dl: L('12/20（日）23:59 日本時間', '12/20（日）23:59 日本時間', '12/20（日）23:59 日本时间', 'Sun 20 Dec, 23:59 JST'),
+  closed: L('推薦受付は終了しました', '提名已截止', '提名已截止', 'Nominations are closed'),
+  closedTxt: L('12/20 23:59（日本時間）をもって推薦の受付・取消を締め切りました。', '已於 12/20 23:59（日本時間）截止，無法再新增或撤回。', '已于 12/20 23:59（日本时间）截止，无法再新增或撤回。', 'Nominations closed on 20 Dec at 23:59 JST. They can no longer be added or withdrawn.'),
+  how1: L('「作品リストから選ぶ」で作品の「＋ 推薦」を押し、部門を選ぶ', '在「從片單挑選」按電影旁的「＋ 推薦」，選擇獎項', '在“从片单挑选”按电影旁的“＋ 推荐”，选择奖项', 'In “Pick from film list”, tap “+ Nominate” and choose an award'),
+  how2: L('ここで推薦理由を書く（任意）。リストにない作品は各部門の欄に直接入力', '在此填寫推薦理由（選填）。片單沒有的電影可直接在各獎項欄位輸入', '在此填写推荐理由（选填）。片单没有的电影可直接在各奖项栏位输入', 'Add reasons here (optional). Films not in the list can be typed in under each award'),
+  how3: L('「送信」を押して完了。送信後も締切までは取消できます', '按「送出」即完成。截止前仍可撤回', '按“送出”即完成。截止前仍可撤回', 'Press “Submit”. You can withdraw until the deadline'),
+  yourName: L('お名前', '姓名', '姓名', 'Your name'), acct: L('ログイン', '登入帳號', '登录账号', 'Signed in as'),
+  namePh: L('例：山田太郎', '例：陳大文', '例：陈大文', 'e.g. Jane Doe'),
+  nItems: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n} film${n === 1 ? '' : 's'}`),
+  addPh: L('作品名を入力（リストにない作品も可）', '輸入片名（片單沒有的也可以）', '输入片名（片单没有的也可以）', 'Type a film title (any film)'),
+  add: L('追加', '新增', '添加', 'Add'),
+  manual: L('作品名を入力', '手動輸入', '手动输入', 'Type a title'),
+  reasonBtn: L('理由', '理由', '理由', 'Reason'),
+  reasonPh: L('推薦理由（任意）', '推薦理由（選填）', '推荐理由（选填）', 'Reason (optional)'),
+  origPh: L('原題・英題（任意）', '原名／英文片名（選填）', '原名／英文片名（选填）', 'Original / English title (optional)'),
+  remove: L('削除', '移除', '移除', 'Remove'),
+  sent: L('✓ 送信済み', '✓ 已送出', '✓ 已送出', '✓ Submitted'),
+  withdraw: L('取消', '撤回', '撤回', 'Withdraw'),
+  withdrawQ: L('この推薦を取り消しますか？', '確定撤回此推薦？', '确定撤回此推荐？', 'Withdraw this nomination?'),
+  submit: L(n => `推薦を送信（${n}）`, n => `送出推薦（${n}）`, n => `送出推荐（${n}）`, n => `Submit ${n} nomination${n === 1 ? '' : 's'}`),
+  nothing: L('まだ選んだ作品はありません。', '尚未選擇任何作品。', '尚未选择任何作品。', 'Nothing selected yet.'),
+  sending: L('送信中…', '送出中…', '送出中…', 'Sending…'),
+  sentOk: L(n => `✓ ${n} 件の推薦を送信しました。`, n => `✓ 已送出 ${n} 筆推薦。`, n => `✓ 已送出 ${n} 笔推荐。`, n => `✓ ${n} nomination(s) submitted.`),
+  sendErr: L('送信できませんでした。もう一度お試しください。', '送出失敗，請再試一次。', '送出失败，请再试一次。', 'Could not submit — please try again.'),
+  cart: L(n => `選択中 <b>${n}</b> 本`, n => `已選 <b>${n}</b> 部`, n => `已选 <b>${n}</b> 部`, n => `<b>${n}</b> selected`),
+  cartSub: L('まだ送信していません', '尚未送出', '尚未送出', 'not submitted yet'),
+  cartGo: L('理由を書いて送信 →', '填寫理由並送出 →', '填写理由并送出 →', 'Add reasons & submit →'),
+  added: L((f, c) => `「${f}」を ${c} に追加しました`, (f, c) => `已將「${f}」加入 ${c}`, (f, c) => `已将“${f}”加入 ${c}`, (f, c) => `Added “${f}” to ${c}`),
+  removed: L(f => `「${f}」を外しました`, f => `已移除「${f}」`, f => `已移除“${f}”`, f => `Removed “${f}”`),
+  dup: L('この部門にはすでに追加されています', '此獎項已經有這部電影', '此奖项已经有这部电影', 'Already added to this award'),
+  pickBtn: L('＋ 推薦', '＋ 推薦', '＋ 推荐', '+ Nominate'),
+  pickHint: L('部門を選んでください（複数可・もう一度押すと解除）', '請選擇獎項（可複選，再按一次取消）', '请选择奖项（可复选，再按一次取消）', 'Choose award(s) — tap again to remove'),
+  flNote: L('2025年12月1日〜2026年11月30日に日本で公開された作品（新作・リバイバル上映を含む）。出典：映画.com。ジャンルはあらすじからの推定です。',
+            '2025年12月1日至2026年11月30日於日本上映的電影（含新片與經典重映）。資料來源：映画.com。類型由簡介自動推定。',
+            '2025年12月1日至2026年11月30日在日本上映的电影（含新片与经典重映）。资料来源：映画.com。类型由简介自动推定。',
+            'Films released in Japan, 1 Dec 2025 – 30 Nov 2026, including revivals. Source: 映画.com. Genres are estimated from each summary.'),
+  search: L('🔍 作品名・監督で検索', '🔍 搜尋片名／導演', '🔍 搜索片名／导演', '🔍 Search title or director'),
+  allMonths: L('全ての月', '全部月份', '全部月份', 'All months'),
+  allCountries: L('全ての国', '全部國家', '全部国家', 'All countries'),
+  jpFilms: L('日本映画', '日本片', '日本片', 'Japanese films'), foreign: L('海外映画', '外國片', '外国片', 'Foreign films'),
+  asia: L('アジア映画', '亞洲片', '亚洲片', 'Asian films'), euro: L('欧州・その他', '歐洲及其他', '欧洲及其他', 'Europe & others'),
+  allGenres: L('全ジャンル', '全部類型', '全部类型', 'All genres'),
+  allTypes: L('新作＋リバイバル', '新片＋重映', '新片＋重映', 'New + revivals'),
+  newOnly: L('新作のみ', '只看新片', '只看新片', 'New releases'),
+  reOnly: L('クラシック・リバイバル', '經典重映', '经典重映', 'Classic revivals'),
+  stream: L('配信のみの作品も表示', '顯示僅串流上線的作品', '显示仅串流上线的作品', 'Include streaming-only'),
+  nFilms: L(n => `${n} 作品`, n => `${n} 部`, n => `${n} 部`, n => `${n} films`),
+  hidden: L(n => `（配信のみ ${n} 作品は非表示）`, n => `（另有 ${n} 部僅串流）`, n => `（另有 ${n} 部仅串流）`, n => ` (${n} streaming-only hidden)`),
+  onlyMine: L('選んだ作品だけ表示', '只顯示已選作品', '只显示已选作品', 'Show my picks only'),
+  revival: L('リバイバル', '重映', '重映', 'Revival'), streamTag: L('配信', '串流', '串流', 'Streaming'),
+  made: L(y => `${y}年製作`, y => `${y}年`, y => `${y}年`, y => `${y}`),
+  firstJP: L(y => `日本初公開 ${y}`, y => `日本首映 ${y}`, y => `日本首映 ${y}`, y => `first shown in Japan ${y}`),
+  min: L(m => `${m}分`, m => `${m}分鐘`, m => `${m}分钟`, m => `${m} min`),
+  dirBy: L('監督', '導演', '导演', 'dir.'),
+  more: L(n => `さらに表示（${n}）`, n => `顯示更多（${n}）`, n => `显示更多（${n}）`, n => `Show more (${n})`),
+  noMatch: L('該当する作品がありません', '沒有符合的作品', '没有符合的作品', 'No films match'),
+  building: L((a, b) => `作品リストを準備中… ${a}/${b}`, (a, b) => `片單整理中… ${a}/${b}`, (a, b) => `片单整理中… ${a}/${b}`, (a, b) => `Building the film list… ${a}/${b}`),
+  listErr: L('作品リストを読み込めませんでした。', '無法載入片單。', '无法加载片单。', 'The film list could not be loaded.'),
+  noRecs: L('まだ推薦はありません。', '目前尚無推薦。', '目前尚无推荐。', 'No nominations yet.'),
+  noReason: L('（理由未記入）', '（未填理由）', '（未填理由）', '(no reason given)'),
+  noneCat: L('推薦なし', '尚無推薦', '尚无推荐', 'None yet'),
+  hFilm: L('作品', '作品', '作品', 'Film'), hCat: L('部門', '獎項', '奖项', 'Award'), hN: L('推薦数', '推薦數', '推荐数', 'Count'),
+  hBy: L('推薦者', '推薦人', '推荐人', 'Nominated by'), hReason: L('推薦理由', '推薦理由', '推荐理由', 'Reason'),
+  hJuror: L('審査員', '評審', '评审', 'Juror'), hComment: L('コメント', '評語', '评语', 'Comment'), hDate: L('日付', '日期', '日期', 'Date'),
+  hName: L('お名前', '姓名', '姓名', 'Name'), hVia: L('登録方法', '登記方式', '登记方式', 'Via'), hReg: L('登録日時', '登記時間', '登记时间', 'Registered'),
+  noVotes: L('最終投票の記録はまだありません。投票が始まり次第ここに記録されます。', '尚無最終投票紀錄，投票開始後會記錄於此。', '尚无最终投票记录，投票开始后会记录于此。', 'No final votes yet. They will appear here once voting starts.'),
+  noLetters: L('推薦書はまだありません。', '尚無推薦書。', '尚无推荐书。', 'No letters yet.'),
+  webRec: L('Web 推薦', '網頁推薦', '网页推荐', 'Web nominations'),
+  letterNo: L('推薦書', '推薦書', '推荐书', 'Letter'),
+  authErr: L('ログインが必要です。ページを再読み込みしてください。', '需要登入，請重新整理頁面。', '需要登录，请刷新页面。', 'Please sign in — reload this page.'),
+  loadErr: L('記録を読み込めませんでした。この頁は cultural-film-awards.pages.dev/jury/ でのみ利用できます。', '無法載入紀錄。本頁僅能在 cultural-film-awards.pages.dev/jury/ 使用。', '无法加载记录。本页仅能在 cultural-film-awards.pages.dev/jury/ 使用。', 'Records could not be loaded. This page works only at cultural-film-awards.pages.dev/jury/.'),
+  joinH: L('審査員登録', '評審登記', '评审登记', 'Jury registration'),
+  joinP: L('初回のみ、審査員グループで共有された<b>審査員パスコード</b>を入力してください。', '首次登入請輸入評審群組內公布的<b>評審通行碼</b>，完成登記後即可使用。', '首次登录请输入评审群组内公布的<b>评审通行码</b>，完成登记后即可使用。', 'First time only: enter the <b>jury passcode</b> shared in the jury group.'),
+  passcode: L('審査員パスコード', '評審通行碼', '评审通行码', 'Jury passcode'),
+  register: L('登録する', '完成登記', '完成登记', 'Register'),
+  locked: L('入力回数の上限に達しました。グループで主催者にご連絡ください。', '已超過輸入次數上限，請在群組內聯絡主辦單位。', '已超过输入次数上限，请在群组内联系主办单位。', 'Too many attempts — please contact the organiser in the group.'),
+  enterCode: L('パスコードを入力してください。', '請輸入通行碼。', '请输入通行码。', 'Please enter the passcode.'),
+  checking: L('確認中…', '確認中…', '确认中…', 'Checking…'),
+  wrong: L(n => `パスコードが違います（残り ${n} 回）`, n => `通行碼錯誤（剩餘 ${n} 次）`, n => `通行码错误（剩余 ${n} 次）`, n => `Wrong passcode (${n} tries left)`),
+  triesLeft: L((u, n) => `ログイン中：${u} · 残り ${n} 回`, (u, n) => `目前登入：${u} · 剩餘 ${n} 次`, (u, n) => `目前登录：${u} · 剩余 ${n} 次`, (u, n) => `Signed in as ${u} · ${n} tries left`),
+  netErr: L('通信エラー。もう一度お試しください。', '連線錯誤，請再試一次。', '连接错误，请再试一次。', 'Network error — please try again.'),
+  joined: L('登録完了 ✓', '登記完成 ✓', '登记完成 ✓', 'Registered ✓'),
+  admin: L('管理者', '管理員', '管理员', 'Admin'), viaCode: L('パスコード', '通行碼', '通行码', 'Passcode'),
+  closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
+};
+const t = (k, ...a) => { const v = T[k][LANG] ?? T[k].en; return typeof v === 'function' ? v(...a) : v; };
+const CATN = {
+  ja: ['最優秀文化芸術賞', '最優秀社会課題賞', '最優秀視覚美術賞', 'ジェンダー・身体表現賞', '最優秀ドキュメンタリー賞', '実験映画賞', 'クラシック・リバイバル賞', '最優秀長編アニメーション賞'],
+  'zh-Hant': ['最佳文化藝術', '最佳社會議題', '最佳視覺美術', '最佳性別議題', '最佳紀錄片', '最佳實驗電影', '最佳經典重映', '最佳長編動畫電影'],
+  'zh-Hans': ['最佳文化艺术', '最佳社会议题', '最佳视觉美术', '最佳性别议题', '最佳纪录片', '最佳实验电影', '最佳经典重映', '最佳长编动画电影'],
+  en: ['Best Cultural & Artistic Film', 'Best Film on Social Issues', 'Best Visual & Aesthetic Design', 'Best Film on Gender & Body', 'Best Documentary Film', 'Best Experimental Film', 'Classic Re-Release Prize', 'Best Animated Feature'],
+};
+const CATS = CATN.ja;  // CSV keeps Japanese names
+const catName = c => CATN[LANG][c - 1];
+const GENRE = { 'アニメ': L('アニメ', '動畫', '动画', 'Animation'), 'ドキュメンタリー': L('ドキュメンタリー', '紀錄片', '纪录片', 'Documentary'),
+  'ライブ・音楽': L('ライブ・音楽', '演唱會・音樂', '演唱会・音乐', 'Music & live'), 'ホラー': L('ホラー', '恐怖', '恐怖', 'Horror'),
+  'アクション': L('アクション', '動作', '动作', 'Action'), 'サスペンス・ミステリー': L('サスペンス・ミステリー', '懸疑・推理', '悬疑・推理', 'Thriller & mystery'),
+  'SF・ファンタジー': L('SF・ファンタジー', '科幻・奇幻', '科幻・奇幻', 'Sci-fi & fantasy'), 'コメディ': L('コメディ', '喜劇', '喜剧', 'Comedy'),
+  '恋愛': L('恋愛', '愛情', '爱情', 'Romance'), '青春': L('青春', '青春', '青春', 'Youth'), '戦争・歴史': L('戦争・歴史', '戰爭・歷史', '战争・历史', 'War & history'),
+  '家族': L('家族', '家庭', '家庭', 'Family'), 'ミュージカル': L('ミュージカル', '音樂劇', '音乐剧', 'Musical'), '舞台・中継': L('舞台・中継', '舞台轉播', '舞台转播', 'Stage on screen'),
+  'ドラマ・その他': L('ドラマ・その他', '劇情・其他', '剧情・其他', 'Drama & other') };
+const gName = g => (GENRE[g] && (GENRE[g][LANG] || GENRE[g].en)) || g;
+const CTRY = { '日本': ['日本', '日本', 'Japan'], 'アメリカ': ['美國', '美国', 'USA'], 'イギリス': ['英國', '英国', 'UK'], 'フランス': ['法國', '法国', 'France'],
+  'ドイツ': ['德國', '德国', 'Germany'], 'イタリア': ['義大利', '意大利', 'Italy'], 'スペイン': ['西班牙', '西班牙', 'Spain'], '韓国': ['韓國', '韩国', 'South Korea'],
+  '中国': ['中國', '中国', 'China'], '香港': ['香港', '香港', 'Hong Kong'], '台湾': ['台灣', '台湾', 'Taiwan'], 'インド': ['印度', '印度', 'India'],
+  'カナダ': ['加拿大', '加拿大', 'Canada'], 'オーストラリア': ['澳洲', '澳大利亚', 'Australia'], 'ベルギー': ['比利時', '比利时', 'Belgium'],
+  'オランダ': ['荷蘭', '荷兰', 'Netherlands'], 'スウェーデン': ['瑞典', '瑞典', 'Sweden'], 'デンマーク': ['丹麥', '丹麦', 'Denmark'], 'ノルウェー': ['挪威', '挪威', 'Norway'],
+  'フィンランド': ['芬蘭', '芬兰', 'Finland'], 'ポーランド': ['波蘭', '波兰', 'Poland'], 'スイス': ['瑞士', '瑞士', 'Switzerland'], 'アイルランド': ['愛爾蘭', '爱尔兰', 'Ireland'],
+  'タイ': ['泰國', '泰国', 'Thailand'], 'フィリピン': ['菲律賓', '菲律宾', 'Philippines'], 'インドネシア': ['印尼', '印尼', 'Indonesia'], 'ベトナム': ['越南', '越南', 'Vietnam'],
+  'シンガポール': ['新加坡', '新加坡', 'Singapore'], 'マレーシア': ['馬來西亞', '马来西亚', 'Malaysia'], 'ブラジル': ['巴西', '巴西', 'Brazil'], 'メキシコ': ['墨西哥', '墨西哥', 'Mexico'],
+  'アルゼンチン': ['阿根廷', '阿根廷', 'Argentina'], 'イラン': ['伊朗', '伊朗', 'Iran'], 'ロシア': ['俄羅斯', '俄罗斯', 'Russia'], 'ウクライナ': ['烏克蘭', '乌克兰', 'Ukraine'],
+  'ハンガリー': ['匈牙利', '匈牙利', 'Hungary'], 'チェコ': ['捷克', '捷克', 'Czechia'], 'オーストリア': ['奧地利', '奥地利', 'Austria'], 'ポルトガル': ['葡萄牙', '葡萄牙', 'Portugal'],
+  'ギリシャ': ['希臘', '希腊', 'Greece'], 'トルコ': ['土耳其', '土耳其', 'Turkey'], 'ニュージーランド': ['紐西蘭', '新西兰', 'New Zealand'], 'イスラエル': ['以色列', '以色列', 'Israel'] };
+const cName = c => LANG === 'ja' || !CTRY[c] ? c : CTRY[c][LANG === 'zh-Hant' ? 0 : LANG === 'zh-Hans' ? 1 : 2];
+const MONTHS_EN = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const mLabel = m => { const y = m === 12 ? 2025 : 2026; return LANG === 'en' ? `${MONTHS_EN[m]} ${y}` : `${y}年${m}月`; };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pad = n => String(n).padStart(2, '0');
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
-let DATA = null, ALL = [];
+const cno = c => `<span class="cno c${c}">${pad(c)}</span>`;
+let DATA = null, ALL = [], TAB = 'list';
 
+function setLang(l) {
+  LANG = LANGS.includes(l) ? l : 'ja';
+  try { localStorage.setItem('cfa-lang', LANG); } catch (e) {}
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  document.getElementById('backLink').textContent = t('back');
+  document.getElementById('lockTxt').textContent = t('lock');
+  document.getElementById('h1').textContent = t('h1');
+  document.getElementById('noteTxt').textContent = t('note');
+  if (DATA) render(); else if (JOIN) showJoin(JOIN); else document.getElementById('state').textContent = t('loading');
+  if (FL.films.length) { fillDatalist(); buildListUI(); }
+  updateCart();
+}
+document.querySelector('.langs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
+
+/* ---------------- load ---------------- */
+let JOIN = null;
 function load() {
   return fetch('/jury/api', { credentials: 'same-origin', cache: 'no-store' })
     .then(r => r.status === 401 ? Promise.reject('auth')
       : r.status === 403 ? r.json().then(j => Promise.reject(j.error === 'not_registered' ? { join: j } : 'http'))
       : r.ok ? r.json() : Promise.reject('http'))
-    .then(d => { DATA = d; render(); if (!FL.started) loadFilmList(); })
+    .then(d => { DATA = d; JOIN = null; render(); if (!FL.started) loadFilmList(); })
     .catch(e => {
-      document.getElementById('state').hidden = false;
-      if (e && e.join) { showJoin(e.join); return; }
-      document.getElementById('state').innerHTML = e === 'auth'
-        ? 'ログインが必要です。<a href="./">再読み込み</a>してください。<br>Please sign in — <a href="./">reload this page</a>.'
-        : '記録を読み込めませんでした。この頁は cultural-film-awards.pages.dev/jury/ でのみ利用できます。<br>Records could not be loaded. This page works only at cultural-film-awards.pages.dev/jury/.';
+      const st = document.getElementById('state'); st.hidden = false;
+      if (e && e.join) { JOIN = e.join; showJoin(e.join); return; }
+      st.innerHTML = esc(e === 'auth' ? t('authErr') : t('loadErr'));
     });
 }
-load();
 
 function showJoin(j) {
   document.getElementById('app').hidden = true;
-  document.getElementById('who').innerHTML = esc(j.user) + ' <a href="/cdn-cgi/access/logout">ログアウト</a>';
-  const locked = j.tries_left <= 0;
-  const st = document.getElementById('state');
-  st.innerHTML = `<div class="join">
-    <h2>評審登記 · 評審登記 · Jury registration</h2>
-    <p>初回のみ、評審グループで共有された<b>評審パスコード</b>を入力してください。<br>
-       首次登入請輸入評審群組內公布的<b>評審通行碼</b>，完成登記後即可使用。<br>
-       First time only: enter the jury passcode shared in the jury group.</p>
-    ${locked ? '<p class="msg err">入力回数の上限に達しました。· 已超過輸入次數上限，請在群組內聯絡主辦單位。· Too many attempts — please contact the organiser.</p>' : `
-    <label for="jName">お名前 · 姓名 · Your name</label><input class="f" id="jName" maxlength="60" autocomplete="name">
-    <label for="jCode">評審パスコード · 評審通行碼 · Jury passcode</label><input class="f" id="jCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CFA-XXXXXX">
-    <button type="button" class="go" id="jGo">登記する · 完成登記 · Register</button>
-    <div class="msg" id="jMsg"></div>
-    <div class="meta">ログイン中 · 目前登入：${esc(j.user)} · 残り ${j.tries_left} 回 · 剩餘 ${j.tries_left} 次</div>`}
-  </div>`;
-  const go = document.getElementById('jGo');
-  if (!go) return;
+  document.getElementById('who').innerHTML = esc(j.user) + ` <a href="/cdn-cgi/access/logout">${t('logout')}</a>`;
+  const locked = j.tries_left <= 0, st = document.getElementById('state');
+  st.innerHTML = `<div class="join"><h2>${t('joinH')}</h2><p>${t('joinP')}</p>
+    ${locked ? `<p class="msg err">${t('locked')}</p>` : `
+    <label for="jName">${t('yourName')}</label><input class="f" id="jName" maxlength="60" autocomplete="name">
+    <label for="jCode">${t('passcode')}</label><input class="f" id="jCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CFA-XXXXXX">
+    <button type="button" class="go" id="jGo">${t('register')}</button><div class="msg" id="jMsg"></div>
+    <div class="meta">${esc(t('triesLeft', j.user, j.tries_left))}</div>`}</div>`;
+  const go = document.getElementById('jGo'); if (!go) return;
   const submit = async () => {
     const msg = document.getElementById('jMsg'), code = document.getElementById('jCode').value.trim();
-    if (!code) { msg.className = 'msg err'; msg.textContent = 'パスコードを入力してください。· 請輸入通行碼。'; return; }
-    go.disabled = true; msg.className = 'msg'; msg.textContent = '確認中… · 確認中…';
+    if (!code) { msg.className = 'msg err'; msg.textContent = t('enterCode'); return; }
+    go.disabled = true; msg.className = 'msg'; msg.textContent = t('checking');
     try {
-      const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'join', passcode: code, name: document.getElementById('jName').value.trim() }) });
+      const name = document.getElementById('jName').value.trim();
+      const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'join', passcode: code, name }) });
       const d = await r.json();
-      if (d.ok) { try { localStorage.setItem('cfa-jury-name', document.getElementById('jName').value.trim()); } catch (e) {} st.innerHTML = '登記完了 · 登記完成 ✓'; load(); return; }
-      if (d.error === 'locked' || d.tries_left === 0) { showJoin({ user: j.user, tries_left: 0 }); return; }
-      msg.className = 'msg err'; msg.textContent = `パスコードが違います（残り ${d.tries_left} 回）· 通行碼錯誤（剩餘 ${d.tries_left} 次）· Wrong passcode`;
-      document.querySelector('.join .meta').textContent = `ログイン中 · 目前登入：${j.user} · 残り ${d.tries_left} 回 · 剩餘 ${d.tries_left} 次`;
-    } catch (e) { msg.className = 'msg err'; msg.textContent = '通信エラー · 連線錯誤，請再試一次。'; }
+      if (d.ok) { try { localStorage.setItem('cfa-jury-name', name); } catch (e) {} st.textContent = t('joined'); load(); return; }
+      if (d.error === 'locked' || d.tries_left === 0) { JOIN = { user: j.user, tries_left: 0 }; showJoin(JOIN); return; }
+      JOIN = { user: j.user, tries_left: d.tries_left };
+      msg.className = 'msg err'; msg.textContent = t('wrong', d.tries_left);
+      document.querySelector('.join .meta').textContent = t('triesLeft', j.user, d.tries_left);
+    } catch (e) { msg.className = 'msg err'; msg.textContent = t('netErr'); }
     finally { go.disabled = false; }
   };
   go.addEventListener('click', submit);
   document.getElementById('jCode').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
 }
 
+/* ---------------- drafts (picked, not yet submitted) ---------------- */
+let DRAFT = [];
+const draftKey = () => 'cfa-jury-draft:' + (DATA ? DATA.user : '');
+function loadDraft() { try { DRAFT = JSON.parse(localStorage.getItem(draftKey()) || '[]'); } catch (e) { DRAFT = []; } }
+function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify(DRAFT)); } catch (e) {} updateCart(); }
+const mine = () => (DATA && DATA.entries || []).filter(e => e.email === DATA.user);
+const has = (cat, film) => DRAFT.some(d => d.cat === cat && norm(d.film) === norm(film));
+const sentHas = (cat, film) => mine().some(e => e.cat_no === cat && norm(e.film) === norm(film));
+function addDraft(cat, film, extra = {}) {
+  if (has(cat, film) || sentHas(cat, film)) return false;
+  DRAFT.push({ k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cat, film, orig: '', reason: '', ...extra });
+  saveDraft(); return true;
+}
+function removeDraft(cat, film) { DRAFT = DRAFT.filter(d => !(d.cat === cat && norm(d.film) === norm(film))); saveDraft(); }
+
+let toastT = 0;
+function toast(s) {
+  let el = document.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2200);
+}
+function updateCart() {
+  const c = document.getElementById('cart'); if (!c) return;
+  const n = DRAFT.length;
+  c.hidden = !(DATA && n && TAB === 'list' && isOpen());
+  if (!c.hidden) c.innerHTML = `<div class="txt">${t('cart', n)}<br><span style="color:#aab">${t('cartSub')}</span></div><button type="button" id="cartGo">${t('cartGo')}</button>`;
+  const b = document.querySelector('.tab[data-tab="nominate"] .badge'); if (b) { b.textContent = n; b.hidden = !n; }
+}
+
+/* ---------------- main render ---------------- */
 function groupFilms(list) {
   const groups = [];
   list.forEach(n => {
@@ -284,188 +500,184 @@ function groupFilms(list) {
   });
   return groups.map(g => g.items);
 }
+function renderTabs() {
+  const sub = ['films', 'cats', 'letters', 'votes', 'jurors'], key = { films: 'tFilms', cats: 'tCats', letters: 'tLetters', votes: 'tVotes', jurors: 'tJurors' };
+  document.getElementById('tabs').innerHTML =
+    `<button class="tab main" data-tab="list" aria-selected="${TAB === 'list'}">${t('tabList')}</button>` +
+    `<button class="tab main" data-tab="nominate" aria-selected="${TAB === 'nominate'}">${t('tabNom')} <span class="badge" ${DRAFT.length ? '' : 'hidden'}>${DRAFT.length}</span></button>` +
+    `<div class="subtabs"><span class="lbl">${t('records')}</span>` + sub.map(s => `<button class="tab" data-tab="${s}" aria-selected="${TAB === s}">${t(key[s])}</button>`).join('') +
+    `<div class="tools"><button class="btn" id="csv" type="button">${t('csv')}</button><button class="btn" type="button" onclick="window.print()">${t('print')}</button></div></div>`;
+}
+function showTab(id) {
+  TAB = id;
+  ['list', 'nominate', 'films', 'cats', 'letters', 'votes', 'jurors'].forEach(s => document.getElementById(s).hidden = s !== id);
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+  if (id === 'nominate') renderForm();
+  updateCart();
+}
 
 function render() {
   const d = DATA;
-  document.getElementById('who').innerHTML = esc(d.name ? d.name + ' · ' + d.user : d.user) + ' <a href="/cdn-cgi/access/logout">ログアウト</a>';
+  loadDraft();
+  document.getElementById('who').innerHTML = esc(d.name ? d.name + ' · ' + d.user : d.user) + ` <a href="/cdn-cgi/access/logout">${t('logout')}</a>`;
   const fromForm = (d.entries || []).map(e => ({ id: e.id, cat_no: e.cat_no, film_jp: e.film, film_orig: e.film_orig || '', nominator: e.name, email: e.email,
     affiliation: '', submitted: (e.created_at || '').slice(0, 10), reason: e.reason || '', director: '', year: null, countries: '', version: null, letter_id: null, form: true }));
   ALL = d.nominations.concat(fromForm).sort((a, b) => a.cat_no - b.cat_no);
-  const films = groupFilms(ALL);
-  const cats = new Set(ALL.map(n => n.cat_no));
-  const judges = new Set(ALL.map(n => n.nominator));
+  const films = groupFilms(ALL), cats = new Set(ALL.map(n => n.cat_no)), judges = new Set(ALL.map(n => n.nominator));
   document.getElementById('stats').innerHTML =
-    `<div><b>${pad(films.length)}</b><span>作品 FILMS</span></div><div><b>${pad(ALL.length)}</b><span>推薦 NOMINATIONS</span></div>` +
-    `<div><b>${cats.size}/8</b><span>部門 CATEGORIES</span></div><div><b>${pad(judges.size)}</b><span>推薦者 NOMINATORS</span></div>` +
-    `<div><b>${pad(d.votes.length)}</b><span>投票 VOTES</span></div>`;
+    `<div><b>${pad(films.length)}</b><span>${t('sFilms')}</span></div><div><b>${pad(ALL.length)}</b><span>${t('sNoms')}</span></div>` +
+    `<div><b>${cats.size}/8</b><span>${t('sCats')}</span></div><div><b>${pad(judges.size)}</b><span>${t('sJudges')}</span></div><div><b>${pad(d.votes.length)}</b><span>${t('sVotes')}</span></div>`;
+  renderTabs();
   const tag = n => `<span class="who-tag">${esc(n.nominator)}<small>${n.form ? 'Web' : esc(n.affiliation || '')} · ${esc(n.submitted)}</small></span>`;
 
-  // by film
-  const rows = films.map(list => {
-    const f = list.find(n => !n.form) || list[0];
-    const catsOf = [...new Set(list.map(n => n.cat_no))].map(c => `<span class="cat">${pad(c)}</span> ${esc(CATS[c - 1])}`).join('<br>');
-    const meta = [f.director, f.year, f.countries, f.version].filter(Boolean).map(esc).join(' · ');
-    return `<tr><td><div class="t-jp">${esc(f.film_jp)}</div><div class="t-orig">${esc(f.film_orig)}</div>${meta ? `<div style="font-size:12px;color:#6a665e">${meta}</div>` : ''}</td>
-      <td>${catsOf}</td><td class="count">${list.length}</td><td>${list.map(tag).join('')}</td></tr>`;
-  }).join('');
-  document.getElementById('films').innerHTML = rows
-    ? `<table><thead><tr><th>作品 Film</th><th>部門 Category</th><th>推薦数</th><th>推薦者 Nominated by</th></tr></thead><tbody>${rows}</tbody></table>`
-    : '<div class="empty">まだ推薦はありません。</div>';
+  document.getElementById('films').innerHTML = films.length ? `<table><thead><tr><th>${t('hFilm')}</th><th>${t('hCat')}</th><th>${t('hN')}</th><th>${t('hBy')}</th></tr></thead><tbody>` +
+    films.map(list => {
+      const f = list.find(n => !n.form) || list[0];
+      const meta = [f.director, f.year, f.countries, f.version].filter(Boolean).map(esc).join(' · ');
+      return `<tr><td><div class="t-jp">${esc(f.film_jp)}</div><div class="t-orig">${esc(f.film_orig)}</div>${meta ? `<div style="font-size:12px;color:#6a665e">${meta}</div>` : ''}</td>
+        <td>${[...new Set(list.map(n => n.cat_no))].map(c => `${cno(c)} ${esc(catName(c))}`).join('<br>')}</td><td class="count">${list.length}</td><td>${list.map(tag).join('')}</td></tr>`;
+    }).join('') + '</tbody></table>' : `<div class="empty">${t('noRecs')}</div>`;
 
-  // by category
-  document.getElementById('cats').innerHTML = `<table><thead><tr><th>部門</th><th>作品</th><th>推薦者</th><th>推薦理由</th></tr></thead><tbody>` +
-    CATS.map((c, i) => {
-      const ns = ALL.filter(n => n.cat_no === i + 1);
-      const ps = d.pending.filter(p => p.cat_no === i + 1);
-      const head = `<td rowspan="${Math.max(1, ns.length + ps.length)}"><span class="cat">${pad(i + 1)}</span><br>${esc(c)}</td>`;
-      if (!ns.length && !ps.length) return `<tr>${head}<td colspan="3" class="pending">推薦なし</td></tr>`;
-      return ns.map((n, j) => `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(n.film_jp)}</div><div class="t-orig">${esc(n.film_orig)}</div></td>
-          <td>${tag(n)}</td><td class="reason">${esc(n.reason) || '<span class="pending">（理由未記入）</span>'}</td></tr>`).join('') +
-        ps.map((p, j) => `<tr>${!ns.length && j === 0 ? head : ''}<td class="pending" colspan="2">${esc(p.nominator)}（${esc(p.submitted)}）：推薦なし</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
-    }).join('') + `</tbody></table>`;
+  document.getElementById('cats').innerHTML = `<table><thead><tr><th>${t('hCat')}</th><th>${t('hFilm')}</th><th>${t('hBy')}</th><th>${t('hReason')}</th></tr></thead><tbody>` +
+    CATS.map((_, i) => {
+      const ns = ALL.filter(n => n.cat_no === i + 1), ps = d.pending.filter(p => p.cat_no === i + 1);
+      const head = `<td rowspan="${Math.max(1, ns.length + ps.length)}">${cno(i + 1)}<br>${esc(catName(i + 1))}</td>`;
+      if (!ns.length && !ps.length) return `<tr>${head}<td colspan="3" class="pending">${t('noneCat')}</td></tr>`;
+      return ns.map((n, j) => `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(n.film_jp)}</div><div class="t-orig">${esc(n.film_orig)}</div></td><td>${tag(n)}</td><td class="reason">${esc(n.reason) || `<span class="pending">${t('noReason')}</span>`}</td></tr>`).join('') +
+        ps.map((p, j) => `<tr>${!ns.length && j === 0 ? head : ''}<td class="pending" colspan="2">${esc(p.nominator)}（${esc(p.submitted)}）</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
+    }).join('') + '</tbody></table>';
 
-  // letters
-  const webGroups = {};
-  fromForm.forEach(n => { (webGroups[n.email] = webGroups[n.email] || []).push(n); });
+  const webGroups = {}; fromForm.forEach(n => { (webGroups[n.email] = webGroups[n.email] || []).push(n); });
   document.getElementById('letters').innerHTML = d.letters.map(l => {
     const ns = d.nominations.filter(n => n.letter_id === l.id);
-    return `<div class="letter"><h3>推薦書 No.${l.id} — ${esc(l.nominator)}</h3>
-      <div class="meta">${esc(l.affiliation)} · 提出日 ${esc(l.submitted)} · ${esc(l.round)} · 宛先：${esc(l.addressed_to)}</div>
-      <p>${esc(l.summary)}</p>
-      <p>${ns.map(n => `<span class="cat">${pad(n.cat_no)}</span> ${esc(n.film_jp)}（${esc(n.film_orig)}）`).join('<br>')}</p></div>`;
-  }).join('') + Object.values(webGroups).map(ns => `<div class="letter"><h3>Web 推薦 — ${esc(ns[0].nominator)}</h3>
-      <div class="meta">${esc(ns[0].email)} · ${ns.length} 件</div>
-      <p>${ns.map(n => `<span class="cat">${pad(n.cat_no)}</span> ${esc(n.film_jp)}${n.film_orig ? '（' + esc(n.film_orig) + '）' : ''} <span style="color:#8a8478;font-size:12px">${esc(n.submitted)}</span>`).join('<br>')}</p></div>`).join('')
-    || '<div class="empty">推薦書はまだありません。</div>';
+    return `<div class="letter"><h3>${t('letterNo')} No.${l.id} — ${esc(l.nominator)}</h3><div class="meta">${esc(l.affiliation)} · ${esc(l.submitted)} · ${esc(l.round)} · ${esc(l.addressed_to)}</div>
+      <p>${esc(l.summary)}</p><p>${ns.map(n => `${cno(n.cat_no)} ${esc(n.film_jp)}（${esc(n.film_orig)}）`).join('<br>')}</p></div>`;
+  }).join('') + Object.values(webGroups).map(ns => `<div class="letter"><h3>${t('webRec')} — ${esc(ns[0].nominator)}</h3><div class="meta">${esc(ns[0].email)} · ${ns.length}</div>
+      <p>${ns.map(n => `${cno(n.cat_no)} ${esc(n.film_jp)}${n.film_orig ? '（' + esc(n.film_orig) + '）' : ''} <span style="color:#8a8478;font-size:12px">${esc(n.submitted)}</span>`).join('<br>')}</p></div>`).join('')
+    || `<div class="empty">${t('noLetters')}</div>`;
 
-  // final votes
   document.getElementById('votes').innerHTML = d.votes.length
-    ? `<table><thead><tr><th>部門</th><th>作品</th><th>審査員</th><th>コメント</th><th>日付</th></tr></thead><tbody>` +
-      d.votes.map(v => `<tr><td><span class="cat">${pad(v.cat_no)}</span> ${esc(CATS[v.cat_no - 1])}</td><td class="t-jp">${esc(v.film_jp)}</td><td><span class="who-tag">${esc(v.juror)}</span></td><td class="reason">${esc(v.comment)}</td><td>${esc(v.voted_at)}</td></tr>`).join('') + `</tbody></table>`
-    : '<div class="empty">最終投票の記録はまだありません。投票が始まり次第ここに記録されます。<br>No final votes recorded yet.</div>';
+    ? `<table><thead><tr><th>${t('hCat')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th>${t('hComment')}</th><th>${t('hDate')}</th></tr></thead><tbody>` +
+      d.votes.map(v => `<tr><td>${cno(v.cat_no)} ${esc(catName(v.cat_no))}</td><td class="t-jp">${esc(v.film_jp)}</td><td><span class="who-tag">${esc(v.juror)}</span></td><td class="reason">${esc(v.comment)}</td><td>${esc(v.voted_at)}</td></tr>`).join('') + '</tbody></table>'
+    : `<div class="empty">${t('noVotes')}</div>`;
 
-  // jurors
   const js = d.jurors || [];
-  document.getElementById('jurors').innerHTML = `<table><thead><tr><th>#</th><th>お名前 · 姓名 · Name</th>${d.admin ? '<th>Email</th><th>登記方法</th>' : ''}<th>登記日時 · Registered</th></tr></thead><tbody>` +
-    js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? '管理者' : '通行碼'}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + `</tbody></table>`;
+  document.getElementById('jurors').innerHTML = `<table><thead><tr><th>#</th><th>${t('hName')}</th>${d.admin ? `<th>Email</th><th>${t('hVia')}</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
+    js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
-  renderForm();
+  skew = d.now ? Date.parse(d.now) - Date.now() : 0;
+  showTab(TAB);
+  if (FL.films.length) drawList();
   document.getElementById('state').hidden = true;
   document.getElementById('app').hidden = false;
 }
 
-/* ---------- nomination form ---------- */
-let skew = 0;  // server time minus device time
+/* ---------------- deadline ---------------- */
+let skew = 0;
 const isOpen = () => DATA && (Date.now() + skew) <= Date.parse(DATA.deadline);
 function deadlineBar() {
   const ms = Date.parse(DATA.deadline) - (Date.now() + skew);
-  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sec = Math.floor(ms % 6e4 / 1e3);
-  const cd = ms > 0 ? `あと · 還有 ${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : '';
-  return `<div class="nf-deadline">推薦締切 · 提名截止 · Deadline <b>12/20 (日) 23:59 JST</b><span class="cd">${cd}</span></div>`;
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  const cd = ms > 0 ? `${t('left')} ${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : '';
+  return `<div class="deadline">${t('deadline')} <b>${t('dl')}</b><span class="cd">${cd}</span></div>`;
 }
-const CLOSED_HTML = `<div class="nf-closed"><b>推薦受付は終了しました · 提名已截止</b>12/20 23:59（日本時間）をもって推薦の受付・取消を締め切りました。<br>提名已於 12/20 23:59（日本時間）截止，無法再新增或撤回。<br>Nominations closed on 20 Dec, 23:59 JST.</div>`;
+let wasOpen = null;
 setInterval(() => {
   if (!DATA) return;
-  const bar = document.querySelector('.nf-deadline');
-  if (bar) bar.outerHTML = deadlineBar();
-  if (formBuilt && !isOpen() && !document.querySelector('#nominate .nf-closed')) { formBuilt = false; renderForm(); }
+  document.querySelectorAll('.deadline').forEach(b => b.outerHTML = deadlineBar());
+  const o = isOpen(); if (wasOpen !== null && o !== wasOpen) { renderForm(); if (FL.films.length) drawList(); updateCart(); } wasOpen = o;
 }, 1000);
 
-let formBuilt = false;
-function rowHTML() {
-  return `<div class="nf-row">
-    <input class="f film" type="text" maxlength="200" list="cfaFilms" autocomplete="off" placeholder="作品名（必須）· 片名（必填）· Film title *">
-    <input class="f orig" type="text" maxlength="200" placeholder="原題・英題（任意）· 原名 · Original title">
-    <div class="acts"><button type="button" class="ib why">＋ 理由</button><button type="button" class="ib del" aria-label="Remove">×</button></div>
-    <div class="more"><textarea class="f reason" rows="2" maxlength="3000" placeholder="推薦理由（任意）· 推薦理由（選填）· Reason (optional)"></textarea></div>
-  </div>`;
-}
+/* ---------------- my nominations ---------------- */
 function renderForm() {
-  const box = document.getElementById('nominate');
-  skew = DATA.now ? Date.parse(DATA.now) - Date.now() : 0;
-  if (!isOpen()) {
-    box.innerHTML = CLOSED_HTML + '<div class="mine" id="mine"></div>';
-    formBuilt = true;
-  } else if (!formBuilt || document.querySelector('#nominate .nf-closed')) {
-    let saved = ''; try { saved = localStorage.getItem('cfa-jury-name') || ''; } catch (e) {}
-    box.innerHTML = deadlineBar() + `<div class="nf-intro">
-        <b>推薦したい作品を、各部門の欄に入力してください。</b>必須は<b>作品名</b>のみ。1部門に何本でも入力できます。推薦理由は任意です（後から補足できます）。<br>
-        <b>請在各獎項欄位填寫想推薦的片名。</b>僅片名為必填，每個獎項可填寫多部，推薦理由可留空。<br>
-        Enter the films you wish to nominate under each award. Only the film title is required; add as many as you like.
-        <div class="nf-name"><label for="nfName">お名前 · 姓名 · Your name</label><input class="f" id="nfName" type="text" maxlength="60" value="${esc(DATA.name || saved)}" placeholder="例：山田太郎">
-        <span style="font-size:12px;color:#6a665e">ログイン：${esc(DATA.user)}</span></div></div>` +
-      CATS.map((c, i) => `<div class="nf-cat" data-cat="${i + 1}"><h3><span class="cat">${pad(i + 1)}</span>${esc(c)}<small>${esc(CATS_ZH[i])}</small><span class="n"></span></h3>
-        <div class="nf-rows">${rowHTML()}</div><button type="button" class="nf-add">＋ 作品を追加 · 新增片名 · Add a film</button></div>`).join('') +
-      `<div class="nf-submit"><button type="button" class="go" id="nfGo">推薦を送信 · 送出推薦 · Submit</button><span class="nf-msg" id="nfMsg"></span></div>
-       <div class="mine" id="mine"></div>`;
-    formBuilt = true;
-  }
-  const mine = (DATA.entries || []).filter(e => e.email === DATA.user);
-  document.getElementById('mine').innerHTML = `<h3>あなたの推薦 · 我的推薦 · Your nominations（${mine.length}）</h3>` + (mine.length
-    ? `<table><thead><tr><th>部門</th><th>作品</th><th>推薦理由</th><th>日時</th><th></th></tr></thead><tbody>` +
-      mine.map(e => `<tr><td><span class="cat">${pad(e.cat_no)}</span> ${esc(CATS[e.cat_no - 1])}</td><td><div class="t-jp">${esc(e.film)}</div><div class="t-orig">${esc(e.film_orig || '')}</div></td>
-        <td class="reason">${esc(e.reason || '')}</td><td style="white-space:nowrap;font-size:12px">${esc(new Date(e.created_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }))}</td>
-        <td>${isOpen() ? `<button type="button" class="ib withdraw" data-id="${e.id}">取消 · Withdraw</button>` : ''}</td></tr>`).join('') + `</tbody></table>`
-    : '<div class="empty">まだ送信された推薦はありません。· 尚無推薦紀錄。</div>');
+  const box = document.getElementById('nominate'); if (!DATA) return;
+  const open = isOpen(), sent = mine();
+  let saved = ''; try { saved = localStorage.getItem('cfa-jury-name') || ''; } catch (e) {}
+  const nameVal = (document.getElementById('nfName') || {}).value ?? (DATA.name || saved);
+  const head = open ? deadlineBar() + `<div class="howto"><div><b>1</b>${t('how1').replace(/「([^」]+)」/, (m, x) => `「<a href="#" data-goto="list">${x}</a>」`).replace(/“([^”]+)”/, (m, x) => `“<a href="#" data-goto="list">${x}</a>”`)}</div><div><b>2</b>${t('how2')}</div><div><b>3</b>${t('how3')}</div></div>
+      <div class="namebox"><label for="nfName">${t('yourName')}</label><input class="f" id="nfName" maxlength="60" value="${esc(nameVal)}" placeholder="${esc(t('namePh'))}"><span class="acct">${t('acct')}: ${esc(DATA.user)}</span></div>`
+    : `<div class="closed"><b>${t('closed')}</b>${t('closedTxt')}</div>`;
+  const cards = CATS.map((_, i) => {
+    const c = i + 1, dr = DRAFT.filter(x => x.cat === c), sn = sent.filter(e => e.cat_no === c);
+    if (!open && !sn.length) return '';
+    const items = dr.map(x => `<div class="item${x.reason || x.orig || x._open ? ' open' : ''}" data-k="${x.k}">
+        <div class="ttl">${esc(x.film)}${x.meta ? `<small>${esc(x.meta)}</small>` : ''}</div>
+        <button type="button" class="mini why${x.reason ? ' on' : ''}">✎ ${t('reasonBtn')}</button><button type="button" class="mini x del" title="${esc(t('remove'))}">✕</button>
+        <div class="more"><textarea class="f reason" rows="2" maxlength="3000" placeholder="${esc(t('reasonPh'))}">${esc(x.reason)}</textarea><input class="f orig" maxlength="200" placeholder="${esc(t('origPh'))}" value="${esc(x.orig)}"></div></div>`).join('') +
+      sn.map(e => `<div class="item sent"><div class="ttl">${esc(e.film)}${e.reason ? `<small>${esc(e.reason.slice(0, 80))}${e.reason.length > 80 ? '…' : ''}</small>` : ''}</div>
+        <span class="sentmark">${t('sent')}</span>${open ? `<button type="button" class="mini x withdraw" data-id="${e.id}">${t('withdraw')}</button>` : '<span></span>'}</div>`).join('');
+    const n = dr.length + sn.length;
+    return `<div class="ncat c${c}${n ? ' has has-items' : ''}" data-cat="${c}"><h3>${cno(c)}<span>${esc(catName(c))}</span><span class="n">${n ? t('nItems', n) : ''}</span>${open && !n ? `<button type="button" class="mini manual">＋ ${t('manual')}</button>` : ''}</h3>${items}
+      ${open ? `<div class="addrow"><input class="f addin" list="cfaFilms" autocomplete="off" maxlength="200" placeholder="${esc(t('addPh'))}"><button type="button" class="mini addbtn">＋ ${t('add')}</button></div>` : ''}</div>`;
+  }).join('');
+  box.innerHTML = head + cards + (open ? `<div class="sendbar"><button type="button" class="go" id="nfGo" ${DRAFT.length ? '' : 'disabled'}>${t('submit', DRAFT.length)}</button><span class="msg" id="nfMsg">${DRAFT.length ? '' : esc(t('nothing'))}</span></div>` : '');
 }
-function countRows() {
-  document.querySelectorAll('.nf-cat').forEach(c => {
-    const n = [...c.querySelectorAll('.film')].filter(i => i.value.trim()).length;
-    c.querySelector('.n').textContent = n ? n + ' 本' : '';
-  });
+function addManual(card) {
+  const inp = card.querySelector('.addin'), v = inp.value.trim(); if (!v) { inp.focus(); return; }
+  const c = +card.dataset.cat, f = FL.films.find(x => x.t === v);
+  if (!addDraft(c, v, f ? { id: f.id, meta: metaShort(f) } : {})) { toast(t('dup')); return; }
+  renderForm(); renderTabsBadge();
+  const nc = document.querySelector(`#nominate .ncat[data-cat="${c}"] .addin`); if (nc) nc.focus();
 }
-document.addEventListener('input', e => { if (e.target.closest('.nf-cat')) { countRows(); const m = document.getElementById('nfMsg'); if (m.classList.contains('err')) { m.textContent = ''; m.className = 'nf-msg'; } } });
+const renderTabsBadge = () => updateCart();
+const metaShort = f => [f.c.map(cName).join('・'), f.y ? t('made', f.y) : '', f.dir ? t('dirBy') + ' ' + f.dir : ''].filter(Boolean).join(' · ');
+
+document.addEventListener('input', e => {
+  const it = e.target.closest('#nominate .item'); if (!it) return;
+  const x = DRAFT.find(d => d.k === it.dataset.k); if (!x) return;
+  if (e.target.classList.contains('reason')) { x.reason = e.target.value; it.querySelector('.why').classList.toggle('on', !!x.reason.trim()); }
+  if (e.target.classList.contains('orig')) x.orig = e.target.value;
+  saveDraft();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('addin')) { e.preventDefault(); addManual(e.target.closest('.ncat')); } });
 document.addEventListener('click', async e => {
-  const t = e.target;
-  if (t.closest('.nf-add')) { const rows = t.closest('.nf-cat').querySelector('.nf-rows'); rows.insertAdjacentHTML('beforeend', rowHTML()); rows.lastElementChild.querySelector('.film').focus(); return; }
-  if (t.closest('.why')) { const r = t.closest('.nf-row'); r.classList.toggle('open'); if (r.classList.contains('open')) r.querySelector('.reason').focus(); return; }
-  if (t.closest('.del')) { const rows = t.closest('.nf-rows'), r = t.closest('.nf-row'); if (rows.children.length > 1) r.remove(); else r.querySelectorAll('input,textarea').forEach(i => i.value = ''); countRows(); return; }
-  if (t.closest('.withdraw')) {
-    if (!confirm('この推薦を取り消しますか？ · 確定取消此推薦？ · Withdraw this nomination?')) return;
-    await fetch('/jury/api?id=' + t.dataset.id, { method: 'DELETE', credentials: 'same-origin' });
-    load(); return;
+  const tg = e.target;
+  const tab = tg.closest('.tab'); if (tab) { showTab(tab.dataset.tab); return; }
+  const gl = tg.closest('[data-goto]'); if (gl) { e.preventDefault(); showTab(gl.dataset.goto); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
+  if (tg.id === 'cartGo') { showTab('nominate'); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
+  if (tg.id === 'csv') { csv(); return; }
+  if (tg.closest('.addbtn')) { addManual(tg.closest('.ncat')); return; }
+  if (tg.closest('.manual')) { const c = tg.closest('.ncat'); c.classList.add('adding', 'has'); c.querySelector('.addin').focus(); return; }
+  const it = tg.closest('#nominate .item');
+  if (it && tg.closest('.why')) { const x = DRAFT.find(d => d.k === it.dataset.k); it.classList.toggle('open'); if (x) x._open = it.classList.contains('open'); if (it.classList.contains('open')) it.querySelector('.reason').focus(); return; }
+  if (it && tg.closest('.del')) { DRAFT = DRAFT.filter(d => d.k !== it.dataset.k); saveDraft(); renderForm(); if (FL.films.length) drawList(); return; }
+  if (tg.closest('.withdraw')) {
+    if (!confirm(t('withdrawQ'))) return;
+    await fetch('/jury/api?id=' + tg.closest('.withdraw').dataset.id, { method: 'DELETE', credentials: 'same-origin' });
+    await load(); return;
   }
-  if (t.id === 'nfGo') {
+  if (tg.id === 'nfGo') {
     const msg = document.getElementById('nfMsg'), name = document.getElementById('nfName').value.trim();
-    const items = [];
-    document.querySelectorAll('.nf-cat').forEach(c => c.querySelectorAll('.nf-row').forEach(r => {
-      const film = r.querySelector('.film').value.trim();
-      if (film) items.push({ cat_no: +c.dataset.cat, film, film_orig: r.querySelector('.orig').value.trim(), reason: r.querySelector('.reason').value.trim() });
-    }));
-    if (!items.length) { msg.className = 'nf-msg err'; msg.textContent = '作品名を1つ以上入力してください。· 請至少填寫一部片名。· Please enter at least one film.'; return; }
-    t.disabled = true; msg.className = 'nf-msg'; msg.textContent = '送信中… · 送出中…';
+    const items = DRAFT.map(x => ({ cat_no: x.cat, film: x.film, film_orig: (x.orig || '').trim(), reason: (x.reason || '').trim() }));
+    if (!items.length) { msg.className = 'msg err'; msg.textContent = t('nothing'); return; }
+    tg.disabled = true; msg.className = 'msg'; msg.textContent = t('sending');
     try { localStorage.setItem('cfa-jury-name', name); } catch (e) {}
     try {
       const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, items }) });
       const j = await r.json();
       if (j.error === 'closed') { await load(); return; }
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
-      msg.className = 'nf-msg ok'; msg.textContent = `✓ ${j.added} 件の推薦を送信しました。· 已送出 ${j.added} 筆推薦。· ${j.added} nomination(s) submitted.`;
-      document.querySelectorAll('.nf-rows').forEach(rows => rows.innerHTML = rowHTML()); countRows();
-      await load(); document.getElementById('mine').scrollIntoView({ behavior: 'smooth' });
-    } catch (err) {
-      msg.className = 'nf-msg err'; msg.textContent = '送信できませんでした。もう一度お試しください。· 送出失敗，請再試一次。(' + err.message + ')';
-    } finally { t.disabled = false; }
+      DRAFT = []; saveDraft();
+      await load();
+      const m2 = document.getElementById('nfMsg'); if (m2) { m2.className = 'msg ok'; m2.textContent = t('sentOk', j.added); }
+      toast(t('sentOk', j.added));
+    } catch (err) { msg.className = 'msg err'; msg.textContent = t('sendErr') + ' (' + err.message + ')'; tg.disabled = false; }
   }
 });
 
-document.addEventListener('click', e => {
-  const t = e.target.closest('.tab'); if (!t) return; e.stopPropagation();
-  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b === t));
-  ['nominate', 'list', 'films', 'cats', 'letters', 'votes', 'jurors'].forEach(id => document.getElementById(id).hidden = id !== t.dataset.tab);
-});
-document.getElementById('csv').addEventListener('click', () => {
+function csv() {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = [['部門No','部門','作品','原題','製作年','監督','製作国','推薦対象','推薦者','所属','提出日','推薦書No/Web','推薦理由'].map(q).join(',')]
+  const lines = [['部門No', '部門', '作品', '原題', '製作年', '監督', '製作国', '推薦対象', '推薦者', '所属', '提出日', '推薦書No/Web', '推薦理由'].map(q).join(',')]
     .concat(ALL.map(n => [n.cat_no, CATS[n.cat_no - 1], n.film_jp, n.film_orig, n.year, n.director, n.countries, n.version, n.nominator, n.form ? 'Web' : n.affiliation, n.submitted, n.form ? 'Web' : n.letter_id, n.reason].map(q).join(',')));
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'CFA2026_nominations.csv' });
   document.body.appendChild(a); a.click(); a.remove();
-});
+}
 
-// ---------- 2026 film list (eiga.com, Jan 1 – Nov 30) ----------
-const FL = { started: false, films: [], shown: 400, open: null };
+/* ---------------- film list (eiga.com, 1 Dec 2025 – 30 Nov 2026) ---------------- */
+const FL = { started: false, films: [], shown: 300, open: null };
 const REGIONS = { '日本': 'jp', 'アメリカ': 'us', '韓国': 'asia', '中国': 'asia', '香港': 'asia', '台湾': 'asia', 'インド': 'asia', 'タイ': 'asia', 'フィリピン': 'asia', 'インドネシア': 'asia', 'ベトナム': 'asia', 'シンガポール': 'asia', 'マレーシア': 'asia' };
+const regionOf = c => REGIONS[c] || 'eu';
 async function loadFilmList() {
   FL.started = true;
   const box = document.getElementById('list');
@@ -476,105 +688,102 @@ async function loadFilmList() {
     if (d.films.length) { try { applyFilms(d); } catch (e) { console.error(e); } }
     if (d.stale.length) {
       const todo = d.stale.slice(), first = !d.films.length; let done = 0, total = todo.length;
-      const one = async () => {
-        while (todo.length) {
-          const p = todo.shift();
-          let r = {};
-          for (let a = 0; a < 3 && !r.ok; a++) {
-            if (a) await new Promise(res => setTimeout(res, 1500 * a));
-            r = await fetch('/jury/films?refresh=' + p, { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
-          }
-          if (p % 100 === 1 && r.total > 100) for (let q = 2; q <= Math.ceil(r.total / 100); q++) if (!todo.includes(p + q - 1)) { todo.push(p + q - 1); total++; }
-          done++;
-          if (first) box.innerHTML = `<div class="state">作品リストを準備中… ${done}/${total} · 片單整理中… · Building the film list…</div>`;
+      if (first) box.innerHTML = `<div class="state">${t('building', 0, total)}</div>`;
+      while (todo.length) {
+        const p = todo.shift(); let r = {};
+        for (let a = 0; a < 3 && !r.ok; a++) {
+          if (a) await new Promise(res => setTimeout(res, 1500 * a));
+          r = await fetch('/jury/films?refresh=' + p, { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
         }
-      };
-      if (first) box.innerHTML = `<div class="state">作品リストを準備中… 0/${total} · 片單整理中… · Building the film list…</div>`;
-      await one();
+        if (p % 100 === 1 && r.total > 100) for (let q = 2; q <= Math.ceil(r.total / 100); q++) if (!todo.includes(p + q - 1)) { todo.push(p + q - 1); total++; }
+        done++;
+        if (first) box.innerHTML = `<div class="state">${t('building', done, total)}</div>`;
+      }
       d = await get(); applyFilms(d);
     }
-    if (!FL.films.length) box.innerHTML = '<div class="empty">作品リストを読み込めませんでした。· 無法載入片單。· The film list could not be loaded.</div>';
-  } catch (e) { box.innerHTML = '<div class="empty">作品リストを読み込めませんでした。· 無法載入片單。</div>'; }
+    if (!FL.films.length) box.innerHTML = `<div class="empty">${t('listErr')}</div>`;
+  } catch (e) { box.innerHTML = `<div class="empty">${t('listErr')}</div>`; }
 }
 function applyFilms(d) {
-  const seenK = new Set();
-  d.films = d.films.filter(f => { const k = f.id + ':' + f.k; return !seenK.has(k) && seenK.add(k); })
+  const seen = new Set();
+  FL.films = d.films.filter(f => { const k = f.id + ':' + f.k; return !seen.has(k) && seen.add(k); })
     .sort((a, b) => (a.m % 12) - (b.m % 12) || a.d - b.d || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
-  FL.films = d.films; FL.updated = d.updated;
+  FL.films.forEach((f, i) => f.i = i);
+  fillDatalist(); buildListUI();
+}
+function fillDatalist() {
   const dl = document.getElementById('cfaFilms') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'cfaFilms' }));
   const seen = new Set();
-  dl.innerHTML = d.films.filter(f => !seen.has(f.t) && seen.add(f.t)).map(f => `<option value="${esc(f.t)}">${f.m}/${f.d} · ${esc(f.c.join('/'))}${f.y ? ' · ' + f.y : ''}${f.re ? ' · リバイバル' : ''}</option>`).join('');
-  buildListUI();
+  dl.innerHTML = FL.films.filter(f => !seen.has(f.t) && seen.add(f.t)).map(f => `<option value="${esc(f.t)}">${esc(mLabel(f.m))} · ${esc(f.c.map(cName).join('/'))}${f.re ? ' · ' + esc(t('revival')) : ''}</option>`).join('');
 }
 function buildListUI() {
-  const box = document.getElementById('list'), F = FL.films;
+  const box = document.getElementById('list'), F = FL.films, prev = {};
+  ['flQ', 'flM', 'flC', 'flG', 'flR'].forEach(id => { const el = document.getElementById(id); if (el) prev[id] = el.value; });
+  ['flS', 'flP'].forEach(id => { const el = document.getElementById(id); if (el) prev[id] = el.checked; });
   const cnt = {}; F.forEach(f => f.c.forEach(c => cnt[c] = (cnt[c] || 0) + 1));
-  const countries = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
   const gc = {}; F.forEach(f => f.g.forEach(g => gc[g] = (gc[g] || 0) + 1));
   const months = [...new Set(F.map(f => f.m))].sort((a, b) => (a % 12) - (b % 12));
-  const mLabel = m => m === 12 ? '2025年12月' : '2026年' + m + '月';
-  box.innerHTML = `<p class="fl-note"><b>2025年12月1日〜2026年11月30日に日本で公開された作品</b>（新作・リバイバル上映を含む）。作品名の右の「＋ 推薦」で、推薦フォームに直接追加できます。推薦フォームの作品名欄でも候補が表示されます。<br>
-    2025年12月1日至2026年11月30日於日本上映的電影（含新片與經典重映）。按「＋ 推薦」可直接加入推薦表格；在推薦表格輸入片名時也會出現建議。<br>
-    Films released in Japan, Dec 1, 2025 – Nov 30, 2026, incl. revivals. Source: 映画.com. Genres are estimated from each film's summary.</p>
+  box.innerHTML = `<p class="fl-note">${t('flNote')}</p>
     <div class="fl-bar">
-      <input class="q" id="flQ" type="search" placeholder="🔍 作品名・監督で検索 · 搜尋片名／導演 · Search">
-      <select id="flM"><option value="">全月 · 全部月份</option>${months.map(m => `<option value="${m}">${mLabel(m)}</option>`).join('')}</select>
-      <select id="flC"><option value="">全ての国 · 全部國家</option><option value="@jp">日本映画 · 日本片</option><option value="@foreign">海外映画 · 外國片</option><option value="@asia">アジア · 亞洲片</option><option value="@eu">欧州ほか · 歐洲及其他</option>${countries.map(([c, n]) => `<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('')}</select>
-      <select id="flG"><option value="">全ジャンル · 全部類型</option>${Object.entries(gc).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<option value="${esc(g)}">${esc(g)} (${n})</option>`).join('')}</select>
-      <select id="flR"><option value="">新作＋リバイバル · 全部</option><option value="new">新作のみ · 只看新片</option><option value="re">クラシック・リバイバル · 經典重映</option></select>
+      <input class="q" id="flQ" type="search" placeholder="${esc(t('search'))}">
+      <select id="flM"><option value="">${t('allMonths')}</option>${months.map(m => `<option value="${m}">${mLabel(m)}</option>`).join('')}</select>
+      <select id="flC"><option value="">${t('allCountries')}</option><option value="@jp">${t('jpFilms')}</option><option value="@foreign">${t('foreign')}</option><option value="@asia">${t('asia')}</option><option value="@eu">${t('euro')}</option>${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<option value="${esc(c)}">${esc(cName(c))} (${n})</option>`).join('')}</select>
+      <select id="flG"><option value="">${t('allGenres')}</option>${Object.entries(gc).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<option value="${esc(g)}">${esc(gName(g))} (${n})</option>`).join('')}</select>
+      <select id="flR"><option value="">${t('allTypes')}</option><option value="new">${t('newOnly')}</option><option value="re">${t('reOnly')}</option></select>
     </div>
-    <div class="fl-opts"><label><input type="checkbox" id="flS"> 配信のみの作品も表示 · 顯示僅串流上線的作品 · Include streaming-only</label><span class="fl-count" id="flN"></span></div>
+    <div class="fl-opts"><label><input type="checkbox" id="flS"> ${t('stream')}</label><label><input type="checkbox" id="flP"> ${t('onlyMine')}</label><span class="fl-count" id="flN"></span></div>
     <div id="flOut"></div>`;
-  ['flQ', 'flM', 'flC', 'flG', 'flR', 'flS'].forEach(id => document.getElementById(id).addEventListener('input', () => { FL.shown = 400; drawList(); }));
+  Object.entries(prev).forEach(([id, v]) => { const el = document.getElementById(id); if (el) { if (typeof v === 'boolean') el.checked = v; else el.value = v; } });
+  ['flQ', 'flM', 'flC', 'flG', 'flR', 'flS', 'flP'].forEach(id => document.getElementById(id).addEventListener('input', () => { FL.shown = 300; drawList(); }));
   drawList();
 }
-function regionOf(c) { return REGIONS[c] || (c === 'アメリカ' ? 'us' : 'eu'); }
 function drawList() {
-  const v = id => document.getElementById(id);
-  const q = norm(v('flQ').value), m = +v('flM').value || 0, c = v('flC').value, g = v('flG').value, r = v('flR').value, st = v('flS').checked;
-  const list = FL.films.filter(f => (st || f.k !== 'stream') && (!m || f.m === m) && (!g || f.g.includes(g))
-    && (!r || (r === 're' ? f.re : !f.re))
+  const v = id => document.getElementById(id); if (!v('flOut')) return;
+  const q = norm(v('flQ').value), m = +v('flM').value || 0, c = v('flC').value, g = v('flG').value, r = v('flR').value, st = v('flS').checked, onlyP = v('flP').checked;
+  const picked = f => DRAFT.some(d => norm(d.film) === norm(f.t)) || mine().some(e => norm(e.film) === norm(f.t));
+  const list = FL.films.filter(f => (st || f.k !== 'stream' || onlyP) && (!m || f.m === m) && (!g || f.g.includes(g)) && (!r || (r === 're' ? f.re : !f.re))
     && (!c || (c === '@jp' ? f.c.includes('日本') : c === '@foreign' ? f.c.length && !f.c.includes('日本') : c === '@asia' ? f.c.some(x => regionOf(x) === 'asia') : c === '@eu' ? f.c.some(x => regionOf(x) === 'eu') : f.c.includes(c)))
-    && (!q || norm(f.t + ' ' + f.dir).includes(q)));
+    && (!q || norm(f.t + ' ' + f.dir).includes(q)) && (!onlyP || picked(f)));
   const hid = st ? 0 : FL.films.filter(f => f.k === 'stream').length;
-  v('flN').textContent = `${list.length} 作品 · 部 · films` + (hid && !q && !m && !c && !g && !r ? `（配信のみ ${hid} 作品は非表示 · 另有 ${hid} 部僅串流）` : '');
+  v('flN').textContent = t('nFilms', list.length) + (hid && !q && !m && !c && !g && !r && !onlyP ? t('hidden', hid) : '');
+  const open = isOpen(), byM = {}; list.forEach(f => byM[f.m] = (byM[f.m] || 0) + 1);
   let html = '', lastM = 0;
-  const byM = {}; list.forEach(f => byM[f.m] = (byM[f.m] || 0) + 1);
-  list.slice(0, FL.shown).forEach((f, i) => {
-    if (f.m !== lastM) { lastM = f.m; html += `<div class="fl-month">${f.m === 12 ? '2025年12月' : '2026年' + f.m + '月'} · ${['','January','February','March','April','May','June','July','August','September','October','November','December'][f.m]} ${f.m === 12 ? 2025 : 2026}<small>${byM[f.m]} 作品</small></div>`; }
-    const idx = FL.films.indexOf(f);
-    html += `<div class="fl-row"><div class="fl-date">${f.p ? `<img class="fl-poster" src="${esc(f.p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${f.m}/${f.d}</div>
-      <div><div class="fl-t"><a href="https://eiga.com/movie/${f.id}/" target="_blank" rel="noopener">${esc(f.t)}</a></div>
-      <div class="fl-m">${f.re ? '<span class="fl-tag re">リバイバル · 重映</span>' : ''}${f.k === 'stream' ? '<span class="fl-tag st">配信 · 串流</span>' : ''}${f.g.map(x => `<span class="fl-tag">${esc(x)}</span>`).join('')}
-        ${esc(f.c.join('・'))}${f.y ? ' · ' + f.y + '年製作' : ''}${f.fj && f.re ? '（日本初公開 ' + f.fj + '）' : ''}${f.min ? ' · ' + f.min + '分' : ''}${f.dir ? ' · 監督 ' + esc(f.dir) : ''}</div></div>
-      <button type="button" class="fl-pick" data-i="${idx}">＋ 推薦</button>
-      ${FL.open === idx ? `<div class="fl-menu">${CATS.map((cn, k) => `<button type="button" data-add="${idx}" data-cat="${k + 1}">${pad(k + 1)} ${esc(cn)}<br><small>${esc(CATS_ZH[k])}</small></button>`).join('')}</div>` : ''}</div>`;
+  list.slice(0, FL.shown).forEach(f => {
+    if (f.m !== lastM) { lastM = f.m; html += `<div class="fl-month">${esc(mLabel(f.m))}<small>${t('nFilms', byM[f.m])}</small></div>`; }
+    const dc = DRAFT.filter(d => norm(d.film) === norm(f.t)).map(d => d.cat), sc = mine().filter(e => norm(e.film) === norm(f.t)).map(e => e.cat_no);
+    const chips = [...new Set(dc.concat(sc))].sort((a, b) => a - b);
+    const meta = `${f.re ? `<span class="tag re">${t('revival')}</span>` : ''}${f.k === 'stream' ? `<span class="tag st">${t('streamTag')}</span>` : ''}${f.g.map(x => `<span class="tag">${esc(gName(x))}</span>`).join('')}` +
+      [`${f.m}/${f.d}`, f.c.map(cName).join('・'), f.y ? t('made', f.y) + (f.fj && f.re ? `（${t('firstJP', f.fj)}）` : '') : '', f.min ? t('min', f.min) : '', f.dir ? t('dirBy') + ' ' + f.dir : ''].filter(Boolean).map(esc).join(' · ');
+    html += `<div class="fl-row${chips.length ? ' picked' : ''}">
+      ${f.p ? `<img class="fl-poster" src="${esc(f.p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;fl-poster none&quot;>🎬</div>'">` : '<div class="fl-poster none">🎬</div>'}
+      <div><div class="fl-t"><a href="https://eiga.com/movie/${f.id}/" target="_blank" rel="noopener">${esc(f.t)}</a></div><div class="fl-m">${meta}</div>
+        ${chips.length ? `<div class="chips">${chips.map(cno).join('')}</div>` : ''}</div>
+      ${open ? `<button type="button" class="pick${FL.open === f.i ? ' open' : ''}" data-i="${f.i}">${t('pickBtn')}</button>` : '<span></span>'}
+      ${FL.open === f.i && open ? `<div class="picker"><div class="hint">${t('pickHint')}</div>${CATS.map((_, k) => { const cc = k + 1, s = sc.includes(cc), on = s || dc.includes(cc);
+        return `<button type="button" class="c${cc}${on ? ' on' : ''}" data-add="${f.i}" data-cat="${cc}" ${s ? 'disabled' : ''}>${cno(cc)}<span>${esc(catName(cc))}</span><span class="ck">${on ? '✓' : ''}</span></button>`; }).join('')}</div>` : ''}
+    </div>`;
   });
-  if (list.length > FL.shown) html += `<button type="button" class="btn fl-more" id="flMore">さらに表示 · 顯示更多 · Show more (${list.length - FL.shown})</button>`;
-  if (!list.length) html = '<div class="empty">該当する作品がありません · 沒有符合的作品 · No films match</div>';
+  if (list.length > FL.shown) html += `<button type="button" class="btn fl-more" id="flMore">${t('more', list.length - FL.shown)}</button>`;
+  if (!list.length) html = `<div class="empty">${t('noMatch')}</div>`;
   v('flOut').innerHTML = html;
 }
 document.addEventListener('click', e => {
-  const t = e.target;
-  if (t.id === 'flMore') { FL.shown += 400; drawList(); return; }
-  const pick = t.closest('.fl-pick');
+  const tg = e.target;
+  if (tg.id === 'flMore') { FL.shown += 300; drawList(); return; }
+  const pick = tg.closest('.pick');
   if (pick) { const i = +pick.dataset.i; FL.open = FL.open === i ? null : i; drawList(); return; }
-  const add = t.closest('[data-add]');
+  const add = tg.closest('[data-add]');
   if (add) {
+    if (!isOpen()) { alert(t('closedAlert')); return; }
     const f = FL.films[+add.dataset.add], cat = +add.dataset.cat;
-    if (!isOpen()) { alert('推薦の受付は終了しました。· 推薦已截止。· Nominations are closed.'); return; }
-    const block = document.querySelector(`#nominate .nf-cat[data-cat="${cat}"]`);
-    if (!block) return;
-    let row = [...block.querySelectorAll('.nf-row')].find(r => !r.querySelector('.film').value.trim());
-    if (!row) { block.querySelector('.nf-rows').insertAdjacentHTML('beforeend', rowHTML()); row = block.querySelector('.nf-rows').lastElementChild; }
-    row.querySelector('.film').value = f.t;
-    FL.open = null; drawList();
-    document.querySelector('.tab[data-tab="nominate"]').click();
-    if (typeof countRows === 'function') countRows();
-    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    row.style.outline = '3px solid #c9a24a'; setTimeout(() => row.style.outline = '', 2200);
+    if (has(cat, f.t)) { removeDraft(cat, f.t); toast(t('removed', f.t)); }
+    else if (addDraft(cat, f.t, { id: f.id, meta: metaShort(f) })) toast(t('added', f.t, pad(cat) + ' ' + catName(cat)));
+    drawList();
   }
 });
+
+setLang(LANG);
+load();
 </script>
 </body>
 </html>
