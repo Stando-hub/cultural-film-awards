@@ -56,21 +56,37 @@ async function build(env) {
   try { letterTitles = ((await env.DB.prepare('SELECT DISTINCT film_jp FROM nominations').all()).results || []).map(r => r.film_jp).filter(Boolean); } catch (e) {}
   const titles = [...new Set(items.map(i => i.jp).concat(letterTitles))];
   const info = new Map(), check = {};
-  for (const t of titles) {
-    let row = null;
-    try { row = await env.DB.prepare('SELECT page, json FROM film_pages WHERE instr(json, ?) > 0 ORDER BY page LIMIT 1').bind('"t":' + JSON.stringify(t)).first(); } catch (e) {}
-    check[nk(t)] = null;
-    if (!row) continue;
-    // parse only this film's record, not the whole page (keeps CPU low when many films are published at once)
-    const j = row.json, at = j.indexOf('"t":' + JSON.stringify(t)), a = j.lastIndexOf('{"id":', at), b = j.indexOf('}', at);
-    let f = null;
-    try { f = a >= 0 && b > at ? JSON.parse(j.slice(a, b + 1)) : null; } catch (e) {}
-    if (!f || f.t !== t) { try { f = JSON.parse(j).find(x => x.t === t); } catch (e) { f = null; } }
-    if (f) {
-      info.set(t, f);
-      const mo = Math.floor(row.page / 100), yr = mo === 12 ? 2025 : 2026;
-      if (f.m && f.d) check[nk(t)] = `${yr}-${String(f.m).padStart(2, '0')}-${String(f.d).padStart(2, '0')}`;
+  // find a film in the list: exact title first, then a title that starts the same way
+  // (e.g. 「ペリカン・ブルー 自由への切符」 = 「ペリカン・ブルー 自由への切符（チケット）」, 「〇〇 4Kデジタルリマスター」 = 「〇〇」)
+  const findFilm = async t => {
+    const base = t.split(/[\s（(【\[]/)[0];
+    const tries = [['eq', '"t":' + JSON.stringify(t)], ['pre', '"t":' + JSON.stringify(t).slice(0, -1)]];
+    if (base !== t && [...base].length >= 5) tries.push(['base', '"t":' + JSON.stringify(base).slice(0, -1)]);
+    for (const [kind, frag] of tries) {
+      let row = null;
+      try { row = await env.DB.prepare('SELECT page, json FROM film_pages WHERE instr(json, ?) > 0 ORDER BY page LIMIT 1').bind(frag).first(); } catch (e) {}
+      if (!row) continue;
+      let f = null;
+      if (kind === 'eq') { // parse only this film's record, not the whole page (keeps CPU low)
+        const j = row.json, at = j.indexOf(frag), a = j.lastIndexOf('{"id":', at), b = j.indexOf('}', at);
+        try { f = a >= 0 && b > at ? JSON.parse(j.slice(a, b + 1)) : null; } catch (e) {}
+        if (!f || f.t !== t) { try { f = JSON.parse(j).find(x => x.t === t); } catch (e) { f = null; } }
+      } else {
+        const want = kind === 'pre' ? t : base;
+        try { f = JSON.parse(row.json).find(x => typeof x.t === 'string' && x.t.startsWith(want)); } catch (e) { f = null; }
+      }
+      if (f) return { f, page: row.page };
     }
+    return null;
+  };
+  for (const t of titles) {
+    check[nk(t)] = null;
+    const hit = await findFilm(t);
+    if (!hit) continue;
+    const f = hit.f;
+    if (f.t === t) info.set(t, f);   // posters and details only for an exact match
+    const mo = Math.floor(hit.page / 100), yr = mo === 12 ? 2025 : 2026;
+    if (f.m && f.d) check[nk(t)] = `${yr}-${String(f.m).padStart(2, '0')}-${String(f.d).padStart(2, '0')}`;
   }
   for (const i of items) {
     const f = info.get(i.jp);
