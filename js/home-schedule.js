@@ -32,9 +32,9 @@
         '<g clip-path="url(#hglC)">' +
           '<path class="s-top" fill="#e9dcc0"/><path class="s-top" fill="url(#hglS)"/>' +
           '<path class="s-bot" fill="#e9dcc0"/><path class="s-bot" fill="url(#hglS)"/>' +
-          '<line class="s-str" x1="60" x2="60" y1="90" y2="150" stroke="#7a6440" stroke-width="1.6" stroke-dasharray="2.4 1.4" stroke-linecap="round"/>' +
-          '<g class="s-gr" fill="#7a6440">' + [0,1,2,3,4,5,6,7,8,9].map(function () { return '<circle cx="60" cy="90" r="1.15"/>'; }).join('') + '</g>' +
-          '<g class="s-pf" fill="#9c845a">' + [0,1,2,3,4,5].map(function () { return '<circle cx="60" cy="150" r=".9"/>'; }).join('') + '</g>' +
+          '<line class="s-str" x1="60" x2="60" y1="90" y2="150" stroke="#7a6440" stroke-width="1.9" stroke-dasharray="2.6 1.2" stroke-linecap="round"/>' +
+          '<g class="s-gr" fill="#7a6440">' + Array.apply(null, Array(18)).map(function () { return '<circle cx="60" cy="90" r="1.15"/>'; }).join('') + '</g>' +
+          '<g class="s-pf" fill="#9c845a">' + Array.apply(null, Array(10)).map(function () { return '<circle cx="60" cy="150" r=".95"/>'; }).join('') + '</g>' +
         '</g>' +
         // glass
         '<path d="' + GLASS + '" fill="url(#hglG)" stroke="#111" stroke-opacity=".8" stroke-width="1.1"/>' +
@@ -54,31 +54,35 @@
         '<g fill="none" stroke="#111" stroke-opacity=".14" stroke-width=".8" transform="translate(4 3)"><ellipse cx="60" cy="14" rx="50" ry="8"/><ellipse cx="60" cy="158" rx="50" ry="8"/></g>' +
       '</g></svg>';
   }
-  function setSand(svg, rem) { // rem: share of sand still in the top bulb (0..1)
-    var yT = 34 + (1 - rem) * 54;                     // top surface: 34 (full) → 88 (empty)
-    var top = rem > .004 ? 'M20,' + yT.toFixed(1) + ' Q60,' + (yT + 7).toFixed(1) + ' 100,' + yT.toFixed(1) + ' L100,91 L20,91 Z' : '';
-    var done = 1 - rem, yB = 152 - done * 42;          // bottom: 152 (empty) → 110 (full)
-    var bot = 'M20,153 L20,' + (yB + 9).toFixed(1) + ' Q60,' + (yB - 9).toFixed(1) + ' 100,' + (yB + 9).toFixed(1) + ' L100,153 Z';
+  function setSand(svg, rem, t) { // rem: share of sand still in the top bulb (0..1); t: time for the moving surfaces
+    t = t || 0;
+    var yT = 34 + (1 - rem) * 54;                      // top surface: 34 (full) → 88 (empty)
+    var fd = 7 + Math.sin(t / 260) * 1.6, fw = 13 + Math.sin(t / 410) * 1.5;   // the funnel where sand drains, always shifting
+    var top = rem > .002 ? 'M18,' + yT.toFixed(1) + ' L' + (60 - fw).toFixed(1) + ',' + yT.toFixed(1) + ' Q60,' + (yT + fd * 2).toFixed(1) + ' ' + (60 + fw).toFixed(1) + ',' + yT.toFixed(1) + ' L102,' + yT.toFixed(1) + ' L102,91 L18,91 Z' : '';
+    var done = 1 - rem, yB = 152 - done * 42;           // bottom: 152 (empty) → 110 (full)
+    var pk = yB - 9 + Math.sin(t / 180) * .7;            // the heap's tip trembles as grains land
+    var bot = 'M18,153 L18,' + (yB + 10).toFixed(1) + ' Q60,' + pk.toFixed(1) + ' 102,' + (yB + 10).toFixed(1) + ' L102,153 Z';
     svg.querySelectorAll('.s-top').forEach(function (p) { p.setAttribute('d', top); });
     svg.querySelectorAll('.s-bot').forEach(function (p) { p.setAttribute('d', bot); });
-    var s = svg.querySelector('.s-str'); s.setAttribute('y2', (yB - 7).toFixed(1)); s.style.display = rem > .004 ? '' : 'none';
-    svg._yB = yB - 7; svg._on = rem > .004;
+    var on = rem > .002;
+    var s = svg.querySelector('.s-str'); s.setAttribute('y2', (yB - 1).toFixed(1)); s.style.display = on ? '' : 'none';
+    svg._yB = yB - 1; svg._on = on;
   }
-  // falling grains, the moving stream and the little puffs where sand lands: drawn every frame
+  // falling grains, the moving stream and grains rolling down the heap: drawn every frame
   function grains(svg, t) {
-    var on = svg._on && !flipping, y0 = 91, y1 = svg._yB || 150, len = Math.max(4, y1 - y0);
-    var st = svg.querySelector('.s-str'); st.setAttribute('stroke-dashoffset', (-t * 0.09 % 38).toFixed(2));
+    var on = svg._on && !flipping, y0 = 90, y1 = svg._yB || 150, len = Math.max(4, y1 - y0);
+    var st = svg.querySelector('.s-str'); st.setAttribute('stroke-dashoffset', (-t * 0.12 % 38).toFixed(2));
     var gs = svg.querySelectorAll('.s-gr circle');
     for (var i = 0; i < gs.length; i++) {
-      var ph = ((t / 520) + i / gs.length) % 1, y = y0 + ph * ph * len;          // accelerating fall
-      gs[i].setAttribute('cy', y.toFixed(1)); gs[i].setAttribute('cx', (60 + Math.sin(i * 7.3 + t / 90) * .7).toFixed(2));
+      var ph = ((t / 430) + i / gs.length) % 1, y = y0 + ph * ph * len;          // accelerating fall
+      gs[i].setAttribute('cy', y.toFixed(1)); gs[i].setAttribute('cx', (60 + Math.sin(i * 7.3 + t / 70) * (.4 + ph * 1.1)).toFixed(2));
       gs[i].style.opacity = on ? 1 : 0;
     }
     var ps = svg.querySelectorAll('.s-pf circle');
     for (var k = 0; k < ps.length; k++) {
-      var q = ((t / 700) + k / ps.length) % 1, dir = k % 2 ? 1 : -1, sp = 2 + (k % 3) * 1.6;
-      ps[k].setAttribute('cx', (60 + dir * q * sp * 2.2).toFixed(2)); ps[k].setAttribute('cy', (y1 + 6 - Math.sin(q * Math.PI) * sp).toFixed(2));
-      ps[k].style.opacity = on ? (1 - q) : 0;
+      var q = ((t / 900) + k / ps.length) % 1, dir = k % 2 ? 1 : -1, reach = 10 + (k % 4) * 4;
+      ps[k].setAttribute('cx', (60 + dir * q * reach).toFixed(2)); ps[k].setAttribute('cy', (y1 - 6 + q * (reach * .42) - Math.sin(q * Math.PI) * 1.5).toFixed(2));
+      ps[k].style.opacity = on ? (1 - q * q) : 0;
     }
   }
 
@@ -119,17 +123,17 @@
   // sand: the top bulb holds the time left in the current 5-minute block (aligned to :00, :05 … JST); at each new block the glass turns over
   function frame() {
     if (svg && !flipping) {
-      var ms = Math.max(0, end - Date.now()), rem = reduce ? .5 : (ms % 300000) / 300000;
-      if (lastRem !== null && rem > lastRem + .5) {       // a new minute: show it empty, turn it over
+      var now = performance.now(), ms = Math.max(0, end - Date.now()), rem = (ms % 300000) / 300000;
+      if (lastRem !== null && rem > lastRem + .5) {       // a new 5-minute block: show it empty, turn it over
         flipping = true; setSand(svg, 0);
         var g = svg.querySelector('.hgl-rot'); g.classList.add('flip');
         setTimeout(function () {
           g.style.transition = 'none'; g.classList.remove('flip'); setSand(svg, (Math.max(0, end - Date.now()) % 300000) / 300000);
           void g.getBoundingClientRect(); g.style.transition = ''; flipping = false; lastRem = null;
         }, 950);
-      } else { setSand(svg, rem); lastRem = rem; }
+      } else { setSand(svg, rem, now); lastRem = rem; }
     }
-    if (svg && !reduce) grains(svg, performance.now());
+    if (svg) grains(svg, performance.now());   // the sand keeps falling even with reduced motion: it is the clock
     requestAnimationFrame(frame);
   }
 
