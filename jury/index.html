@@ -473,14 +473,18 @@ async function loadFilmList() {
     let d = await get();
     if (d.films.length) applyFilms(d);
     if (d.stale.length) {
-      let todo = d.stale.slice(), done = 0, first = !d.films.length;
-      while (todo.length) {
-        const p = todo.shift();
-        if (first) box.innerHTML = `<div class="state">作品リストを準備中… ${done}/${d.pages || '?'} · 片單整理中… · Building the film list…</div>`;
-        const r = await fetch('/jury/films?refresh=' + p, { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
-        done++;
-        if (p === 1 && r.total && !d.pages) { for (let q = 2; q <= Math.ceil(r.total / 100); q++) todo.push(q); d.pages = Math.ceil(r.total / 100); }
-      }
+      const todo = d.stale.slice(), first = !d.films.length; let done = 0, total = todo.length;
+      const one = async () => {
+        while (todo.length) {
+          const p = todo.shift();
+          const r = await fetch('/jury/films?refresh=' + p, { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
+          if (p % 100 === 1 && r.total > 100) for (let q = 2; q <= Math.ceil(r.total / 100); q++) if (!todo.includes(p + q - 1)) { todo.push(p + q - 1); total++; }
+          done++;
+          if (first) box.innerHTML = `<div class="state">作品リストを準備中… ${done}/${total} · 片單整理中… · Building the film list…</div>`;
+        }
+      };
+      if (first) box.innerHTML = `<div class="state">作品リストを準備中… 0/${total} · 片單整理中… · Building the film list…</div>`;
+      await Promise.all([one(), one(), one()]);
       d = await get(); applyFilms(d);
     }
     if (!FL.films.length) box.innerHTML = '<div class="empty">作品リストを読み込めませんでした。· 無法載入片單。· The film list could not be loaded.</div>';
@@ -522,7 +526,8 @@ function drawList() {
     && (!r || (r === 're' ? f.re : !f.re))
     && (!c || (c === '@jp' ? f.c.includes('日本') : c === '@foreign' ? f.c.length && !f.c.includes('日本') : c === '@asia' ? f.c.some(x => regionOf(x) === 'asia') : c === '@eu' ? f.c.some(x => regionOf(x) === 'eu') : f.c.includes(c)))
     && (!q || norm(f.t + ' ' + f.dir).includes(q)));
-  v('flN').textContent = `${list.length} 作品 · 部 · films`;
+  const hid = st ? 0 : FL.films.filter(f => f.k === 'stream').length;
+  v('flN').textContent = `${list.length} 作品 · 部 · films` + (hid && !q && !m && !c && !g && !r ? `（配信のみ ${hid} 作品は非表示 · 另有 ${hid} 部僅串流）` : '');
   let html = '', lastM = 0;
   const byM = {}; list.forEach(f => byM[f.m] = (byM[f.m] || 0) + 1);
   list.slice(0, FL.shown).forEach((f, i) => {

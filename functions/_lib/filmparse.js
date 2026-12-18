@@ -52,8 +52,9 @@ export function parseTokens(tokens) {
     }
     if (!title) continue;
     const strs = L.filter(x => typeof x === 'string');
-    const syn = (typeof L[iTitle + 1] === 'string' && !/ 監督$/.test(L[iTitle + 1]) && L[iTitle + 1] !== title) ? L[iTitle + 1] : '';
-    const dir = (strs.find(x => / 監督$/.test(x)) || '').replace(/ 監督$/, '');
+    const syn = (typeof L[iTitle + 1] === 'string' && !/監督$/.test(L[iTitle + 1]) && L[iTitle + 1] !== title) ? L[iTitle + 1] : '';
+    let dir = (strs.find(x => /.\s*監督$/.test(x)) || '').replace(/\s*監督$/, '');
+    if (!dir) { const k = strs.indexOf('監督'); if (k > 0 && strs[k - 1] !== title) dir = strs[k - 1]; }
     let year = null, mins = null, countries = [];
     const meta = strs.find(x => /\d{4}年製作/.test(x));
     if (meta) {

@@ -5,7 +5,8 @@ import { parseTokens } from '../_lib/filmparse.js';
 
 const MONTH_FROM = 1, MONTH_TO = 11;
 const TTL = 24 * 3600 * 1000;
-const listUrl = p => `https://eiga.com/release/q/?month=${MONTH_FROM}&month_to=${MONTH_TO}&page=${p}&sort=old&year=2026&year_to=2026`;
+// eiga.com stops paging after 1,000 results, so each month is fetched on its own. Key = month * 100 + page.
+const listUrl = (m, p) => `https://eiga.com/release/q/?month=${m}&month_to=${m}&page=${p}&sort=old&year=2026&year_to=2026`;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
@@ -15,8 +16,8 @@ async function ensureTable(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_pages (page INTEGER PRIMARY KEY, json TEXT NOT NULL, total INTEGER, fetched_at INTEGER NOT NULL)').run();
 }
 
-async function fetchPage(p) {
-  const res = await fetch(listUrl(p), { headers: { 'User-Agent': 'Mozilla/5.0 (CFA jury reference list)', 'Accept-Language': 'ja' } });
+async function fetchPage(key) {
+  const res = await fetch(listUrl(Math.floor(key / 100), key % 100), { headers: { 'User-Agent': 'Mozilla/5.0 (CFA jury reference list)', 'Accept-Language': 'ja' } });
   if (!res.ok) throw new Error('eiga ' + res.status);
   const tokens = [];
   let total = null, started = false, tail = '';
@@ -55,7 +56,9 @@ export async function onRequestGet({ request, env }) {
   const now = Date.now();
 
   if (refresh) {
-    const p = Math.max(1, Math.min(40, parseInt(refresh, 10) || 1));
+    const p = parseInt(refresh, 10) || 0;
+    const mm = Math.floor(p / 100), pp = p % 100;
+    if (mm < MONTH_FROM || mm > MONTH_TO || pp < 1 || pp > 9) return json({ error: 'bad_page' }, 400);
     try {
       const { films, total } = await fetchPage(p);
       await env.DB.prepare('INSERT INTO film_pages (page, json, total, fetched_at) VALUES (?,?,?,?) ON CONFLICT(page) DO UPDATE SET json=excluded.json, total=excluded.total, fetched_at=excluded.fetched_at')
@@ -66,18 +69,21 @@ export async function onRequestGet({ request, env }) {
     }
   }
 
-  const rows = (await env.DB.prepare('SELECT page, json, total, fetched_at FROM film_pages ORDER BY page').all()).results || [];
-  const total = rows.reduce((a, r) => Math.max(a, r.total || 0), 0);
-  const pages = total ? Math.ceil(total / 100) : 0;
+  const rows = ((await env.DB.prepare('SELECT page, json, total, fetched_at FROM film_pages WHERE page >= 100 ORDER BY page').all()).results) || [];
   const have = new Map(rows.map(r => [r.page, r]));
-  const stale = [];
-  if (!pages) stale.push(1);
-  for (let p = 1; p <= pages; p++) { const r = have.get(p); if (!r || now - r.fetched_at > TTL) stale.push(p); }
+  const stale = [], want = new Set();
+  for (let m = MONTH_FROM; m <= MONTH_TO; m++) {
+    const first = have.get(m * 100 + 1);
+    const n = first && first.total ? Math.ceil(first.total / 100) : 1;
+    for (let p = 1; p <= n; p++) { const k = m * 100 + p; want.add(k); const r = have.get(k); if (!r || now - r.fetched_at > TTL) stale.push(k); }
+  }
+  const total = rows.filter(r => r.page % 100 === 1).reduce((a, r) => a + (r.total || 0), 0);
+  const pages = want.size;
   const seen = new Set(), films = [];
   for (const r of rows) {
-    if (pages && r.page > pages) continue;
+    if (!want.has(r.page)) continue;
     for (const f of JSON.parse(r.json)) { const key = f.id + ':' + f.k; if (!seen.has(key)) { seen.add(key); films.push(f); } }
   }
   films.sort((a, b) => a.m - b.m || a.d - b.d || a.t.localeCompare(b.t, 'ja'));
-  return json({ films, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
+  return json({ films, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, months: MONTH_TO, source: 'eiga.com' });
 }
