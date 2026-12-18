@@ -1,8 +1,31 @@
 // Builds the public list of films nominated through the jury page (no juror names, emails or reasons).
 // It runs after every submission or withdrawal and is stored in D1, so the public page reads it instantly.
-const nk = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·:：\-–—_'"“”‘’!！?？.,、。()（）［］\[\]〜~]/g, '');
+import { nk, ensureTable, nextPending, enrichOne } from './enrich.js';
 
-export async function buildPublic(env) {
+export async function buildPublic(env, origin) {
+  const out = await build(env);
+  if (origin) await kick(env, origin, out.items);
+  return out;
+}
+
+// start the automatic look-up of the next film that still needs details (runs as a separate request each time)
+export async function kick(env, origin, items) {
+  try { await ensureTable(env); if (await nextPending(env, items)) await fetch(origin + '/api/nominations?fill=' + Date.now(), { headers: { 'x-cfa-fill': '1' } }); } catch (e) {}
+}
+
+// one step: look up one film, rebuild the list, and hand on to the next step
+export async function fillStep(env, origin) {
+  await ensureTable(env);
+  const row = await env.DB.prepare('SELECT json FROM pub_cache WHERE id = 1').first();
+  const items = row ? JSON.parse(row.json).items : (await build(env)).items;
+  const it = await nextPending(env, items);
+  if (!it) return;
+  await enrichOne(env, it);
+  const out = await build(env);
+  await kick(env, origin, out.items);
+}
+
+async function build(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS pub_cache (id INTEGER PRIMARY KEY, json TEXT NOT NULL, updated_at TEXT NOT NULL)').run();
   const rows = (await env.DB.prepare('SELECT cat_no, film, film_orig, MIN(created_at) AS first FROM entries WHERE deleted_at IS NULL GROUP BY cat_no, film ORDER BY cat_no, first').all()).results || [];
   const seen = new Set(), items = [];
@@ -28,6 +51,12 @@ export async function buildPublic(env) {
     }
     try { const z = await env.DB.prepare('SELECT tw, hk, cn, en FROM film_zh WHERE title = ?').bind(i.jp).first(); if (z) { i.zh = [z.tw, z.hk, z.cn]; if (!i.orig && z.en) i.orig = z.en; } } catch (e) {}
   }
+  // details found automatically on TMDB / Wikidata
+  try {
+    await ensureTable(env);
+    const ex = new Map(((await env.DB.prepare('SELECT k, json FROM film_extra WHERE json IS NOT NULL').all()).results || []).map(r => [r.k, r.json]));
+    for (const i of items) { const j = ex.get(nk(i.jp)); if (j) { const x = JSON.parse(j); if (!x.none) i.x = x; } }
+  } catch (e) {}
   const out = { updated: new Date().toISOString(), items };
   await env.DB.prepare('INSERT INTO pub_cache (id, json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at')
     .bind(JSON.stringify(out), out.updated).run();

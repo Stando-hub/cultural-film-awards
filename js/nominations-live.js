@@ -28,7 +28,11 @@
       const cat = KEYS[it.cat - 1]; if (!cat) continue;
       const k = cat + ':' + nk(it.jp); if (have.has(k)) continue; have.add(k);
       const zh = it.zh || [];
-      const x = (window.FILM_DETAILS || {})[it.jp] || {};
+      // hand-checked details (film-details.js) first, then those found automatically (TMDB / Wikidata), then 映画.com
+      const a = it.x || {};
+      const ac = a.countries ? { ja: a.countries.ja.join('・'), en: a.countries.en.join(', '), 'zh-Hant': a.countries['zh-Hant'].join('、'), 'zh-Hans': a.countries['zh-Hans'].join('、') } : null;
+      const x = Object.assign({ orig: a.orig, year: a.year, dir: a.dir, country: ac, img: a.img }, (window.FILM_DETAILS || {})[it.jp] || {});
+      for (const k in x) if (x[k] == null || x[k] === '') delete x[k];
       const f = { id: id++, web: true, webDate: (it.date || '').replace(/-/g, '.'), cat, jp: x.jp || it.jp,
         orig: x.orig || it.orig || zh.filter(Boolean)[0] || '', year: x.year || it.year || '—', dir: x.dir || same(it.dir || '—'),
         country: x.country || ctry(it.countries), img: x.img || it.img || PH,

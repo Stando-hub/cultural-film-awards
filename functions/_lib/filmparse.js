@@ -1,7 +1,9 @@
 // Turns the token stream of one eiga.com release-list page into film records.
 // Tokens: strings (text) and {id} objects (a link to /movie/{id}/). Element boundaries are '\n'.
 const GENRES = [
-  ['アニメ', /アニメ|アニメーション|劇場版.*(第\d+章|編)|声優/],
+  // animation: an anime word in the summary, but not a live-action adaptation or a making-of that only mentions the anime
+  ['アニメ', { test: t => /アニメ|声優/.test(t) && !/メイキング/.test(t) &&
+    !(/実写(映画)?化|長編実写|実写映画初主演|実写で描/.test(t) && !/アニメーション映画化|劇場アニメ化|アニメ映画化/.test(t)) }],
   ['ドキュメンタリー', /ドキュメンタリー|記録映画/],
   ['ライブ・音楽', /ライブ|コンサート|LIVE|ツアー|ミュージシャン|バンド|音楽/],
   ['ホラー', /ホラー|恐怖|呪い|心霊|悪魔|ゾンビ/],
