@@ -35,16 +35,58 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
 });
 
+async function auth(request, env) {
+  try { return await verifyAccess(request, env); } catch (e) { return null; }
+}
+
 export async function onRequestGet({ request, env }) {
-  let user = null;
-  try { user = await verifyAccess(request, env); } catch (e) { user = null; }
+  const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
   const all = sql => env.DB.prepare(sql).all().then(r => r.results);
-  const [letters, nominations, pending, votes] = await Promise.all([
+  const [letters, nominations, pending, votes, entries, me] = await Promise.all([
     all('SELECT * FROM letters ORDER BY submitted, id'),
     all('SELECT n.*, l.nominator, l.affiliation, l.submitted, l.round FROM nominations n JOIN letters l ON l.id = n.letter_id ORDER BY n.cat_no, n.id'),
     all('SELECT p.*, l.nominator, l.submitted FROM pending p JOIN letters l ON l.id = p.letter_id ORDER BY p.cat_no'),
     all('SELECT * FROM final_votes ORDER BY cat_no, id'),
+    all('SELECT e.id, e.email, COALESCE(NULLIF(e.name, \'\'), j.name, e.email) AS name, e.cat_no, e.film, e.film_orig, e.reason, e.created_at FROM entries e LEFT JOIN judges j ON j.email = e.email WHERE e.deleted_at IS NULL ORDER BY e.cat_no, e.id'),
+    env.DB.prepare('SELECT name FROM judges WHERE email = ?').bind(user).first(),
   ]);
-  return json({ user, letters, nominations, pending, votes, generated: new Date().toISOString() });
+  return json({ user, name: me ? me.name : '', letters, nominations, pending, votes, entries, generated: new Date().toISOString() });
+}
+
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+function sameOrigin(request) {
+  const o = request.headers.get('Origin');
+  return !o || o === new URL(request.url).origin;
+}
+
+// Add nominations: { name, items: [{ cat_no, film, film_orig?, reason? }, ...] }
+export async function onRequestPost({ request, env }) {
+  const user = await auth(request, env);
+  if (!user) return json({ error: 'unauthorized' }, 401);
+  if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  const name = clean(body.name, 60);
+  const items = (Array.isArray(body.items) ? body.items : []).slice(0, 200)
+    .map(i => ({ cat: parseInt(i.cat_no, 10), film: clean(i.film, 200), orig: clean(i.film_orig, 200), reason: String(i.reason ?? '').replace(/\u0000/g, '').trim().slice(0, 3000) }))
+    .filter(i => i.cat >= 1 && i.cat <= 8 && i.film);
+  if (!items.length) return json({ error: 'no films' }, 400);
+  const now = new Date().toISOString();
+  const stmts = [];
+  if (name) stmts.push(env.DB.prepare('INSERT INTO judges (email, name, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at').bind(user, name, now));
+  for (const i of items) stmts.push(env.DB.prepare('INSERT INTO entries (email, name, cat_no, film, film_orig, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user, name, i.cat, i.film, i.orig || null, i.reason || null, now));
+  await env.DB.batch(stmts);
+  return json({ ok: true, added: items.length });
+}
+
+// Withdraw one of your own nominations: DELETE /jury/api?id=123 (kept on record as withdrawn)
+export async function onRequestDelete({ request, env }) {
+  const user = await auth(request, env);
+  if (!user) return json({ error: 'unauthorized' }, 401);
+  if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
+  const id = parseInt(new URL(request.url).searchParams.get('id'), 10);
+  if (!id) return json({ error: 'bad id' }, 400);
+  const r = await env.DB.prepare('UPDATE entries SET deleted_at = ? WHERE id = ? AND email = ? AND deleted_at IS NULL').bind(new Date().toISOString(), id, user).run();
+  return json({ ok: r.meta.changes === 1 });
 }

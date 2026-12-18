@@ -54,6 +54,36 @@
   .letter h3 { margin: 0 0 6px; font-family: var(--jp); font-size: 17px; letter-spacing: 2px; }
   .letter .meta { color: var(--mute); font-size: 12px; letter-spacing: .5px; }
   .letter p { margin: 10px 0 0; line-height: 1.8; }
+  /* nomination form */
+  .nf-intro { background: #fff; border: 1.5px solid var(--ink); padding: 16px 20px; margin-bottom: 22px; line-height: 1.8; font-size: 13px; }
+  .nf-intro b { font-family: var(--jp); }
+  .nf-name { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 10px; }
+  .nf-name label { font-size: 12px; letter-spacing: 1px; color: var(--mute); }
+  input.f, textarea.f { font: inherit; font-size: 14px; padding: 9px 11px; border: 1.5px solid #bdb6a8; background: #fff; width: 100%; border-radius: 0; }
+  input.f:focus, textarea.f:focus { outline: none; border-color: var(--ink); }
+  .nf-name input.f { width: 260px; }
+  .nf-cat { background: #fff; border: 1.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); margin-bottom: 22px; }
+  .nf-cat h3 { margin: 0; padding: 12px 18px; border-bottom: 1.5px solid var(--ink); display: flex; gap: 12px; align-items: baseline; font-family: var(--jp); font-size: 16px; letter-spacing: 2px; }
+  .nf-cat h3 small { font-family: inherit; font-size: 12px; color: var(--mute); letter-spacing: 1px; font-weight: 500; }
+  .nf-cat h3 .n { margin-left: auto; font-family: "Courier New", monospace; font-size: 12px; color: var(--mute); }
+  .nf-rows { padding: 14px 18px 6px; }
+  .nf-row { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: start; }
+  .nf-row .more { grid-column: 1 / 3; display: none; }
+  .nf-row.open .more { display: block; }
+  .nf-row .acts { display: flex; gap: 6px; }
+  .ib { font: inherit; font-size: 12px; border: 1.5px solid #bdb6a8; background: #fff; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
+  .ib:hover { border-color: var(--ink); }
+  .nf-add { font: inherit; font-size: 13px; margin: 4px 18px 16px; padding: 8px 14px; border: 1.5px dashed var(--ink); background: #fbfaf7; cursor: pointer; letter-spacing: 1px; }
+  .nf-add:hover { background: var(--ink); color: #fff; border-style: solid; }
+  .nf-submit { position: sticky; bottom: 0; background: rgba(251,250,247,.96); padding: 14px 0; border-top: 1.5px solid var(--ink); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; z-index: 5; }
+  .nf-submit .go { font: inherit; font-size: 15px; letter-spacing: 2px; padding: 12px 28px; background: var(--ink); color: #fff; border: 0; cursor: pointer; }
+  .nf-submit .go:disabled { opacity: .5; cursor: default; }
+  .nf-msg { font-size: 13px; }
+  .nf-msg.ok { color: #1d6b3a; } .nf-msg.err { color: #a12a1a; }
+  .mine { margin-top: 34px; }
+  .mine h3 { font-family: var(--jp); font-size: 16px; letter-spacing: 2px; margin: 0 0 12px; }
+  .src { display: inline-block; font-size: 10px; letter-spacing: 1px; border: 1px solid #bdb6a8; padding: 0 5px; margin-left: 6px; color: var(--mute); vertical-align: middle; }
+  @media (max-width: 760px) { .nf-row { grid-template-columns: 1fr; } .nf-row .more { grid-column: 1; } .nf-name input.f { width: 100%; } }
   [hidden] { display: none !important; }
   @media (max-width: 760px) {
     .who { display: none; }
@@ -84,7 +114,8 @@
   <div id="app" hidden>
     <div class="stats" id="stats"></div>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="films" aria-selected="true">作品別 · By film</button>
+      <button class="tab" role="tab" data-tab="nominate" aria-selected="true">✎ 推薦する · 我要推薦 · Nominate</button>
+      <button class="tab" role="tab" data-tab="films" aria-selected="false">作品別 · By film</button>
       <button class="tab" role="tab" data-tab="cats" aria-selected="false">部門別 · By category</button>
       <button class="tab" role="tab" data-tab="letters" aria-selected="false">推薦書 · Letters</button>
       <button class="tab" role="tab" data-tab="votes" aria-selected="false">最終投票 · Final votes</button>
@@ -93,7 +124,8 @@
         <button class="btn" type="button" onclick="window.print()">印刷 · Print</button>
       </div>
     </div>
-    <section id="films"></section>
+    <section id="nominate"></section>
+    <section id="films" hidden></section>
     <section id="cats" hidden></section>
     <section id="letters" hidden></section>
     <section id="votes" hidden></section>
@@ -102,39 +134,59 @@
 
 <script>
 const CATS = ['最優秀文化芸術賞','最優秀社会課題賞','最優秀視覚美術賞','ジェンダー・身体表現賞','最優秀ドキュメンタリー賞','実験映画賞','クラシック・リバイバル賞','最優秀長編アニメーション賞'];
+const CATS_ZH = ['最佳文化藝術','最佳社會議題','最佳視覺美術','最佳性別議題','最佳紀錄片','最佳實驗電影','最佳經典重映','最佳長編動畫電影'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pad = n => String(n).padStart(2, '0');
-const key = n => (n.film_orig || n.film_jp).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
-let DATA = null;
+const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
+let DATA = null, ALL = [];
 
-fetch('/jury/api', { credentials: 'same-origin', cache: 'no-store' })
-  .then(r => r.status === 401 ? Promise.reject('auth') : r.ok ? r.json() : Promise.reject('http'))
-  .then(d => { DATA = d; render(); })
-  .catch(e => {
-    document.getElementById('state').innerHTML = e === 'auth'
-      ? 'ログインが必要です。<a href="./">再読み込み</a>してください。<br>Please sign in — <a href="./">reload this page</a>.'
-      : '記録を読み込めませんでした。この頁は文化映像賞の Cloudflare サイト（cultural-film-awards.pages.dev/jury/）でのみ利用できます。<br>Records could not be loaded. This page works only at cultural-film-awards.pages.dev/jury/.';
+function load() {
+  return fetch('/jury/api', { credentials: 'same-origin', cache: 'no-store' })
+    .then(r => r.status === 401 ? Promise.reject('auth') : r.ok ? r.json() : Promise.reject('http'))
+    .then(d => { DATA = d; render(); })
+    .catch(e => {
+      document.getElementById('state').hidden = false;
+      document.getElementById('state').innerHTML = e === 'auth'
+        ? 'ログインが必要です。<a href="./">再読み込み</a>してください。<br>Please sign in — <a href="./">reload this page</a>.'
+        : '記録を読み込めませんでした。この頁は cultural-film-awards.pages.dev/jury/ でのみ利用できます。<br>Records could not be loaded. This page works only at cultural-film-awards.pages.dev/jury/.';
+    });
+}
+load();
+
+function groupFilms(list) {
+  const groups = [];
+  list.forEach(n => {
+    const ks = [norm(n.film_jp), norm(n.film_orig)].filter(Boolean);
+    let g = groups.find(g => g.keys.some(k => ks.includes(k)));
+    if (!g) { g = { keys: [], items: [] }; groups.push(g); }
+    ks.forEach(k => { if (!g.keys.includes(k)) g.keys.push(k); });
+    g.items.push(n);
   });
+  return groups.map(g => g.items);
+}
 
 function render() {
   const d = DATA;
-  document.getElementById('who').innerHTML = esc(d.user) + ' <a href="/cdn-cgi/access/logout">ログアウト</a>';
-  const films = new Map();
-  d.nominations.forEach(n => { const k = key(n); if (!films.has(k)) films.set(k, []); films.get(k).push(n); });
-  const cats = new Set(d.nominations.map(n => n.cat_no));
+  document.getElementById('who').innerHTML = esc(d.name ? d.name + ' · ' + d.user : d.user) + ' <a href="/cdn-cgi/access/logout">ログアウト</a>';
+  const fromForm = (d.entries || []).map(e => ({ id: e.id, cat_no: e.cat_no, film_jp: e.film, film_orig: e.film_orig || '', nominator: e.name, email: e.email,
+    affiliation: '', submitted: (e.created_at || '').slice(0, 10), reason: e.reason || '', director: '', year: null, countries: '', version: null, letter_id: null, form: true }));
+  ALL = d.nominations.concat(fromForm).sort((a, b) => a.cat_no - b.cat_no);
+  const films = groupFilms(ALL);
+  const cats = new Set(ALL.map(n => n.cat_no));
+  const judges = new Set(ALL.map(n => n.nominator));
   document.getElementById('stats').innerHTML =
-    `<div><b>${pad(films.size)}</b><span>作品 FILMS</span></div><div><b>${pad(d.nominations.length)}</b><span>推薦 NOMINATIONS</span></div>` +
-    `<div><b>${cats.size}/8</b><span>部門 CATEGORIES</span></div><div><b>${pad(d.letters.length)}</b><span>推薦書 LETTERS</span></div>` +
+    `<div><b>${pad(films.length)}</b><span>作品 FILMS</span></div><div><b>${pad(ALL.length)}</b><span>推薦 NOMINATIONS</span></div>` +
+    `<div><b>${cats.size}/8</b><span>部門 CATEGORIES</span></div><div><b>${pad(judges.size)}</b><span>推薦者 NOMINATORS</span></div>` +
     `<div><b>${pad(d.votes.length)}</b><span>投票 VOTES</span></div>`;
+  const tag = n => `<span class="who-tag">${esc(n.nominator)}<small>${n.form ? 'Web' : esc(n.affiliation || '')} · ${esc(n.submitted)}</small></span>`;
 
   // by film
-  const rows = [...films.values()].sort((a, b) => a[0].cat_no - b[0].cat_no).map(list => {
-    const f = list[0];
-    const catsOf = [...new Set(list.map(n => `<span class="cat">${pad(n.cat_no)}</span> ${esc(CATS[n.cat_no - 1])}`))].join('<br>');
-    return `<tr><td><div class="t-jp">${esc(f.film_jp)}</div><div class="t-orig">${esc(f.film_orig)}</div>
-      <div style="font-size:12px;color:#6a665e">${esc(f.director)} · ${f.year ?? ''} · ${esc(f.countries)}${f.version ? ' · ' + esc(f.version) : ''}</div></td>
-      <td>${catsOf}</td><td class="count">${list.length}</td>
-      <td>${list.map(n => `<span class="who-tag">${esc(n.nominator)}<small>${esc(n.affiliation || '')} · ${esc(n.submitted)}</small></span>`).join('')}</td></tr>`;
+  const rows = films.map(list => {
+    const f = list.find(n => !n.form) || list[0];
+    const catsOf = [...new Set(list.map(n => n.cat_no))].map(c => `<span class="cat">${pad(c)}</span> ${esc(CATS[c - 1])}`).join('<br>');
+    const meta = [f.director, f.year, f.countries, f.version].filter(Boolean).map(esc).join(' · ');
+    return `<tr><td><div class="t-jp">${esc(f.film_jp)}</div><div class="t-orig">${esc(f.film_orig)}</div>${meta ? `<div style="font-size:12px;color:#6a665e">${meta}</div>` : ''}</td>
+      <td>${catsOf}</td><td class="count">${list.length}</td><td>${list.map(tag).join('')}</td></tr>`;
   }).join('');
   document.getElementById('films').innerHTML = rows
     ? `<table><thead><tr><th>作品 Film</th><th>部門 Category</th><th>推薦数</th><th>推薦者 Nominated by</th></tr></thead><tbody>${rows}</tbody></table>`
@@ -143,23 +195,28 @@ function render() {
   // by category
   document.getElementById('cats').innerHTML = `<table><thead><tr><th>部門</th><th>作品</th><th>推薦者</th><th>推薦理由</th></tr></thead><tbody>` +
     CATS.map((c, i) => {
-      const ns = d.nominations.filter(n => n.cat_no === i + 1);
+      const ns = ALL.filter(n => n.cat_no === i + 1);
       const ps = d.pending.filter(p => p.cat_no === i + 1);
       const head = `<td rowspan="${Math.max(1, ns.length + ps.length)}"><span class="cat">${pad(i + 1)}</span><br>${esc(c)}</td>`;
       if (!ns.length && !ps.length) return `<tr>${head}<td colspan="3" class="pending">推薦なし</td></tr>`;
       return ns.map((n, j) => `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(n.film_jp)}</div><div class="t-orig">${esc(n.film_orig)}</div></td>
-          <td><span class="who-tag">${esc(n.nominator)}<small>${esc(n.submitted)}</small></span></td><td class="reason">${esc(n.reason)}</td></tr>`).join('') +
+          <td>${tag(n)}</td><td class="reason">${esc(n.reason) || '<span class="pending">（理由未記入）</span>'}</td></tr>`).join('') +
         ps.map((p, j) => `<tr>${!ns.length && j === 0 ? head : ''}<td class="pending" colspan="2">${esc(p.nominator)}（${esc(p.submitted)}）：推薦なし</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
     }).join('') + `</tbody></table>`;
 
   // letters
+  const webGroups = {};
+  fromForm.forEach(n => { (webGroups[n.email] = webGroups[n.email] || []).push(n); });
   document.getElementById('letters').innerHTML = d.letters.map(l => {
     const ns = d.nominations.filter(n => n.letter_id === l.id);
     return `<div class="letter"><h3>推薦書 No.${l.id} — ${esc(l.nominator)}</h3>
       <div class="meta">${esc(l.affiliation)} · 提出日 ${esc(l.submitted)} · ${esc(l.round)} · 宛先：${esc(l.addressed_to)}</div>
       <p>${esc(l.summary)}</p>
       <p>${ns.map(n => `<span class="cat">${pad(n.cat_no)}</span> ${esc(n.film_jp)}（${esc(n.film_orig)}）`).join('<br>')}</p></div>`;
-  }).join('') || '<div class="empty">推薦書はまだありません。</div>';
+  }).join('') + Object.values(webGroups).map(ns => `<div class="letter"><h3>Web 推薦 — ${esc(ns[0].nominator)}</h3>
+      <div class="meta">${esc(ns[0].email)} · ${ns.length} 件</div>
+      <p>${ns.map(n => `<span class="cat">${pad(n.cat_no)}</span> ${esc(n.film_jp)}${n.film_orig ? '（' + esc(n.film_orig) + '）' : ''} <span style="color:#8a8478;font-size:12px">${esc(n.submitted)}</span>`).join('<br>')}</p></div>`).join('')
+    || '<div class="empty">推薦書はまだありません。</div>';
 
   // final votes
   document.getElementById('votes').innerHTML = d.votes.length
@@ -167,19 +224,94 @@ function render() {
       d.votes.map(v => `<tr><td><span class="cat">${pad(v.cat_no)}</span> ${esc(CATS[v.cat_no - 1])}</td><td class="t-jp">${esc(v.film_jp)}</td><td><span class="who-tag">${esc(v.juror)}</span></td><td class="reason">${esc(v.comment)}</td><td>${esc(v.voted_at)}</td></tr>`).join('') + `</tbody></table>`
     : '<div class="empty">最終投票の記録はまだありません。投票が始まり次第ここに記録されます。<br>No final votes recorded yet.</div>';
 
+  renderForm();
   document.getElementById('state').hidden = true;
   document.getElementById('app').hidden = false;
 }
 
+/* ---------- nomination form ---------- */
+let formBuilt = false;
+function rowHTML() {
+  return `<div class="nf-row">
+    <input class="f film" type="text" maxlength="200" placeholder="作品名（必須）· 片名（必填）· Film title *">
+    <input class="f orig" type="text" maxlength="200" placeholder="原題・英題（任意）· 原名 · Original title">
+    <div class="acts"><button type="button" class="ib why">＋ 理由</button><button type="button" class="ib del" aria-label="Remove">×</button></div>
+    <div class="more"><textarea class="f reason" rows="2" maxlength="3000" placeholder="推薦理由（任意）· 推薦理由（選填）· Reason (optional)"></textarea></div>
+  </div>`;
+}
+function renderForm() {
+  const box = document.getElementById('nominate');
+  if (!formBuilt) {
+    let saved = ''; try { saved = localStorage.getItem('cfa-jury-name') || ''; } catch (e) {}
+    box.innerHTML = `<div class="nf-intro">
+        <b>推薦したい作品を、各部門の欄に入力してください。</b>必須は<b>作品名</b>のみ。1部門に何本でも入力できます。推薦理由は任意です（後から補足できます）。<br>
+        <b>請在各獎項欄位填寫想推薦的片名。</b>僅片名為必填，每個獎項可填寫多部，推薦理由可留空。<br>
+        Enter the films you wish to nominate under each award. Only the film title is required; add as many as you like.
+        <div class="nf-name"><label for="nfName">お名前 · 姓名 · Your name</label><input class="f" id="nfName" type="text" maxlength="60" value="${esc(DATA.name || saved)}" placeholder="例：山田太郎">
+        <span style="font-size:12px;color:#6a665e">ログイン：${esc(DATA.user)}</span></div></div>` +
+      CATS.map((c, i) => `<div class="nf-cat" data-cat="${i + 1}"><h3><span class="cat">${pad(i + 1)}</span>${esc(c)}<small>${esc(CATS_ZH[i])}</small><span class="n"></span></h3>
+        <div class="nf-rows">${rowHTML()}</div><button type="button" class="nf-add">＋ 作品を追加 · 新增片名 · Add a film</button></div>`).join('') +
+      `<div class="nf-submit"><button type="button" class="go" id="nfGo">推薦を送信 · 送出推薦 · Submit</button><span class="nf-msg" id="nfMsg"></span></div>
+       <div class="mine" id="mine"></div>`;
+    formBuilt = true;
+  }
+  const mine = (DATA.entries || []).filter(e => e.email === DATA.user);
+  document.getElementById('mine').innerHTML = `<h3>あなたの推薦 · 我的推薦 · Your nominations（${mine.length}）</h3>` + (mine.length
+    ? `<table><thead><tr><th>部門</th><th>作品</th><th>推薦理由</th><th>日時</th><th></th></tr></thead><tbody>` +
+      mine.map(e => `<tr><td><span class="cat">${pad(e.cat_no)}</span> ${esc(CATS[e.cat_no - 1])}</td><td><div class="t-jp">${esc(e.film)}</div><div class="t-orig">${esc(e.film_orig || '')}</div></td>
+        <td class="reason">${esc(e.reason || '')}</td><td style="white-space:nowrap;font-size:12px">${esc(new Date(e.created_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }))}</td>
+        <td><button type="button" class="ib withdraw" data-id="${e.id}">取消 · Withdraw</button></td></tr>`).join('') + `</tbody></table>`
+    : '<div class="empty">まだ送信された推薦はありません。· 尚無推薦紀錄。</div>');
+}
+function countRows() {
+  document.querySelectorAll('.nf-cat').forEach(c => {
+    const n = [...c.querySelectorAll('.film')].filter(i => i.value.trim()).length;
+    c.querySelector('.n').textContent = n ? n + ' 本' : '';
+  });
+}
+document.addEventListener('input', e => { if (e.target.closest('.nf-cat')) { countRows(); const m = document.getElementById('nfMsg'); if (m.classList.contains('err')) { m.textContent = ''; m.className = 'nf-msg'; } } });
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('.nf-add')) { const rows = t.closest('.nf-cat').querySelector('.nf-rows'); rows.insertAdjacentHTML('beforeend', rowHTML()); rows.lastElementChild.querySelector('.film').focus(); return; }
+  if (t.closest('.why')) { const r = t.closest('.nf-row'); r.classList.toggle('open'); if (r.classList.contains('open')) r.querySelector('.reason').focus(); return; }
+  if (t.closest('.del')) { const rows = t.closest('.nf-rows'), r = t.closest('.nf-row'); if (rows.children.length > 1) r.remove(); else r.querySelectorAll('input,textarea').forEach(i => i.value = ''); countRows(); return; }
+  if (t.closest('.withdraw')) {
+    if (!confirm('この推薦を取り消しますか？ · 確定取消此推薦？ · Withdraw this nomination?')) return;
+    await fetch('/jury/api?id=' + t.dataset.id, { method: 'DELETE', credentials: 'same-origin' });
+    load(); return;
+  }
+  if (t.id === 'nfGo') {
+    const msg = document.getElementById('nfMsg'), name = document.getElementById('nfName').value.trim();
+    const items = [];
+    document.querySelectorAll('.nf-cat').forEach(c => c.querySelectorAll('.nf-row').forEach(r => {
+      const film = r.querySelector('.film').value.trim();
+      if (film) items.push({ cat_no: +c.dataset.cat, film, film_orig: r.querySelector('.orig').value.trim(), reason: r.querySelector('.reason').value.trim() });
+    }));
+    if (!items.length) { msg.className = 'nf-msg err'; msg.textContent = '作品名を1つ以上入力してください。· 請至少填寫一部片名。· Please enter at least one film.'; return; }
+    t.disabled = true; msg.className = 'nf-msg'; msg.textContent = '送信中… · 送出中…';
+    try { localStorage.setItem('cfa-jury-name', name); } catch (e) {}
+    try {
+      const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, items }) });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+      msg.className = 'nf-msg ok'; msg.textContent = `✓ ${j.added} 件の推薦を送信しました。· 已送出 ${j.added} 筆推薦。· ${j.added} nomination(s) submitted.`;
+      document.querySelectorAll('.nf-rows').forEach(rows => rows.innerHTML = rowHTML()); countRows();
+      await load(); document.getElementById('mine').scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      msg.className = 'nf-msg err'; msg.textContent = '送信できませんでした。もう一度お試しください。· 送出失敗，請再試一次。(' + err.message + ')';
+    } finally { t.disabled = false; }
+  }
+});
+
 document.addEventListener('click', e => {
-  const t = e.target.closest('.tab'); if (!t) return;
+  const t = e.target.closest('.tab'); if (!t) return; e.stopPropagation();
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b === t));
-  ['films', 'cats', 'letters', 'votes'].forEach(id => document.getElementById(id).hidden = id !== t.dataset.tab);
+  ['nominate', 'films', 'cats', 'letters', 'votes'].forEach(id => document.getElementById(id).hidden = id !== t.dataset.tab);
 });
 document.getElementById('csv').addEventListener('click', () => {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = [['部門No','部門','作品','原題','製作年','監督','製作国','推薦対象','推薦者','所属','提出日','推薦書No','推薦理由'].map(q).join(',')]
-    .concat(DATA.nominations.map(n => [n.cat_no, CATS[n.cat_no - 1], n.film_jp, n.film_orig, n.year, n.director, n.countries, n.version, n.nominator, n.affiliation, n.submitted, n.letter_id, n.reason].map(q).join(',')));
+  const lines = [['部門No','部門','作品','原題','製作年','監督','製作国','推薦対象','推薦者','所属','提出日','推薦書No/Web','推薦理由'].map(q).join(',')]
+    .concat(ALL.map(n => [n.cat_no, CATS[n.cat_no - 1], n.film_jp, n.film_orig, n.year, n.director, n.countries, n.version, n.nominator, n.form ? 'Web' : n.affiliation, n.submitted, n.form ? 'Web' : n.letter_id, n.reason].map(q).join(',')));
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'CFA2026_nominations.csv' });
   document.body.appendChild(a); a.click(); a.remove();
