@@ -69,11 +69,11 @@ export async function onRequestGet({ request, env }) {
     all('SELECT p.*, l.nominator, l.submitted FROM pending p JOIN letters l ON l.id = p.letter_id ORDER BY p.cat_no'),
     all('SELECT * FROM final_votes ORDER BY cat_no, id'),
     all('SELECT e.id, e.email, COALESCE(NULLIF(e.name, \'\'), j.name, e.email) AS name, e.cat_no, e.film, e.film_orig, e.reason, e.created_at FROM entries e LEFT JOIN judges j ON j.email = e.email WHERE e.deleted_at IS NULL ORDER BY e.cat_no, e.id'),
-    env.DB.prepare('SELECT name FROM judges WHERE email = ?').bind(user).first(),
+    env.DB.prepare('SELECT COALESCE(g.name, j.name) AS name FROM jurors j LEFT JOIN judges g ON g.email = j.email WHERE j.email = ?').bind(user).first(),
     env.DB.prepare('SELECT json, name, updated_at FROM drafts WHERE email = ?').bind(user).first(),
   ]);
   const isAdmin = user === env.JURY_ADMIN;
-  const jurors = await all('SELECT j.email, COALESCE(j.name, g.name) AS name, j.registered_at, j.via FROM jurors j LEFT JOIN judges g ON g.email = j.email ORDER BY j.registered_at');
+  const jurors = await all('SELECT j.email, COALESCE(g.name, j.name) AS name, j.registered_at, j.via FROM jurors j LEFT JOIN judges g ON g.email = j.email ORDER BY j.registered_at');
   const jurorList = jurors.map(j => isAdmin ? j : { name: j.name || '—', registered_at: j.registered_at });
   return json({ user, admin: isAdmin, jurors: jurorList, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null, generated: new Date().toISOString() });
@@ -96,6 +96,7 @@ export async function onRequestPost({ request, env }) {
   // Self-registration with the jury passcode
   if (body.action === 'join') {
     if (await isJuror(env, user)) return json({ ok: true, already: true });
+    if (!clean(body.name, 60)) return json({ error: 'name_required' }, 400);
     const t = await env.DB.prepare('SELECT COUNT(*) AS n FROM join_attempts WHERE email = ? AND ok = 0').bind(user).first();
     const fails = t ? t.n : 0;
     if (fails >= MAX_JOIN_TRIES) return json({ error: 'locked', tries_left: 0 }, 429);
@@ -113,6 +114,18 @@ export async function onRequestPost({ request, env }) {
 
   if (!(await isJuror(env, user))) return json({ error: 'not_registered' }, 403);
 
+  // Set or change the juror's display name
+  if (body.action === 'name') {
+    const name = clean(body.name, 60);
+    if (!name) return json({ error: 'name_required' }, 400);
+    const now = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare('UPDATE jurors SET name = ? WHERE email = ?').bind(name, user),
+      env.DB.prepare('INSERT INTO judges (email, name, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at').bind(user, name, now),
+    ]);
+    return json({ ok: true, name });
+  }
+
   // Save the juror's unfinished list (not yet submitted), so they can continue later on any device
   if (body.action === 'draft') {
     const items = (Array.isArray(body.items) ? body.items : []).slice(0, 300).map(i => ({
@@ -128,6 +141,7 @@ export async function onRequestPost({ request, env }) {
 
   if (!nominationsOpen()) return json({ error: 'closed' }, 403);
   const name = clean(body.name, 60);
+  if (name) await env.DB.prepare('UPDATE jurors SET name = ? WHERE email = ?').bind(name, user).run();
   const items = (Array.isArray(body.items) ? body.items : []).slice(0, 200)
     .map(i => ({ cat: parseInt(i.cat_no, 10), film: clean(i.film, 200), orig: clean(i.film_orig, 200), reason: String(i.reason ?? '').replace(/\u0000/g, '').trim().slice(0, 3000) }))
     .filter(i => i.cat >= 1 && i.cat <= 8 && i.film);

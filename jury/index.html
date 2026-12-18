@@ -154,6 +154,11 @@
   .fl-alt i { font-style: normal; font-size: 10.5px; color: #fff; background: #8a8478; padding: 0 4px; margin-right: 4px; border-radius: 2px; vertical-align: 1px; }
   .fl-alt .sep { color: #c0b9ab; margin: 0 6px; }
   .ac .opt .fl-alt { display: block; font-size: 12px; }
+  .nameask { background: #fff6df; border: 1.5px solid #c9a24a; padding: 12px 14px; margin: 16px 0 0; }
+  .nameask b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .nameask span { font-size: 12.5px; color: #6a5a30; }
+  .nameask .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+  .nameask .go { padding: 9px 20px; }
   /* film list */
   .fl-note { font-size: 13px; color: var(--mute); line-height: 1.7; margin: 0 0 12px; }
   .fl-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -257,6 +262,7 @@
   <p class="note" id="noteTxt"></p>
   <div id="state" class="state">…</div>
   <div id="app" hidden>
+    <div class="nameask" id="nameAsk" hidden></div>
     <div class="stats" id="stats"></div>
     <div class="tabs" role="tablist" id="tabs"></div>
     <section id="list"></section>
@@ -397,6 +403,11 @@ const T = {
   saving: L('保存中…', '保存中…', '保存中…', 'Saving…'),
   saveErr: L('⚠ 保存できませんでした（この端末には残っています）', '⚠ 無法保存到伺服器（本機仍有保留）', '⚠ 无法保存到服务器（本机仍有保留）', '⚠ Could not save online (kept on this device)'),
   savedToast: L('保存しました。次回ここから続けられます。', '已保存，下次可從這裡繼續。', '已保存，下次可从这里继续。', 'Saved — you can continue from here next time.'),
+  nameReq: L('お名前を入力してください。', '請填寫姓名。', '请填写姓名。', 'Please enter your name.'),
+  nameAsk: L('お名前を登録してください', '請填寫您的姓名', '请填写您的姓名', 'Please add your name'),
+  nameAskP: L('審査員名簿と推薦記録に表示されます。', '姓名會顯示在評審名單與提名紀錄中。', '姓名会显示在评审名单与提名记录中。', 'It is shown in the jury list and on your nominations.'),
+  save: L('保存', '儲存', '保存', 'Save'),
+  nameSaved: L(n => `お名前を「${n}」で登録しました`, n => `已將姓名登記為「${n}」`, n => `已将姓名登记为“${n}”`, n => `Name saved as “${n}”`),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
 };
 // Chinese uses 提名 (nominate), not 推薦／推荐 (recommend); Japanese keeps 推薦.
@@ -481,13 +492,14 @@ function showJoin(j) {
   const locked = j.tries_left <= 0, st = document.getElementById('state');
   st.innerHTML = `<div class="join"><h2>${t('joinH')}</h2><p>${t('joinP')}</p>
     ${locked ? `<p class="msg err">${t('locked')}</p>` : `
-    <label for="jName">${t('yourName')}</label><input class="f" id="jName" maxlength="60" autocomplete="name">
+    <label for="jName">${t('yourName')} *</label><input class="f" id="jName" maxlength="60" autocomplete="name" required placeholder="${esc(t('namePh'))}">
     <label for="jCode">${t('passcode')}</label><input class="f" id="jCode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CFA-XXXXXX">
     <button type="button" class="go" id="jGo">${t('register')}</button><div class="msg" id="jMsg"></div>
     <div class="meta">${esc(t('triesLeft', j.user, j.tries_left))}</div>`}</div>`;
   const go = document.getElementById('jGo'); if (!go) return;
   const submit = async () => {
     const msg = document.getElementById('jMsg'), code = document.getElementById('jCode').value.trim();
+    if (!document.getElementById('jName').value.trim()) { msg.className = 'msg err'; msg.textContent = t('nameReq'); document.getElementById('jName').focus(); return; }
     if (!code) { msg.className = 'msg err'; msg.textContent = t('enterCode'); return; }
     go.disabled = true; msg.className = 'msg'; msg.textContent = t('checking');
     try {
@@ -554,6 +566,12 @@ function addDraft(cat, film, extra = {}) {
 }
 function removeDraft(cat, film) { DRAFT = DRAFT.filter(d => !(d.cat === cat && norm(d.film) === norm(film))); saveDraft(); }
 
+async function saveName(v) {
+  try { const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'name', name: v }) });
+    const j = await r.json(); if (!j.ok) throw 0; DATA.name = v; try { localStorage.setItem('cfa-jury-name', v); } catch (e) {} return true; } catch (e) { toast(t('netErr')); return false; }
+}
+document.addEventListener('change', e => { if (e.target.id === 'nfName') { const v = e.target.value.trim(); if (v && v !== DATA.name) saveName(v).then(ok => { if (ok) { const na = document.getElementById('nameAsk'); if (na) na.hidden = true; } }); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'naName') document.getElementById('naGo').click(); });
 let toastT = 0;
 function toast(s) {
   let el = document.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
@@ -645,6 +663,9 @@ function render() {
   document.getElementById('jurors').innerHTML = `<table><thead><tr><th>#</th><th>${t('hName')}</th>${d.admin ? `<th>Email</th><th>${t('hVia')}</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
     js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
+  const na = document.getElementById('nameAsk');
+  na.hidden = !!d.name;
+  if (!d.name) na.innerHTML = `<b>✎ ${t('nameAsk')}</b><span>${t('nameAskP')}</span><div class="row"><input class="f" id="naName" maxlength="60" autocomplete="name" placeholder="${esc(t('namePh'))}"><button type="button" class="go" id="naGo">${t('save')}</button></div><div class="msg" id="naMsg"></div>`;
   skew = d.now ? Date.parse(d.now) - Date.now() : 0;
   showTab(TAB);
   if (FL.films.length) drawList();
@@ -721,6 +742,7 @@ document.addEventListener('click', async e => {
   const gl = tg.closest('[data-goto]'); if (gl) { e.preventDefault(); showTab(gl.dataset.goto); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
   if (tg.id === 'cartGo') { showTab('nominate'); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
   if (tg.id === 'csv') { csv(); return; }
+  if (tg.id === 'naGo') { const v = document.getElementById('naName').value.trim(); if (!v) { const m = document.getElementById('naMsg'); m.className = 'msg err'; m.textContent = t('nameReq'); return; } if (await saveName(v)) { toast(t('nameSaved', v)); await load(); } return; }
   if (tg.closest('#nfSave')) { await pushDraft(); if (saveState === 'saved') toast(t('savedToast')); return; }
   if (tg.closest('.addbtn')) { addManual(tg.closest('.ncat')); return; }
   if (tg.closest('.manual')) { const c = tg.closest('.ncat'); c.classList.add('adding', 'has'); c.querySelector('.addin').focus(); return; }
