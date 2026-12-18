@@ -16,6 +16,35 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 async function ensureTable(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_pages (page INTEGER PRIMARY KEY, json TEXT NOT NULL, total INTEGER, fetched_at INTEGER NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS film_zh (title TEXT PRIMARY KEY, tw TEXT, hk TEXT, cn TEXT, en TEXT, checked_at INTEGER NOT NULL)').run();
+}
+
+// Official Chinese titles (Taiwan / Hong Kong / mainland) and English titles from Wikidata, matched on the Japanese title.
+const ZH_TTL = 7 * 24 * 3600 * 1000;
+const sparqlStr = s => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"@ja';
+async function lookupZh(titles) {
+  const q = `SELECT ?ja (SAMPLE(?tw) AS ?TW) (SAMPLE(?hk) AS ?HK) (SAMPLE(?cn) AS ?CN) (SAMPLE(?zt) AS ?ZT) (SAMPLE(?zs) AS ?ZS) (SAMPLE(?zh) AS ?ZH) (SAMPLE(?en) AS ?EN) WHERE {
+    VALUES ?ja { ${titles.map(sparqlStr).join(' ')} }
+    { ?item rdfs:label ?ja } UNION { ?item skos:altLabel ?ja }
+    ?item wdt:P31/wdt:P279* wd:Q11424 .
+    OPTIONAL { ?item rdfs:label ?tw FILTER(LANG(?tw) = "zh-tw") } OPTIONAL { ?item rdfs:label ?hk FILTER(LANG(?hk) = "zh-hk") }
+    OPTIONAL { ?item rdfs:label ?cn FILTER(LANG(?cn) = "zh-cn") } OPTIONAL { ?item rdfs:label ?zt FILTER(LANG(?zt) = "zh-hant") }
+    OPTIONAL { ?item rdfs:label ?zs FILTER(LANG(?zs) = "zh-hans") } OPTIONAL { ?item rdfs:label ?zh FILTER(LANG(?zh) = "zh") }
+    OPTIONAL { ?item rdfs:label ?en FILTER(LANG(?en) = "en") }
+  } GROUP BY ?ja`;
+  const res = await fetch('https://query.wikidata.org/sparql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json', 'User-Agent': 'CFA-jury/1.0 (https://cultural-film-awards.pages.dev; film award jury reference)' },
+    body: 'query=' + encodeURIComponent(q),
+  });
+  if (!res.ok) throw new Error('wikidata ' + res.status);
+  const j = await res.json(), out = {};
+  for (const b of j.results.bindings) {
+    const v = k => b[k] ? b[k].value : null;
+    const tw = v('TW') || v('ZT'), hk = v('HK'), cn = v('CN') || v('ZS'), zh = v('ZH'), en = v('EN');
+    out[b.ja.value] = { tw: tw || (!cn ? zh : null), hk, cn: cn || (!tw ? zh : null), en };
+  }
+  return out;
 }
 
 async function fetchPage(key) {
@@ -61,6 +90,20 @@ export async function onRequestGet({ request, env }) {
   const refresh = url.searchParams.get('refresh');
   const now = Date.now();
 
+  if (url.searchParams.get('zh')) {
+    const rows = ((await env.DB.prepare('SELECT page, json FROM film_pages WHERE page >= 100').all()).results) || [];
+    const titles = new Set(); for (const r of rows) for (const f of JSON.parse(r.json)) titles.add(f.t);
+    const done = new Set(((await env.DB.prepare('SELECT title FROM film_zh WHERE checked_at > ?').bind(now - ZH_TTL).all()).results || []).map(r => r.title));
+    const todo = [...titles].filter(x => !done.has(x));
+    const batch = todo.slice(0, 120);
+    if (!batch.length) return json({ ok: true, left: 0 });
+    let found;
+    try { found = await lookupZh(batch); } catch (e) { return json({ ok: false, error: String(e.message || e), left: todo.length }, 502); }
+    const st = env.DB.prepare('INSERT INTO film_zh (title, tw, hk, cn, en, checked_at) VALUES (?,?,?,?,?,?) ON CONFLICT(title) DO UPDATE SET tw=excluded.tw, hk=excluded.hk, cn=excluded.cn, en=excluded.en, checked_at=excluded.checked_at');
+    await env.DB.batch(batch.map(x => { const z = found[x] || {}; return st.bind(x, z.tw || null, z.hk || null, z.cn || null, z.en || null, now); }));
+    return json({ ok: true, found: Object.keys(found).length, left: todo.length - batch.length });
+  }
+
   if (refresh) {
     const p = parseInt(refresh, 10) || 0;
     const mm = Math.floor(p / 100), pp = p % 100;
@@ -87,7 +130,10 @@ export async function onRequestGet({ request, env }) {
   const pages = want.size;
   // Light on CPU: the stored JSON arrays are joined as text; the browser de-duplicates and sorts.
   const parts = rows.filter(r => want.has(r.page)).map(r => r.json.trim().slice(1, -1)).filter(Boolean);
-  const meta = JSON.stringify({ total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
+  const zhRows = ((await env.DB.prepare('SELECT title, tw, hk, cn, en, checked_at FROM film_zh').all()).results) || [];
+  const zh = {}; let zhFresh = 0;
+  for (const r of zhRows) { if (r.checked_at > now - ZH_TTL) zhFresh++; if (r.tw || r.hk || r.cn || r.en) zh[r.title] = [r.tw, r.hk, r.cn, r.en]; }
+  const meta = JSON.stringify({ zh, zhPending: zhFresh < total - 25, total, pages, stale, updated: rows.length ? Math.min(...rows.map(r => r.fetched_at)) : null, source: 'eiga.com' });
   return new Response(meta.slice(0, -1) + ',"films":[' + parts.join(',') + ']}', {
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
   });
