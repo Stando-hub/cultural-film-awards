@@ -361,6 +361,9 @@ const T = {
   admin: L('管理者', '管理員', '管理员', 'Admin'), viaCode: L('パスコード', '通行碼', '通行码', 'Passcode'),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
 };
+// Chinese uses 提名 (nominate), not 推薦／推荐 (recommend); Japanese keeps 推薦.
+const zhNom = v => typeof v === 'function' ? (...a) => zhNom(v(...a)) : String(v).replace(/推薦|推荐/g, '提名');
+Object.values(T).forEach(o => { ['zh-Hant', 'zh-Hans'].forEach(l => { if (o[l] != null) o[l] = zhNom(o[l]); }); });
 const t = (k, ...a) => { const v = T[k][LANG] ?? T[k].en; return typeof v === 'function' ? v(...a) : v; };
 const CATN = {
   ja: ['最優秀文化芸術賞', '最優秀社会課題賞', '最優秀視覚美術賞', 'ジェンダー・身体表現賞', '最優秀ドキュメンタリー賞', '実験映画賞', 'クラシック・リバイバル賞', '最優秀長編アニメーション賞'],
