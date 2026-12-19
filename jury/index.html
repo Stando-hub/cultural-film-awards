@@ -385,6 +385,9 @@
   .nt-card { max-width: 440px; } .nt-card h2 { font-size: 18px; }
   .nt-list { list-style: none; padding: 0; margin: 10px 0 16px; } .nt-list li { padding: 8px 0; border-top: 1px dotted #cfc7b6; } .nt-list b { color: #b5562f; margin-right: 4px; } .nt-list small { display: block; color: #8a8478; }
   .nt-card .row { display: flex; gap: 10px; align-items: center; } .nt-card .go { padding: 9px 18px; font-size: 13px; }
+  .cat-by + .cat-by { border-top: 1px dotted #d9d2c4; margin-top: 8px; padding-top: 8px; }
+  .cat-by .reason { margin-top: 4px; }
+  .cat-n { font-size: 11.5px; color: #b5562f; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -456,6 +459,7 @@ const T = {
     '<ul><li><b>依作品</b>：每部作品的推薦人與推薦數</li><li><b>依獎項</b>：每個獎項的作品與推薦理由</li><li><b>推薦書</b>：每位評審的推薦（推薦書與網頁推薦合併顯示）</li><li><b>最終投票</b>：最終投票紀錄</li><li><b>評審名單</b>：評審名單與提交狀況</li><li><b>資格確認</b>：取消資格的提議、確認與投票</li></ul>',
     '<ul><li><b>按作品</b>：每部作品的推荐人与推荐数</li><li><b>按奖项</b>：每个奖项的作品与推荐理由</li><li><b>推荐书</b>：每位评审的推荐（推荐书与网页推荐合并显示）</li><li><b>最终投票</b>：最终投票记录</li><li><b>评审名单</b>：评审名单与提交状况</li><li><b>资格确认</b>：取消资格的提议、确认与投票</li></ul>',
     '<ul><li><b>By film</b>: who nominated each film, and how many times</li><li><b>By award</b>: the films and reasons for each award</li><li><b>Letters</b>: each juror’s nominations, letters and web together</li><li><b>Final votes</b>: the final vote record</li><li><b>Jurors</b>: the jury list and who has submitted</li><li><b>Eligibility</b>: proposals, confirmations and votes on eligibility</li></ul>'),
+  nNoms: L(n => `推薦 ${n} 件`, n => `${n} 位推薦`, n => `${n} 位推荐`, n => `${n} nominations`),
   recTools: L('書き出し', '匯出', '导出', 'Export'),
   nFilmsBy: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n} film${n === 1 ? '' : 's'}`),
   viaLetter: L('推薦書', '推薦書', '推荐书', 'Letter'), viaWeb: L('Web', '網頁', '网页', 'Web'),
@@ -956,18 +960,10 @@ function render() {
     `<div><b>${pad(films.length)}</b><span>${t('sFilms')}</span></div><div><b>${pad(ALL.length)}</b><span>${t('sNoms')}</span></div>` +
     `<div><b>${cats.size}/8</b><span>${t('sCats')}</span></div><div><b>${pad(judges.size)}</b><span>${t('sJudges')}</span></div><div><b>${pad(d.votes.length)}</b><span>${t('sVotes')}</span></div>`;
   renderTabs();
-  const tag = n => `<span class="who-tag">${esc(n.nominator)}<small>${n.form ? 'Web' : esc(n.affiliation || '')} · ${esc(n.submitted)}</small></span>`;
 
   renderFilmsTab(films);
 
-  document.getElementById('cats').innerHTML = `<table><thead><tr><th>${t('hCat')}</th><th>${t('hFilm')}</th><th>${t('hBy')}</th><th>${t('hReason')}</th></tr></thead><tbody>` +
-    CATS.map((_, i) => {
-      const ns = ALL.filter(n => n.cat_no === i + 1), ps = d.pending.filter(p => p.cat_no === i + 1);
-      const head = `<td rowspan="${Math.max(1, ns.length + ps.length)}">${cno(i + 1)}<br>${esc(catName(i + 1))}</td>`;
-      if (!ns.length && !ps.length) return `<tr>${head}<td colspan="3" class="pending">${t('noneCat')}</td></tr>`;
-      return ns.map((n, j) => `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(n.film_jp)}</div><div class="t-orig">${esc(n.film_orig)}</div></td><td>${tag(n)}</td><td class="reason">${linkify(n.reason) || `<span class="pending">${t('noReason')}</span>`}</td></tr>`).join('') +
-        ps.map((p, j) => `<tr>${!ns.length && j === 0 ? head : ''}<td class="pending" colspan="2">${esc(p.nominator)}（${esc(p.submitted)}）</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
-    }).join('') + '</tbody></table>';
+  renderCatsTab();
 
   // one box per juror: their letter(s) and web nominations together
   const people = [], findP = (key, name) => { let pp = people.find(x => x.keys.includes(key)); if (!pp) { pp = { keys: [key], name, letters: [], web: [] }; people.push(pp); } return pp; };
@@ -1047,7 +1043,34 @@ document.getElementById('nt').addEventListener('click', e => {
   if (a && a.dataset.nt === 'go') { showTab('elig'); document.getElementById('elig').scrollIntoView({ behavior: 'smooth' }); }
 });
 
+/* ---------------- by award ---------------- */
+const tag = n => `<span class="who-tag">${esc(n.nominator)}<small>${n.form ? t('viaWeb') : t('viaLetter')} · ${esc(n.submitted)}</small></span>`;
+function renderCatsTab() {
+  const d = DATA;
+  document.getElementById('cats').innerHTML = `<table class="cat-t"><thead><tr><th>${t('hCat')}</th><th>${t('hFilm')}</th><th>${t('hBy')} · ${t('hReason')}</th></tr></thead><tbody>` +
+    CATS.map((_, i) => {
+      const fs = groupFilms(ALL.filter(n => n.cat_no === i + 1)), ps = d.pending.filter(p => p.cat_no === i + 1);
+      const head = `<td rowspan="${Math.max(1, fs.length + ps.length)}">${cno(i + 1)}<br>${esc(catName(i + 1))}</td>`;
+      if (!fs.length && !ps.length) return `<tr>${head}<td colspan="2" class="pending">${t('noneCat')}</td></tr>`;
+      return fs.map((list, j) => { const tl = filmTitles(list);
+        return `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(tl.jp)}</div>${tl.orig ? `<div class="t-orig">${esc(tl.orig)}</div>` : ''}${list.length > 1 ? `<div class="cat-n">${t('nNoms', list.length)}</div>` : ''}</td>
+          <td>${list.map(n => `<div class="cat-by">${tag(n)}<div class="reason">${linkify(n.reason) || `<span class="pending">${t('noReason')}</span>`}</div></div>`).join('')}</td></tr>`; }).join('') +
+        ps.map((p, j) => `<tr>${!fs.length && j === 0 ? head : ''}<td class="pending">${esc(p.nominator)}（${esc(p.submitted)}）</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
+    }).join('') + '</tbody></table>';
+
+}
+
 /* ---------------- by film: cards ---------------- */
+function listFilm(list) {
+  if (!FL.films.length) return null;
+  const ks = list.map(n => norm(n.film_jp)).filter(Boolean);
+  return FL.films.find(f => ks.includes(norm(f.t))) || FL.films.find(f => ks.some(k => { const a = norm(f.t); return Math.min(a.length, k.length) >= 5 && (a.startsWith(k) || k.startsWith(a)); })) || null;
+}
+// the title as written in our film list wins; otherwise the letter's, then the web entry's
+function filmTitles(list) {
+  const f = listFilm(list), first = list.find(n => !n.form) || list[0];
+  return { jp: (f && f.t) || first.film_jp, orig: (f && f.o) || (list.find(n => n.film_orig) || {}).film_orig || '' };
+}
 function posterFor(list) {
   if (!FL.films.length) return '';
   const ks = list.map(n => norm(n.film_jp)).filter(Boolean);
@@ -1060,11 +1083,11 @@ function renderFilmsTab(films) {
   const byWho = list => { const m = new Map(); list.forEach(n => { const k = (n.form ? 'w' : 'l') + norm(n.nominator); if (!m.has(k)) m.set(k, { ...n, k: 0 }); m.get(k).k++; }); return [...m.values()]; };
   const nomTag = n => `<span class="fc-by"><b>${esc(n.nominator)}</b>${n.k > 1 ? ` ×${n.k}` : ''}<small>${n.form ? t('viaWeb') : t('viaLetter')} · ${esc((n.submitted || '').slice(5).replace('-', '/'))}</small></span>`;
   document.getElementById('films').innerHTML = films.length ? `<div class="fcs">` + films.map(list => {
-    const f = list.find(n => !n.form) || list[0], p = posterFor(list);
+    const f = list.find(n => !n.form) || list[0], p = posterFor(list), tl = filmTitles(list);
     const meta = [f.director, f.year, f.countries, f.version].filter(Boolean).map(esc).join(' · ');
     const byCat = [...new Set(list.map(n => n.cat_no))].sort((a, b) => a - b);
     return `<div class="fc">${p ? `<img class="fc-p" src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;fc-p none&quot;>🎬</div>'">` : '<div class="fc-p none">🎬</div>'}
-      <div class="fc-i"><div class="t-jp">${esc(f.film_jp)}</div>${f.film_orig ? `<div class="t-orig">${esc(f.film_orig)}</div>` : ''}${meta ? `<div class="fc-m">${meta}</div>` : ''}
+      <div class="fc-i"><div class="t-jp">${esc(tl.jp)}</div>${tl.orig ? `<div class="t-orig">${esc(tl.orig)}</div>` : ''}${meta ? `<div class="fc-m">${meta}</div>` : ''}
         <div class="fc-c">${byCat.map(c => `<span>${cno(c)} ${esc(catName(c))}</span>`).join('')}</div></div>
       <div class="fc-n"><div class="fc-cnt">${list.length}</div>${byWho(list).map(nomTag).join('')}</div></div>`;
   }).join('') + '</div>' : `<div class="empty">${t('noRecs')}</div>`;
@@ -1395,7 +1418,7 @@ function applyFilms(d) {
   FL.films.forEach((f, i) => { f.i = i; f.zh = (d.zh || {})[f.t] || null; f.o = (d.orig || {})[f.id] || (f.zh && f.zh[3]) || ''; if (f.o && norm(f.o) === norm(f.t)) f.o = ''; });
   FL.zhPending = d.zhPending;
   fillDatalist(); buildListUI();
-  if (DATA) renderFilmsTab();
+  if (DATA) { renderFilmsTab(); renderCatsTab(); }
 }
 function fillDatalist() {
   const dl = document.getElementById('cfaFilms') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'cfaFilms' }));
