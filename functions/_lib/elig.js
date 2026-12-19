@@ -10,7 +10,7 @@
 import { nk } from './enrich.js';
 
 export const PERIOD = { from: '2025-12-01', to: '2026-11-30' };
-export const VOTE_END = '2026-12-20T20:59:59+09:00';   // three hours before the record closes
+export const VOTE_END = '2026-12-20T23:59:59+09:00';   // same as nominations close and LOCK
 export const LOCK = '2026-12-20T23:59:59+09:00';     // all settled before the shortlist vote opens (12/21 00:00)
 
 export const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
