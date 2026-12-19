@@ -4,14 +4,14 @@
 //  · 'other' — inside the period but not suited to the award: decided by a jury vote, as below.
 // One juror proposes it (with a reason); that proposal counts as one vote for. Every other registered juror may vote,
 // except the film's nominators (conflict of interest). More than half of the eligible voters voting "for" disqualifies the
-// film; once that can no longer happen, it stays eligible. Voting closes at VOTE_END; any proposal still open is then
-// decided by the chair (JURY_ADMIN), or by the advisor when the chair nominated the film or made the proposal.
+// film; once that can no longer happen, it stays eligible. Voting closes at VOTE_END, before the shortlist vote opens;
+// a proposal that has not reached a majority by then fails, and the film stays eligible.
 // Everything locks at LOCK. Every step is kept in elig_log. Decisions apply to the film in every award.
 import { nk } from './enrich.js';
 
 export const PERIOD = { from: '2025-12-01', to: '2026-11-30' };
-export const VOTE_END = '2026-12-25T20:59:59+09:00';   // three hours before the record closes
-export const LOCK = '2026-12-25T23:59:59+09:00';
+export const VOTE_END = '2026-12-20T20:59:59+09:00';   // three hours before the record closes
+export const LOCK = '2026-12-20T23:59:59+09:00';     // all settled before the shortlist vote opens (12/21 00:00)
 
 export const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
 const nameKey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·.\-_]/g, '');
@@ -111,6 +111,11 @@ export async function eligView(env, user, admin) {
   const jurors = await jurorList(env), advisors = jurors.filter(isAdvisor).map(j => j.email);
   const rows = (await env.DB.prepare('SELECT * FROM elig').all()).results || [];
   const now = Date.now(), votingOpen = now <= Date.parse(VOTE_END), locked = now > Date.parse(LOCK);
+  if (!votingOpen) for (const r of rows.filter(x => x.status === 'voting')) {   // no majority by the deadline: the film stays eligible
+    await env.DB.batch([env.DB.prepare("UPDATE elig SET status = 'kept', decided_at = ? WHERE k = ? AND status = 'voting'").bind(VOTE_END, r.k),
+      env.DB.prepare('INSERT INTO elig_log (k, title, action, who_email, who_name, note, at) VALUES (?, ?, ?, NULL, ?, ?, ?)').bind(r.k, r.title, 'deadline_keep', '—', null, new Date().toISOString())]);
+    r.status = 'kept'; r.decided_at = VOTE_END;
+  }
   const out = [];
   for (const r of rows) {
     const base = { k: r.k, title: r.title, status: r.status, kind: r.kind, release: r.release, note: r.note, proposed_name: r.proposed_name, proposed_at: r.proposed_at,
@@ -239,7 +244,8 @@ export async function eligAction(env, user, admin, body) {
     ]);
     return await settle(env, k, title, jurors, admin);
   }
-  if (op === 'decide') {            // after voting closes: the chair, or the advisor when the chair has a conflict
+  if (op === 'decide') {            // no longer used: a proposal without a majority by the deadline simply fails
+    return { error: 'closed' };
     if (row.status !== 'voting') return { error: 'not_allowed' };
     if (votingOpen) return { error: 'voting_open' };
     const s = await stateOf(env, row, jurors, admin, await getAdvisors(env));
