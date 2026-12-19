@@ -402,6 +402,24 @@
   .ea-b { width: 34px; height: 30px; border: 1px solid #d8b1a6; background: #fff; color: #8a3a2a; font-size: 14px; cursor: pointer; }
   .ea-b:hover { background: #fbf1ec; }
   @media (max-width: 700px) { .ea-r { grid-template-columns: minmax(0, 1fr) 78px 56px; gap: 6px; padding: 8px 10px; } .ea-h { top: 46px; } }
+  .hb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 14px; }
+  .hb-tabs button { border: 1.5px solid var(--ink); background: #fff; padding: 6px 6px; font-size: 12.5px; line-height: 1.35; cursor: pointer; min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .hb-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .hb-card { max-width: 860px; }
+  .hb-g .g-sub { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #8a8580; margin: 14px 0 6px; font-weight: 600; }
+  .hb-g .g-lead { font-size: 13.5px; line-height: 1.9; color: #333; margin: 0 0 14px; }
+  .hb-g .g-note { font-size: 13px; color: #555; margin: 0 0 12px; }
+  .hb-g .crit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .hb-g .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .hb-g .crit-card, .hb-g .cat-card { background: #fff; border: 1px solid #e6e0d4; padding: 16px 16px 12px; scroll-margin-top: 10px; }
+  .hb-g .cat-card.hl { border: 2px solid #b5562f; box-shadow: 0 0 0 4px rgba(181,86,47,.12); }
+  .hb-g .crit-no { font-size: 26px; font-weight: 300; color: #c9c2b6; line-height: 1; margin-bottom: 6px; }
+  .hb-g h4 { margin: 0 0 8px; font-size: 15px; letter-spacing: 1.5px; }
+  .hb-g .crit-card p, .hb-g .cat-card p, .hb-g .cat-card li { font-size: 13px; line-height: 1.8; color: #444; margin: 0 0 6px; }
+  .hb-g .cat-card b { display: block; font-size: 10.5px; letter-spacing: 2.5px; color: #8a8580; font-weight: 600; }
+  .hb-g .cat-card ul { margin: 0; padding-left: 18px; }
+  .crit-link { margin-top: 6px; border: 1px solid #cfc7b6; background: #fff; font-size: 11px; padding: 3px 8px; cursor: pointer; color: var(--ink); }
+  .crit-link:hover { background: #efebe2; }
 </style>
 </head>
 <body>
@@ -459,6 +477,11 @@ const T = {
   records: L('記録', '紀錄', '记录', 'Records'),
   flShort: L('対象：2025/12/1〜2026/11/30 日本公開（出典：映画.com）', '範圍：2025/12/1–2026/11/30 日本上映（來源：映画.com）', '范围：2025/12/1–2026/11/30 日本上映（来源：映画.com）', 'Japan releases 1 Dec 2025 – 30 Nov 2026 (source: 映画.com)'),
   hbBtn: L('📖 審査員ハンドブック', '📖 評審手冊', '📖 评审手册', '📖 Jury handbook'),
+  hbTGuide: L('選考指針', '評審與提名指引', '评审与提名指引', 'Jury guidelines'),
+  hbTImpl: L('実施綱領', '實施綱領', '实施纲领', 'Implementation'),
+  hbTUse: L('使い方', '使用說明', '使用说明', 'How to use'),
+  hbNoGuide: L('指針を読み込めませんでした。公式サイトでご確認ください。', '無法載入指引，請到官網查看。', '无法加载指引，请到官网查看。', 'The guidelines could not be loaded — please see the official site.'),
+  hbCat: L('この部門の基準', '本獎項標準', '本奖项标准', 'Criteria'),
   hbH: L('審査員ハンドブック', '評審手冊', '评审手册', 'Jury handbook'),
   hb1: L('この頁について', '關於本頁', '关于本页', 'About this page'),
   hb2: L('日程', '日程', '日程', 'Schedule'),
@@ -781,7 +804,7 @@ function setLang(l) {
   document.getElementById('backLink').textContent = t('back');
   document.getElementById('lockTxt').textContent = t('lock');
   document.getElementById('h1').textContent = t('h1');
-  if (!document.getElementById('hb').hidden) openHB();
+  if (!document.getElementById('hb').hidden) openHB(HBTAB);
   if (DATA) render(); else if (JOIN) showJoin(JOIN); else document.getElementById('state').textContent = t('loading');
   if (FL.films.length) { fillDatalist(); buildListUI(); }
   updateCart();
@@ -795,22 +818,48 @@ function setLang(l) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); closeHB(); } });
 })();
 /* ---------------- jury handbook ---------------- */
-function openHB() {
+// the guidelines are read from the public home page, so the jury copy is always the same text
+let GUIDES = null, HBTAB = 'guide';
+async function loadGuides() {
+  if (GUIDES) return GUIDES;
+  try {
+    const html = await fetch('/', { cache: 'no-cache' }).then(r => r.text());
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const g = [...doc.querySelectorAll('#guidelines details.guide')];
+    GUIDES = g.length >= 2 ? { impl: g[0].querySelector('.guide-body'), guide: g[1].querySelector('.guide-body') } : {};
+  } catch (e) { GUIDES = {}; }
+  return GUIDES;
+}
+function guideHTML(key) {
+  const b = GUIDES && GUIDES[key]; if (!b) return `<p class="fl-note">${t('hbNoGuide')}</p>`;
+  const c = b.cloneNode(true);
+  c.querySelectorAll('[data-l]').forEach(el => { if (el.getAttribute('data-l') !== LANG) el.remove(); });
+  return c.innerHTML;
+}
+async function openHB(tab, cat) {
+  if (tab) HBTAB = tab;
   const d = DATA || {}, p = d.period || { from: '2025-12-01', to: '2026-11-30' };
   const elig = d.voteEnd ? tt(T.eIntro2(p.from, p.to, jst(d.voteEnd), jst(d.lock))) : '';
   const sec = (h, body) => `<section><h3>${h}</h3>${body}</section>`;
-  document.getElementById('hbBody').innerHTML = `<h2 id="hbH">${t('hbH')}</h2>` +
-    sec(t('hb1'), `<p>${t('note')}</p>`) +
-    sec(t('hb2'), t('hbDates')) +
+  const hb = document.getElementById('hb'), body = document.getElementById('hbBody');
+  const tabs = `<div class="hb-tabs" role="tablist">${[['guide', 'hbTGuide'], ['impl', 'hbTImpl'], ['use', 'hbTUse']].map(([k, l]) => `<button type="button" role="tab" data-hbt="${k}" aria-selected="${HBTAB === k}">${t(l)}</button>`).join('')}</div>`;
+  let inner;
+  if (HBTAB === 'use') inner = sec(t('hb1'), `<p>${t('note')}</p>`) + sec(t('hb2'), t('hbDates')) +
     sec(t('hb3'), `<ol><li>${t('how1')}</li><li>${t('how2')}</li><li>${t('how3')}</li></ol><p>${t('autosave')}</p>`) +
-    sec(t('hb4'), `<p>${t('flNote')}</p>`) +
-    (elig ? sec(t('tElig'), elig) : '') +
-    sec(t('hb6'), t('hbRec'));
-  const hb = document.getElementById('hb'); hb.hidden = false; document.body.style.overflow = 'hidden'; document.getElementById('hbX').focus();
+    sec(t('hb4'), `<p>${t('flNote')}</p>`) + (elig ? sec(t('tElig'), elig) : '') + sec(t('hb6'), t('hbRec'));
+  else { if (!GUIDES) { body.innerHTML = `<h2 id="hbH">${t('hbH')}</h2>${tabs}<div class="state">${t('loading')}</div>`; hb.hidden = false; await loadGuides(); } inner = `<div class="hb-g">${guideHTML(HBTAB)}</div>`; }
+  body.innerHTML = `<h2 id="hbH">${t('hbH')}</h2>${tabs}${inner}`;
+  hb.hidden = false; document.body.style.overflow = 'hidden';
+  const card = hb.querySelector('.hb-card');
+  if (cat && HBTAB === 'guide') { const c = body.querySelectorAll('.cat-card')[cat - 1]; if (c) { c.classList.add('hl'); setTimeout(() => c.scrollIntoView({ block: 'start' }), 30); } }
+  else hb.scrollTop = 0;
+  if (!tab) document.getElementById('hbX').focus();
 }
+document.getElementById('hbBody').addEventListener('click', e => { const b = e.target.closest('[data-hbt]'); if (b) openHB(b.dataset.hbt); });
 function closeHB() { const hb = document.getElementById('hb'); if (hb.hidden) return; hb.hidden = true; document.body.style.overflow = ''; }
-document.getElementById('hbBtn').addEventListener('click', openHB);
+document.getElementById('hbBtn').addEventListener('click', () => openHB());
 document.getElementById('hbX').addEventListener('click', closeHB);
+document.addEventListener('click', e => { const b = e.target.closest('[data-crit]'); if (b) openHB('guide', +b.dataset.crit); });
 document.getElementById('hb').addEventListener('click', e => { if (e.target.id === 'hb') closeHB(); });
 
 /* ---------------- load ---------------- */
@@ -1065,7 +1114,7 @@ function renderCatsTab() {
   document.getElementById('cats').innerHTML = `<table class="cat-t"><thead><tr><th>${t('hCat')}</th><th>${t('hFilm')}</th><th>${t('hBy')} · ${t('hReason')}</th></tr></thead><tbody>` +
     CATS.map((_, i) => {
       const fs = groupFilms(ALL.filter(n => n.cat_no === i + 1)), ps = d.pending.filter(p => p.cat_no === i + 1);
-      const head = `<td rowspan="${Math.max(1, fs.length + ps.length)}">${cno(i + 1)}<br>${esc(catName(i + 1))}</td>`;
+      const head = `<td rowspan="${Math.max(1, fs.length + ps.length)}">${cno(i + 1)}<br>${esc(catName(i + 1))}<br><button type="button" class="crit-link" data-crit="${i + 1}">📖 ${t('hbCat')}</button></td>`;
       if (!fs.length && !ps.length) return `<tr>${head}<td colspan="2" class="pending">${t('noneCat')}</td></tr>`;
       return fs.map((list, j) => { const tl = filmTitles(list);
         return `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(tl.jp)}</div>${tl.orig ? `<div class="t-orig">${esc(tl.orig)}</div>` : ''}${list.length > 1 ? `<div class="cat-n">${t('nNoms', list.length)}</div>` : ''}</td>
