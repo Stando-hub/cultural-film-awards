@@ -10,6 +10,13 @@ export async function buildPublic(env, origin) {
   return out;
 }
 
+// rebuild the public list right here (a Function cannot reliably call its own site, so this does not go through /api/nominations?fill)
+export async function rebuildNow(env, origin) {
+  const out = await build(env);
+  if (origin) await kick(env, origin, out.items);
+  return out;
+}
+
 // start the automatic look-up of the next film that still needs details (runs as a separate request each time)
 export async function kick(env, origin, items) {
   try {

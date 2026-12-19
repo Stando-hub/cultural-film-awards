@@ -1,6 +1,6 @@
 // Public feed of films nominated by the jury (film details only — no names, emails or reasons).
 // ?fill=… runs one step of the automatic detail look-up (poster, director names, countries) and hands on to the next.
-import { buildPublic, fillStep, kick } from '../_lib/publish.js';
+import { buildPublic, fillStep, kick, rebuildNow } from '../_lib/publish.js';
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60' };
 export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
@@ -16,7 +16,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
   waitUntil((async () => {
     // any submission or withdrawal after the last rebuild → rebuild now
     const m = await env.DB.prepare('SELECT MAX(MAX(created_at), COALESCE(MAX(deleted_at), \'\')) AS t FROM entries').first();
-    if (m && m.t && m.t > (cached.updated || '')) await fetch(url.origin + '/api/nominations?fill=' + Date.now());
+    let e = null; try { e = await env.DB.prepare('SELECT MAX(at) AS t FROM elig_log').first(); } catch (err) {}
+    const last = [m && m.t, e && e.t].filter(Boolean).sort().pop();
+    if (last && last > (cached.updated || '')) await rebuildNow(env, url.origin);   // a nomination or an eligibility decision since the last rebuild
     else await kick(env, url.origin, cached.items);
   })().catch(() => {}));
   return new Response(row.json, { headers });
