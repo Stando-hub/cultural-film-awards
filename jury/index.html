@@ -420,6 +420,14 @@
   .hb-g .cat-card ul { margin: 0; padding-left: 18px; }
   .crit-link { margin-top: 6px; border: 1px solid #cfc7b6; background: #fff; font-size: 11px; padding: 3px 8px; cursor: pointer; color: var(--ink); }
   .crit-link:hover { background: #efebe2; }
+  .og { margin: 0 0 22px; }
+  .og-l { display: grid; grid-template-columns: max-content 1fr; margin: 0; background: #fff; border: 1.5px solid var(--ink); }
+  .og-l dt, .og-l dd { margin: 0; padding: 8px 14px; border-bottom: 1px solid #ece6da; }
+  .og-l dt { font-size: 12.5px; letter-spacing: 1px; color: #6a665e; background: #f8f5ef; white-space: nowrap; }
+  .og-l dd { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; }
+  .og-l dt:nth-last-of-type(1), .og-l dd:last-child { border-bottom: 0; }
+  .og-n small { font-size: 11px; color: #8a8478; }
+  @media (max-width: 700px) { .og-l dt, .og-l dd { padding: 7px 10px; } .og-l dd { font-size: 13.5px; } }
 </style>
 </head>
 <body>
@@ -498,6 +506,12 @@ const T = {
     '<ul><li><b>By film</b>: who nominated each film, and how many times</li><li><b>By award</b>: the films and reasons for each award</li><li><b>Letters</b>: each juror’s nominations, letters and web together</li><li><b>Final votes</b>: the final vote record</li><li><b>Jurors</b>: the jury list and who has submitted</li><li><b>Eligibility</b>: proposals, confirmations and votes on eligibility</li></ul>'),
   nNoms: L(n => `推薦 ${n} 件`, n => `${n} 位推薦`, n => `${n} 位推荐`, n => `${n} nominations`),
   eShortProp: L('対象外提案', '提議取消', '提议取消', 'Rule out'),
+  ogH: L('第二回 評審会 組織', '第二屆 評審會 組織', '第二届 评审会 组织', '2nd Jury — Organisation'),
+  ogEmpty: L('まだ職務が設定されていません。下の名簿で職務を選ぶと、ここに表示されます。', '尚未設定職務。在下方名單選擇職務後，會顯示在這裡。', '尚未设定职务。在下方名单选择职务后，会显示在这里。', 'No duties set yet. Choose duties in the list below and they will appear here.'),
+  ogCom: L('委員会', '委員會', '委员会', 'Committee'),
+  ogOffice: L('事務局', '事務局', '事务局', 'Secretariat'),
+  
+  ogNote: L('左は今回の評審会での職務（臨時）、括弧内は文化評価委員会での職位です。未登録の審査員は、登録して職務を設定すると自動的に表示されます。', '左為本屆評審會的職務（臨時），括號內為文化評價委員會的職銜。尚未登記的評審，登記並設定職務後會自動出現。', '左为本届评审会的职务（临时），括号内为文化评价委员会的职衔。尚未登记的评审，登记并设定职务后会自动出现。', 'Left: duties in this year’s jury (temporary). In brackets: the person’s title in the Cultural Evaluation Committee. Jurors appear here once they register and are given a duty.'),
   recTools: L('書き出し', '匯出', '导出', 'Export'),
   nFilmsBy: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n} film${n === 1 ? '' : 's'}`),
   viaLetter: L('推薦書', '推薦書', '推荐书', 'Letter'), viaWeb: L('Web', '網頁', '网页', 'Web'),
@@ -724,8 +738,8 @@ const T = {
   eErr_voting_open: L('投票期間中は決定できません。', '投票期間內不能決定。', '投票期间内不能决定。', 'You can decide only after voting closes.'),
   eErr_no_advisor: L('顧問がまだ指定されていません。委員長が指定してください。', '尚未指定顧問，請主席指定。', '尚未指定顾问，请主席指定。', 'No advisor has been chosen yet. The chair must choose one.'),
   eErr_locked: L('資格確認は締め切られました。', '資格確認已結束。', '资格确认已结束。', 'The eligibility check is closed.'),
-  hRole: L('職位', '職位', '职位', 'Title'), roleNone: L('（未設定）', '（未設定）', '（未设定）', '(not set)'), role2: L('兼任', '兼任', '兼任', 'Also'),
-  eAdvisorHint: L('顧問は未指定です。「審査員」タブで顧問の方に「最高顧問」または「常任顧問」を付けてください。', '尚未指定顧問，請在「評審名單」分頁為顧問勾選「最高顧問」或「常任顧問」。', '尚未指定顾问，请在“评审名单”分页为顾问勾选“最高顾问”或“常任顾问”。', 'No advisor yet. In the Jurors tab, tick “Chief Advisor” or “Standing Advisor” for the advisors.'),
+  hRole: L('評審会での職務', '評審會職務', '评审会职务', 'Jury duty'), hTitle: L('委員会の職位', '委員會職銜', '委员会职衔', 'Committee title'), roleNone: L('（未設定）', '（未設定）', '（未设定）', '(not set)'), role2: L('兼任', '兼任', '兼任', 'Also'),
+  eAdvisorHint: L('顧問は未指定です。「審査員」タブで「評審会での職務」の最高顧問、または「委員会の職位」の最高顧問・常任顧問を設定してください。', '尚未指定顧問，請在「評審名單」分頁在「評審會職務」勾選最高顧問，或在「委員會職銜」勾選最高顧問・常任顧問。', '尚未指定顾问，请在“评审名单”分页在“评审会职务”勾选最高顾问，或在“委员会职衔”勾选最高顾问・常任顾问。', 'No advisor yet. In the Jurors tab, set Chief Advisor as jury duty, or Chief / Standing Advisor as committee title.'),
   eIsObserver: L('オブザーバーは提案・投票できません', '觀察員不參與提議與投票', '观察员不参与提议与投票', 'Observers do not propose or vote'),
   eErr_is_observer: L('オブザーバーは提案・投票できません。', '觀察員不參與提議與投票。', '观察员不参与提议与投票。', 'Observers do not propose or vote.'),
   closedAlert: L('推薦の受付は終了しました。', '推薦已截止。', '推荐已截止。', 'Nominations are closed.'),
@@ -750,9 +764,16 @@ const ROLE = {
   secretariat_acting: L('事務局長代行', '事務局長代行', '事务局长代行', 'Acting Head of Secretariat'), observer: L('オブザーバー（投票なし）', '觀察員（不投票）', '观察员（不投票）', 'Observer (no vote)') };
 const roleName = r => r && ROLE[r] ? (ROLE[r][LANG] || ROLE[r].en) : '';
 const rolesOf = j => String((j && j.role) || '').split(',').filter(Boolean);
+const titlesOf = j => String((j && j.role2) || '').split(',').filter(Boolean);
+// duty in this jury (sets permissions) and title in the 文化評価委員会 (shown only)
+const DUTY = ['supreme_advisor', 'president', 'juror', 'secretariat_head', 'secretariat_acting', 'observer'];
+const TITLE = ['representative', 'supreme_advisor', 'standing_advisor', 'secretary_general', 'ethics_chair', 'secretariat_head'];
 const roleText = j => rolesOf(j).map(roleName).join('・');
+const titleText = j => titlesOf(j).map(r => r === 'observer' ? '' : roleName(r)).filter(Boolean).join('・');
 // the chair ticks several titles per juror; saved on every change
-const roleSel = j => `<details class="role-pick" data-email="${esc(j.email)}"><summary>${esc(roleText(j) || t('roleNone'))}</summary><div>${Object.keys(ROLE).map(r => `<label><input type="checkbox" value="${r}" ${rolesOf(j).includes(r) ? 'checked' : ''}> ${esc(roleName(r))}</label>`).join('')}</div></details>`;
+const pickBox = (j, kind, list, cur, text) => `<details class="role-pick" data-email="${esc(j.email)}" data-kind="${kind}"><summary>${esc(text || t('roleNone'))}</summary><div>${list.map(r => `<label><input type="checkbox" value="${r}" ${cur.includes(r) ? 'checked' : ''}> ${esc(roleName(r))}</label>`).join('')}</div></details>`;
+const roleSel = j => pickBox(j, 'roles', DUTY, rolesOf(j), roleText(j));
+const titleSel = j => pickBox(j, 'titles', TITLE, titlesOf(j), titleText(j));
 
 const GENRE = { 'アニメ': L('アニメ', '動畫', '动画', 'Animation'), 'ドキュメンタリー': L('ドキュメンタリー', '紀錄片', '纪录片', 'Documentary'),
   'ライブ・音楽': L('ライブ・音楽', '演唱會・音樂', '演唱会・音乐', 'Music & live'), 'ホラー': L('ホラー', '恐怖', '恐怖', 'Horror'),
@@ -844,7 +865,7 @@ async function openHB(tab, cat) {
   const hb = document.getElementById('hb'), body = document.getElementById('hbBody');
   const tabs = `<div class="hb-tabs" role="tablist">${[['guide', 'hbTGuide'], ['impl', 'hbTImpl'], ['use', 'hbTUse']].map(([k, l]) => `<button type="button" role="tab" data-hbt="${k}" aria-selected="${HBTAB === k}">${t(l)}</button>`).join('')}</div>`;
   let inner;
-  if (HBTAB === 'use') inner = sec(t('hb1'), `<p>${t('note')}</p>`) + sec(t('hb2'), t('hbDates')) +
+  if (HBTAB === 'use') inner = `<section>${orgChart()}</section>` + sec(t('hb1'), `<p>${t('note')}</p>`) + sec(t('hb2'), t('hbDates')) +
     sec(t('hb3'), `<ol><li>${t('how1')}</li><li>${t('how2')}</li><li>${t('how3')}</li></ol><p>${t('autosave')}</p>`) +
     sec(t('hb4'), `<p>${t('flNote')}</p>`) + (elig ? sec(t('tElig'), elig) : '') + sec(t('hb6'), t('hbRec'));
   else { if (!GUIDES) { body.innerHTML = `<h2 id="hbH">${t('hbH')}</h2>${tabs}<div class="state">${t('loading')}</div>`; hb.hidden = false; await loadGuides(); } inner = `<div class="hb-g">${guideHTML(HBTAB)}</div>`; }
@@ -1062,10 +1083,10 @@ function render() {
     return parts.join('');
   };
   const done = js.filter(j => j.submitted || j.letter).length + lo.length, totalJ = js.length + lo.length;
-  document.getElementById('jurors').innerHTML = `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
-    `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hRole')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
-    js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td class="rolec">${d.admin ? roleSel(j) : esc(roleText(j))}</td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
-    lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
+  document.getElementById('jurors').innerHTML = orgChart() + `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
+    `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hRole')}</th><th>${t('hTitle')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
+    js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td class="rolec">${d.admin ? roleSel(j) : esc(roleText(j))}</td><td class="rolec">${d.admin ? titleSel(j) : esc(titleText(j))}</td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
+    lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td></td><td></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
     `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>`;
     js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
@@ -1080,6 +1101,19 @@ function render() {
   document.getElementById('state').hidden = true;
   document.getElementById('app').hidden = false;
 }
+
+/* ---------------- organisation of this year's jury ---------------- */
+// name, then the person's title in the 文化評価委員会 (shown small)
+// built from the jurors list: each juror appears under every duty the chair ticked for them, with their committee title
+function orgChart() {
+  const js = (DATA && DATA.jurors) || [];
+  const rows = DUTY.map(role => [role, js.filter(j => rolesOf(j).includes(role))]).filter(([, ps]) => ps.length);
+  const who = j => `<span class="og-n">${esc(j.name || '—')}${role2Of(j) ? `<small>（${t('ogCom')}：${esc(role2Of(j))}）</small>` : ''}</span>`;
+  return `<div class="og"><h3 class="el-h">${t('ogH')}</h3>` + (rows.length
+    ? `<dl class="og-l">${rows.map(([role, ps]) => `<dt>${esc(roleName(role))}</dt><dd>${ps.map(who).join('')}</dd>`).join('')}</dl><p class="fl-note">${t('ogNote')}</p>`
+    : `<p class="fl-note">${t('ogEmpty')}</p>`) + '</div>';
+}
+const role2Of = j => titleText(j);
 
 /* ---------------- notifications: what is waiting for this juror ---------------- */
 function todos() {
@@ -1261,13 +1295,14 @@ const eErr = m => { const k = 'eErr_' + m; return T[k] ? t(k) : m; };
 async function eReload() { EFORM = null; await load(); showTab('elig'); }
 document.addEventListener('change', async e => {
   if (e.target.closest('.role-pick')) {
-    const box = e.target.closest('.role-pick'), em = box.dataset.email;
-    const roles = [...box.querySelectorAll('input:checked')].map(x => x.value);
-    box.querySelector('summary').textContent = roles.map(roleName).join('・') || t('roleNone');
+    const box = e.target.closest('.role-pick'), em = box.dataset.email, kind = box.dataset.kind || 'roles';
+    const vals = [...box.querySelectorAll('input:checked')].map(x => x.value);
+    box.querySelector('summary').textContent = vals.map(roleName).join('・') || t('roleNone');
     try {
-      const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'role', email: em, roles }) });
+      const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'role', email: em, [kind]: vals }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'http');
-      const j = (DATA.jurors || []).find(x => x.email === em); if (j) j.role = roles.join(',');
+      const j = (DATA.jurors || []).find(x => x.email === em); if (j) j[kind === 'titles' ? 'role2' : 'role'] = vals.join(',');
+      const og = document.querySelector('#jurors .og'); if (og) og.outerHTML = orgChart();
     } catch (err) { alert(err.message); }
     return;
   }

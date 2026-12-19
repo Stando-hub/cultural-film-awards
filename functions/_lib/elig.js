@@ -56,15 +56,17 @@ async function nominatorsOf(env, k, jurors) {
 }
 
 // titles the chair can tick for each juror (several allowed); stored comma-separated in juror_roles.role
-export const ROLES = ['supreme_advisor', 'president', 'representative', 'standing_advisor', 'juror', 'secretary_general', 'ethics_chair', 'secretariat_head', 'secretariat_acting', 'observer'];
+// role = duty in this year's jury (temporary; sets what the system allows), role2 = title in the 文化評価委員会 (shown, and counts for advisors)
+export const ROLES = ['supreme_advisor', 'president', 'juror', 'secretariat_head', 'secretariat_acting', 'observer'];
+export const TITLES = ['representative', 'supreme_advisor', 'standing_advisor', 'secretary_general', 'ethics_chair', 'secretariat_head'];
 const rolesOf = j => String((j && j.role) || '').split(',').filter(Boolean);
+const titlesOf = j => String((j && j.role2) || '').split(',').filter(Boolean);
 const isObserver = j => rolesOf(j).includes('observer');
 async function jurorList(env) {
   return (await env.DB.prepare('SELECT j.email, COALESCE(g.name, j.name) AS name, r.role, r.role2 FROM jurors j LEFT JOIN judges g ON g.email = j.email LEFT JOIN juror_roles r ON r.email = j.email').all()).results || [];
 }
-// advisors: jurors the chair has given the title 最高顧問 (chief advisor) or 常任顧問 (standing advisor)
-const ADVISOR_ROLES = ['supreme_advisor', 'standing_advisor'];
-const isAdvisor = j => rolesOf(j).some(r => ADVISOR_ROLES.includes(r));
+// advisors: the jury's 最高顧問, and anyone who is 最高顧問 or 常任顧問 of the committee
+const isAdvisor = j => rolesOf(j).includes('supreme_advisor') || titlesOf(j).some(r => r === 'supreme_advisor' || r === 'standing_advisor');
 export async function getAdvisors(env) {
   try { return (await jurorList(env)).filter(isAdvisor).map(j => j.email); } catch (e) { return []; }
 }
@@ -75,9 +77,12 @@ export async function setRole(env, user, admin, body) {
   const email = String(body.email || '').trim().slice(0, 200);
   const jurors = await jurorList(env);
   if (!jurors.some(j => j.email === email)) return { error: 'not_found' };
-  const roles = ROLES.filter(r => (Array.isArray(body.roles) ? body.roles : []).includes(r));
-  await env.DB.prepare('INSERT INTO juror_roles (email, role, role2, updated_at) VALUES (?, ?, NULL, ?) ON CONFLICT(email) DO UPDATE SET role = excluded.role, role2 = NULL, updated_at = excluded.updated_at')
-    .bind(email, roles.join(',') || null, new Date().toISOString()).run();
+  const pick = (list, v) => list.filter(r => (Array.isArray(v) ? v : []).includes(r)).join(',') || null;
+  const cur = await env.DB.prepare('SELECT role, role2 FROM juror_roles WHERE email = ?').bind(email).first() || {};
+  const role = 'roles' in body ? pick(ROLES, body.roles) : (cur.role || null);
+  const role2 = 'titles' in body ? pick(TITLES, body.titles) : (cur.role2 || null);
+  await env.DB.prepare('INSERT INTO juror_roles (email, role, role2, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET role = excluded.role, role2 = excluded.role2, updated_at = excluded.updated_at')
+    .bind(email, role, role2, new Date().toISOString()).run();
   return { ok: true };
 }
 
