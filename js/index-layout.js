@@ -142,6 +142,21 @@
     return esc({ ja: `日本公開日 ${r} — 対象期間（${P}）外`, en: `Released in Japan on ${r}, outside the eligibility period (${P})`,
       'zh-Hant': `日本上映日 ${r}，不在提名期間（${P}）內`, 'zh-Hans': `日本上映日 ${r}，不在提名期间（${P}）内` }[l]);
   };
+  // every juror's reason is shown (no names); a reason that closely repeats one already shown is left out
+  const flat = t => String(t || '').normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu, '');
+  const grams = t => { const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; };
+  const alike = (a, b) => {
+    a = flat(a); b = flat(b); if (!a || !b) return false;
+    if (a === b || a.slice(0, 12) === b.slice(0, 12)) return true;          // same opening
+    const A = grams(a), B = grams(b); let n = 0; A.forEach(x => { if (B.has(x)) n++; });
+    return 2 * n / (A.size + B.size) >= 0.6;                                // mostly the same wording
+  };
+  const shownRecs = f => {
+    const out = [];
+    for (const r of [...f.recs.filter(r => !r.web), ...f.recs.filter(r => r.web)])  // letters first, then web
+      if (r.r && r.r.ja && !out.some(o => alike(o.r.ja, r.r.ja))) out.push(r);
+    return out;
+  };
   window.card = card = function (f, l) {
     const meta = [esc(f.dir[l]), f.year, esc(f.country[l])].filter(Boolean).map(x => `<span>${x}</span>`).join('');
     return `<article class="film${f.dq ? ' is-dq' : ''}">${f.dq ? `<div class="ix-dq"><b>${esc(DQ[l])}</b><span>${dqWhy(f.dq, l)}</span></div>` : ''}
@@ -153,7 +168,7 @@
         <div class="ix-meta">${meta}${f.tag ? `<br><span class="ix-tag">${esc(f.tag[l])}</span>` : ''}</div>
       </div>
       <div class="ix-r">
-        ${(f.recs.some(r => !r.web) ? f.recs.filter(r => !r.web) : f.recs).map(r => `<p>${esc(r.r[l])}</p>`).join('')}
+        ${shownRecs(f).map(r => `<p>${esc(r.r[l])}</p>`).join('')}
         <div class="ix-src2">${srcLine(f, l)}</div>
       </div>
       <a class="ix-play" href="${esc(f.tr)}" target="_blank" rel="noopener noreferrer" title="${esc(UI.trailer[l])}" aria-label="${esc(UI.trailer[l])}">${PLAY}</a>
