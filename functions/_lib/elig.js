@@ -107,13 +107,23 @@ export async function eligView(env, user, admin) {
   for (const r of rows) {
     const base = { k: r.k, title: r.title, status: r.status, kind: r.kind, release: r.release, note: r.note, proposed_name: r.proposed_name, proposed_at: r.proposed_at,
       second_name: r.second_name, decided_at: r.decided_at, mine: r.proposed_by === user };
+    if (r.status === 'confirm') {
+      // any registered juror other than the proposer (and not an observer) may confirm
+      const can = jurors.filter(j => j.email !== r.proposed_by && !isObserver(j));
+      out.push({ ...base, canConfirm: can.map(j => j.name || j.email), iCanConfirm: can.some(j => j.email === user) && !locked });
+      continue;
+    }
     if (r.status !== 'voting') { out.push(base); continue; }
     const s = await stateOf(env, r, jurors, admin, advisors);
     const mv = s.votes.find(v => v.email === user);
+    const voted = new Set(s.votes.map(v => v.email));
+    const waiting = jurors.filter(j => !s.nomEmails.has(j.email) && !isObserver(j) && !voted.has(j.email));
+    const nameOf = e => { const j = jurors.find(x => x.email === e); return (j && j.name) || e; };
     out.push({ ...base, noms: s.noms.map(n => n.name), iAmNominator: s.nomEmails.has(user), myVote: mv ? mv.vote : null,
       votes: s.votes.map(v => ({ name: v.name, vote: v.vote, note: v.note, at: v.at, proposer: v.email === r.proposed_by })),
       yes: s.yes, no: s.no, eligible: s.eligible, need: s.need, decider: s.decider, iDecide: s.deciders.includes(user), noDecider: !s.deciders.length,
-      needsDecision: !votingOpen });
+      needsDecision: !votingOpen, waiting: waiting.map(j => j.name || j.email), deciderNames: s.deciders.map(nameOf),
+      iShouldVote: votingOpen && !locked && waiting.some(j => j.email === user) });
   }
   const advisorNames = jurors.filter(isAdvisor).map(j => j.name || j.email);
   const me = jurors.find(j => j.email === user);
