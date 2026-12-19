@@ -305,22 +305,82 @@
   .el-votes span { padding: 1px 8px; border: 1px solid #e2d9c7; background: #fff; } .el-votes .yes { color: #8a3a2a; } .el-votes .no { color: #1d5a2e; }
   .el-row.kept { border-left: 4px solid #6c9a6a; }
   .el-st.s-voting, .el-st.s-confirm { color: #b5562f; border-color: #e2bfae; background: #fbf1ec; }
+
+  /* v2 layout: quieter top, language dropdown, three main buttons, records in a menu */
+  .langs { position: relative; border: 0; border-radius: 0; overflow: visible; }
+  .lang-btn { display: flex; align-items: center; gap: 6px; background: transparent; color: #e6e9ee; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  .lang-btn svg { width: 15px; height: 15px; } .lang-btn i { font-style: normal; font-size: 9px; opacity: .7; }
+  .lang-menu { position: absolute; right: 0; top: calc(100% + 6px); background: #fff; color: var(--ink); border: 1.5px solid var(--ink); min-width: 140px; z-index: 40; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .lang-menu[hidden] { display: none; }
+  .lang-menu button { background: #fff; border: 0; text-align: left; padding: 9px 14px; font-size: 13px; cursor: pointer; }
+  .lang-menu button:hover { background: #efebe2; } .lang-menu button[aria-current="true"] { font-weight: 700; background: #f4f1ea; }
+  .toprow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .toprow .lock { margin: 0; }
+  .hb-btn { border: 1px solid #b9b2a4; background: #fff; font-size: 12px; letter-spacing: 1px; padding: 4px 12px; border-radius: 999px; cursor: pointer; color: var(--ink); }
+  .hb-btn:hover { background: #efebe2; }
+  h1#h1 { margin: 4px 0 0; }
+  .hb { position: fixed; inset: 0; z-index: 60; background: rgba(20,20,22,.45); display: flex; align-items: flex-start; justify-content: center; padding: 40px 14px; overflow-y: auto; }
+  .hb[hidden] { display: none; }
+  .hb-card { position: relative; background: #fbf9f4; max-width: 720px; width: 100%; border: 1.5px solid var(--ink); padding: 26px 26px 20px; font-size: 13.5px; line-height: 1.8; }
+  .hb-card h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 2px; }
+  .hb-card section { border-top: 1px dotted #b9b2a4; padding: 10px 0 4px; }
+  .hb-card h3 { margin: 0 0 4px; font-size: 14px; letter-spacing: 1.5px; }
+  .hb-card p { margin: 4px 0; } .hb-card ol, .hb-card ul { margin: 4px 0; padding-left: 20px; }
+  .hb-x { position: absolute; right: 10px; top: 8px; border: 0; background: transparent; font-size: 26px; line-height: 1; cursor: pointer; color: var(--ink); }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .tab.main { min-height: 52px; text-align: center; }
+  .rec-dd { position: relative; display: flex; }
+  .rec-btn { width: 100%; flex-wrap: wrap; } .rec-btn small { font-weight: 400; font-size: 11.5px; opacity: .8; } .rec-btn small::before { content: "· "; } .rec-btn i { font-style: normal; font-size: 10px; opacity: .7; }
+  .rec-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; background: #fff; border: 1.5px solid var(--ink); min-width: 190px; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+  .rec-menu[hidden] { display: none; }
+  .rec-menu button { border: 0; border-bottom: 1px solid #eee8dc; background: #fff; text-align: left; justify-content: flex-start; padding: 10px 14px; font-size: 13.5px; cursor: pointer; min-height: 0; }
+  .rec-menu button:hover { background: #efebe2; } .rec-menu .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .rec-sep { font-size: 10.5px; letter-spacing: 1.5px; color: var(--mute); padding: 8px 14px 4px; background: #f6f3ec; }
+  /* by film */
+  .fcs { border: 1.5px solid var(--ink); background: #fff; }
+  .fc { display: grid; grid-template-columns: 54px 1fr minmax(150px, 34%); gap: 12px; padding: 12px 14px; border-bottom: 1px solid #ece6da; align-items: start; }
+  .fc:last-child { border-bottom: 0; }
+  .fc-p { width: 54px; height: 78px; object-fit: cover; background: #ebe6dc; border: 1px solid #ddd6c8; display: block; }
+  .fc-p.none { display: flex; align-items: center; justify-content: center; color: #b3ab9c; font-size: 18px; }
+  .fc-i .t-jp { font-size: 15px; } .fc-i .t-orig { font-size: 13px; } .fc-m { font-size: 11.5px; color: #6a665e; margin-top: 2px; }
+  .fc-c { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 12px; }
+  .fc-n { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .fc-cnt { font-family: "Courier New", monospace; font-weight: 700; font-size: 18px; line-height: 1; margin-bottom: 2px; }
+  .fc-by { font-size: 12px; text-align: right; line-height: 1.3; } .fc-by small { display: block; color: #8a8478; font-size: 10.5px; }
+  /* letters, one box per juror */
+  .person h3 { display: flex; align-items: baseline; gap: 10px; } .lt-total { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--mute); }
+  .lt-part { border-top: 1px dotted #cfc7b6; padding-top: 8px; margin-top: 8px; }
+  .lt-src { font-size: 12px; color: #6a665e; display: flex; align-items: center; gap: 8px; } .lt-src b { margin-left: auto; font-family: "Courier New", monospace; color: var(--ink); }
+  .src { font-size: 11px; padding: 1px 8px; border: 1px solid; } .src.letter { color: #7a4a1c; border-color: #d9c3a2; background: #faf3e8; } .src.web { color: #1d4a6e; border-color: #b9cde0; background: #eef4fa; }
+  .lt-sum { font-size: 12.5px; color: #5a564e; margin: 6px 0; }
+  .person ul { list-style: none; margin: 6px 0 0; padding: 0; } .person li { padding: 3px 0; font-size: 13.5px; } .lt-o { color: #8a8478; font-size: 12px; font-style: italic; }
+  @media (max-width: 700px) {
+    .stats { grid-template-columns: repeat(5, 1fr) !important; width: 100%; }
+    .stats div { grid-column: auto !important; padding: 6px 2px; border-bottom: 0 !important; border-right: 1px dotted #b9b2a4 !important; }
+    .stats div:last-child { border-right: 0 !important; }
+    .stats b { font-size: 16px; } .stats span { font-size: 9.5px; letter-spacing: 0; }
+    .tabs { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .tab.main { font-size: 12.5px; padding: 6px 4px; min-height: 56px; letter-spacing: 0; }
+    .fc { grid-template-columns: 46px 1fr 104px; gap: 10px; padding: 10px; }
+    .fc-p { width: 46px; height: 66px; }
+    .hb-card { padding: 22px 16px 16px; }
+  }
 </style>
 </head>
 <body>
 <header class="top">
   <a class="home" href="/" title="Official site"><img src="../images/logo.svg" alt=""><span class="brand">文化映像賞<small>CFA</small></span></a>
   <a class="back" href="/" id="backLink"></a>
-  <div class="langs" role="group" aria-label="Language">
-    <button type="button" data-lang="ja">日本語</button><button type="button" data-lang="zh-Hant">繁中</button><button type="button" data-lang="zh-Hans">简中</button><button type="button" data-lang="en">EN</button>
+  <div class="langs" id="langDD">
+    <button type="button" class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language / 言語 / 語言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span id="langCur">日本語</span><i>▾</i></button>
+    <div class="lang-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="ja">日本語</button><button type="button" role="menuitem" data-lang="zh-Hant">繁體中文</button><button type="button" role="menuitem" data-lang="zh-Hans">简体中文</button><button type="button" role="menuitem" data-lang="en">English</button></div>
   </div>
   <span class="who" id="who"></span>
 </header>
 
 <main>
-  <span class="lock" id="lockTxt"></span>
+  <div class="toprow"><span class="lock" id="lockTxt"></span><button type="button" class="hb-btn" id="hbBtn"></button></div>
   <h1 id="h1"></h1>
-  <p class="note" id="noteTxt"></p>
   <div id="state" class="state">…</div>
   <div id="app" hidden>
     <div class="nameask" id="nameAsk" hidden></div>
@@ -336,6 +396,7 @@
     <section id="elig" hidden></section>
   </div>
 </main>
+<div class="hb" id="hb" hidden><div class="hb-card" role="dialog" aria-modal="true" aria-labelledby="hbH"><button type="button" class="hb-x" id="hbX" aria-label="Close">×</button><div id="hbBody"></div></div></div>
 <div class="cart" id="cart" hidden></div>
 
 <script>
@@ -354,9 +415,28 @@ const T = {
           'Only registered jurors can see this page. It holds internal records, including who nominated what — please do not share it.'),
   loading: L('読み込み中…', '載入中…', '加载中…', 'Loading…'),
   logout: L('ログアウト', '登出', '退出', 'Log out'),
-  tabList: L('🎬 作品リストから選ぶ', '🎬 從片單挑選', '🎬 从片单挑选', '🎬 Pick from film list'),
-  tabNom: L('✎ 私の推薦・送信', '✎ 我的推薦・送出', '✎ 我的推荐・送出', '✎ My nominations'),
+  tabList: L('🎬 作品リストから選ぶ', '🎬 從片單挑選', '🎬 从片单挑选', '🎬 Film list'),
+  tabNom: L('✎ 私の推薦・送信', '✎ 我的推薦・送出', '✎ 我的推荐・送出', '✎ My picks'),
   records: L('記録', '紀錄', '记录', 'Records'),
+  flShort: L('対象：2025/12/1〜2026/11/30 日本公開（出典：映画.com）', '範圍：2025/12/1–2026/11/30 日本上映（來源：映画.com）', '范围：2025/12/1–2026/11/30 日本上映（来源：映画.com）', 'Japan releases 1 Dec 2025 – 30 Nov 2026 (source: 映画.com)'),
+  hbBtn: L('📖 審査員ハンドブック', '📖 評審手冊', '📖 评审手册', '📖 Jury handbook'),
+  hbH: L('審査員ハンドブック', '評審手冊', '评审手册', 'Jury handbook'),
+  hb1: L('この頁について', '關於本頁', '关于本页', 'About this page'),
+  hb2: L('日程', '日程', '日程', 'Schedule'),
+  hbDates: L('<ul><li><b>12/20（日）23:59</b>　推薦締切</li><li><b>12/26（土）23:59</b>　資格確認の終了</li><li><b>12/27（日）</b>　ノミネート発表</li><li><b>12/31（木）</b>　受賞発表</li></ul><p>すべて日本時間。</p>',
+    '<ul><li><b>12/20（日）23:59</b>　提名截止</li><li><b>12/26（六）23:59</b>　資格確認結束</li><li><b>12/27（日）</b>　公布入圍名單</li><li><b>12/31（四）</b>　公布得獎名單</li></ul><p>以上皆為日本時間。</p>',
+    '<ul><li><b>12/20（日）23:59</b>　提名截止</li><li><b>12/26（六）23:59</b>　资格确认结束</li><li><b>12/27（日）</b>　公布入围名单</li><li><b>12/31（四）</b>　公布得奖名单</li></ul><p>以上皆为日本时间。</p>',
+    '<ul><li><b>Sun 20 Dec, 23:59</b> — nominations close</li><li><b>Sat 26 Dec, 23:59</b> — eligibility checks end</li><li><b>Sun 27 Dec</b> — nominees announced</li><li><b>Thu 31 Dec</b> — winners announced</li></ul><p>All times Japan time.</p>'),
+  hb3: L('推薦の方法', '如何提名', '如何提名', 'How to nominate'),
+  hb4: L('対象作品', '提名資格', '提名资格', 'Eligible films'),
+  hb6: L('記録の見方', '紀錄說明', '记录说明', 'The records'),
+  hbRec: L('<ul><li><b>作品別</b>：作品ごとの推薦者と推薦数</li><li><b>部門別</b>：部門ごとの作品と推薦理由</li><li><b>推薦書</b>：審査員ごとの推薦（推薦書と Web 推薦をまとめて表示）</li><li><b>最終投票</b>：最終投票の記録</li><li><b>審査員</b>：審査員名簿と提出状況</li><li><b>資格確認</b>：対象外の提案・確認・投票</li></ul>',
+    '<ul><li><b>依作品</b>：每部作品的推薦人與推薦數</li><li><b>依獎項</b>：每個獎項的作品與推薦理由</li><li><b>推薦書</b>：每位評審的推薦（推薦書與網頁推薦合併顯示）</li><li><b>最終投票</b>：最終投票紀錄</li><li><b>評審名單</b>：評審名單與提交狀況</li><li><b>資格確認</b>：取消資格的提議、確認與投票</li></ul>',
+    '<ul><li><b>按作品</b>：每部作品的推荐人与推荐数</li><li><b>按奖项</b>：每个奖项的作品与推荐理由</li><li><b>推荐书</b>：每位评审的推荐（推荐书与网页推荐合并显示）</li><li><b>最终投票</b>：最终投票记录</li><li><b>评审名单</b>：评审名单与提交状况</li><li><b>资格确认</b>：取消资格的提议、确认与投票</li></ul>',
+    '<ul><li><b>By film</b>: who nominated each film, and how many times</li><li><b>By award</b>: the films and reasons for each award</li><li><b>Letters</b>: each juror’s nominations, letters and web together</li><li><b>Final votes</b>: the final vote record</li><li><b>Jurors</b>: the jury list and who has submitted</li><li><b>Eligibility</b>: proposals, confirmations and votes on eligibility</li></ul>'),
+  recTools: L('書き出し', '匯出', '导出', 'Export'),
+  nFilmsBy: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n} film${n === 1 ? '' : 's'}`),
+  viaLetter: L('推薦書', '推薦書', '推荐书', 'Letter'), viaWeb: L('Web', '網頁', '网页', 'Web'),
   tFilms: L('作品別', '依作品', '按作品', 'By film'),
   tCats: L('部門別', '依獎項', '按奖项', 'By award'),
   tLetters: L('推薦書', '推薦書', '推荐书', 'Letters'),
@@ -629,16 +709,43 @@ function setLang(l) {
   LANG = LANGS.includes(l) ? l : 'ja';
   try { localStorage.setItem('cfa-lang', LANG); } catch (e) {}
   document.documentElement.lang = LANG;
-  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  document.querySelectorAll('.lang-menu button').forEach(b => b.setAttribute('aria-current', b.dataset.lang === LANG));
+  document.getElementById('langCur').textContent = { ja: '日本語', 'zh-Hant': '繁體中文', 'zh-Hans': '简体中文', en: 'English' }[LANG];
+  document.getElementById('hbBtn').textContent = t('hbBtn');
   document.getElementById('backLink').textContent = t('back');
   document.getElementById('lockTxt').textContent = t('lock');
   document.getElementById('h1').textContent = t('h1');
-  document.getElementById('noteTxt').textContent = t('note');
+  if (!document.getElementById('hb').hidden) openHB();
   if (DATA) render(); else if (JOIN) showJoin(JOIN); else document.getElementById('state').textContent = t('loading');
   if (FL.films.length) { fillDatalist(); buildListUI(); }
   updateCart();
 }
-document.querySelector('.langs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
+(function () {
+  const dd = document.getElementById('langDD'), btn = dd.querySelector('.lang-btn'), menu = dd.querySelector('.lang-menu');
+  const shut = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
+  menu.addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (b) { shut(); setLang(b.dataset.lang); } });
+  document.addEventListener('click', e => { if (!dd.contains(e.target)) shut(); const r = document.getElementById('recDD'); if (r && !r.contains(e.target)) { const m = r.querySelector('.rec-menu'); if (m) m.hidden = true; } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); closeHB(); } });
+})();
+/* ---------------- jury handbook ---------------- */
+function openHB() {
+  const d = DATA || {}, p = d.period || { from: '2025-12-01', to: '2026-11-30' };
+  const elig = d.voteEnd ? tt(T.eIntro2(p.from, p.to, jst(d.voteEnd), jst(d.lock))) : '';
+  const sec = (h, body) => `<section><h3>${h}</h3>${body}</section>`;
+  document.getElementById('hbBody').innerHTML = `<h2 id="hbH">${t('hbH')}</h2>` +
+    sec(t('hb1'), `<p>${t('note')}</p>`) +
+    sec(t('hb2'), t('hbDates')) +
+    sec(t('hb3'), `<ol><li>${t('how1')}</li><li>${t('how2')}</li><li>${t('how3')}</li></ol><p>${t('autosave')}</p>`) +
+    sec(t('hb4'), `<p>${t('flNote')}</p>`) +
+    (elig ? sec(t('tElig'), elig) : '') +
+    sec(t('hb6'), t('hbRec'));
+  const hb = document.getElementById('hb'); hb.hidden = false; document.body.style.overflow = 'hidden'; document.getElementById('hbX').focus();
+}
+function closeHB() { const hb = document.getElementById('hb'); if (hb.hidden) return; hb.hidden = true; document.body.style.overflow = ''; }
+document.getElementById('hbBtn').addEventListener('click', openHB);
+document.getElementById('hbX').addEventListener('click', closeHB);
+document.getElementById('hb').addEventListener('click', e => { if (e.target.id === 'hb') closeHB(); });
 
 /* ---------------- load ---------------- */
 let JOIN = null;
@@ -767,18 +874,23 @@ function groupFilms(list) {
   });
   return groups.map(g => g.items);
 }
+const SUB = ['films', 'cats', 'letters', 'votes', 'jurors', 'elig'], SUBKEY = { films: 'tFilms', cats: 'tCats', letters: 'tLetters', votes: 'tVotes', jurors: 'tJurors', elig: 'tElig' };
 function renderTabs() {
-  const sub = ['films', 'cats', 'letters', 'votes', 'jurors', 'elig'], key = { films: 'tFilms', cats: 'tCats', letters: 'tLetters', votes: 'tVotes', jurors: 'tJurors', elig: 'tElig' };
+  const cur = SUB.includes(TAB) ? TAB : null;
   document.getElementById('tabs').innerHTML =
     `<button class="tab main" data-tab="list" aria-selected="${TAB === 'list'}">${t('tabList')}</button>` +
     `<button class="tab main" data-tab="nominate" aria-selected="${TAB === 'nominate'}">${t('tabNom')} <span class="badge" ${DRAFT.length ? '' : 'hidden'}>${DRAFT.length}</span></button>` +
-    `<div class="subtabs"><span class="lbl">${t('records')}</span>` + sub.map(s => `<button class="tab" data-tab="${s}" aria-selected="${TAB === s}">${t(key[s])}</button>`).join('') +
-    `<div class="tools"><button class="btn" id="csv" type="button">${t('csv')}</button><button class="btn" type="button" onclick="window.print()">${t('print')}</button></div></div>`;
+    `<div class="rec-dd" id="recDD"><button type="button" class="tab main rec-btn" aria-haspopup="true" aria-selected="${!!cur}">📋 ${t('records')}${cur ? `<small>${t(SUBKEY[cur])}</small>` : ''}<i>▾</i></button>` +
+    `<div class="rec-menu" role="menu" hidden>` + SUB.map(s => `<button type="button" role="menuitem" class="tab" data-tab="${s}" aria-selected="${TAB === s}">${t(SUBKEY[s])}</button>`).join('') +
+    `<div class="rec-sep">${t('recTools')}</div><button type="button" role="menuitem" id="csv">${t('csv')}</button><button type="button" role="menuitem" onclick="window.print()">${t('print')}</button></div></div>`;
+  const dd = document.getElementById('recDD');
+  dd.querySelector('.rec-btn').addEventListener('click', e => { e.stopPropagation(); const m = dd.querySelector('.rec-menu'); m.hidden = !m.hidden; });
+  dd.querySelector('.rec-menu').addEventListener('click', e => { if (e.target.closest('button')) dd.querySelector('.rec-menu').hidden = true; });
 }
 function showTab(id) {
   TAB = id;
   ['list', 'nominate', 'films', 'cats', 'letters', 'votes', 'jurors', 'elig'].forEach(s => document.getElementById(s).hidden = s !== id);
-  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+  renderTabs();
   if (id === 'nominate') renderForm();
   updateCart();
 }
@@ -799,13 +911,7 @@ function render() {
   renderTabs();
   const tag = n => `<span class="who-tag">${esc(n.nominator)}<small>${n.form ? 'Web' : esc(n.affiliation || '')} · ${esc(n.submitted)}</small></span>`;
 
-  document.getElementById('films').innerHTML = films.length ? `<table><thead><tr><th>${t('hFilm')}</th><th>${t('hCat')}</th><th>${t('hN')}</th><th>${t('hBy')}</th></tr></thead><tbody>` +
-    films.map(list => {
-      const f = list.find(n => !n.form) || list[0];
-      const meta = [f.director, f.year, f.countries, f.version].filter(Boolean).map(esc).join(' · ');
-      return `<tr><td><div class="t-jp">${esc(f.film_jp)}</div><div class="t-orig">${esc(f.film_orig)}</div>${meta ? `<div style="font-size:12px;color:#6a665e">${meta}</div>` : ''}</td>
-        <td>${[...new Set(list.map(n => n.cat_no))].map(c => `${cno(c)} ${esc(catName(c))}`).join('<br>')}</td><td class="count">${list.length}</td><td>${list.map(tag).join('')}</td></tr>`;
-    }).join('') + '</tbody></table>' : `<div class="empty">${t('noRecs')}</div>`;
+  renderFilmsTab(films);
 
   document.getElementById('cats').innerHTML = `<table><thead><tr><th>${t('hCat')}</th><th>${t('hFilm')}</th><th>${t('hBy')}</th><th>${t('hReason')}</th></tr></thead><tbody>` +
     CATS.map((_, i) => {
@@ -816,14 +922,22 @@ function render() {
         ps.map((p, j) => `<tr>${!ns.length && j === 0 ? head : ''}<td class="pending" colspan="2">${esc(p.nominator)}（${esc(p.submitted)}）</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
     }).join('') + '</tbody></table>';
 
-  const webGroups = {}; fromForm.forEach(n => { (webGroups[n.email] = webGroups[n.email] || []).push(n); });
-  document.getElementById('letters').innerHTML = d.letters.map(l => {
-    const ns = d.nominations.filter(n => n.letter_id === l.id);
-    return `<div class="letter"><h3>${t('letterNo')} No.${l.id} — ${esc(l.nominator)}</h3><div class="meta">${esc(l.affiliation)} · ${esc(l.submitted)} · ${esc(l.round)} · ${esc(l.addressed_to)}</div>
-      <p>${esc(l.summary)}</p><p>${ns.map(n => `${cno(n.cat_no)} ${esc(n.film_jp)}（${esc(n.film_orig)}）`).join('<br>')}</p></div>`;
-  }).join('') + Object.values(webGroups).map(ns => `<div class="letter"><h3>${t('webRec')} — ${esc(ns[0].nominator)}</h3><div class="meta">${esc(ns[0].email)} · ${ns.length}</div>
-      <p>${ns.map(n => `${cno(n.cat_no)} ${esc(n.film_jp)}${n.film_orig ? '（' + esc(n.film_orig) + '）' : ''} <span style="color:#8a8478;font-size:12px">${esc(n.submitted)}</span>`).join('<br>')}</p></div>`).join('')
-    || `<div class="empty">${t('noLetters')}</div>`;
+  // one box per juror: their letter(s) and web nominations together
+  const people = [], findP = (key, name) => { let pp = people.find(x => x.keys.includes(key)); if (!pp) { pp = { keys: [key], name, letters: [], web: [] }; people.push(pp); } return pp; };
+  const jurorByName = {}; (d.jurors || []).forEach(j => { if (j.name) jurorByName[norm(j.name)] = j.email; });
+  fromForm.forEach(n => findP('e:' + n.email, n.nominator).web.push(n));
+  d.letters.forEach(l => {
+    const em = (d.linkedLetter && d.linkedLetter[l.id]) || jurorByName[norm(l.nominator)];
+    const pp = findP(em ? 'e:' + em : 'n:' + norm(l.nominator), l.nominator);
+    pp.letters.push({ l, ns: d.nominations.filter(n => n.letter_id === l.id) });
+  });
+  const line = n => `<li>${cno(n.cat_no)} <span class="t-jp">${esc(n.film_jp)}</span>${n.film_orig ? ` <span class="lt-o">${esc(n.film_orig)}</span>` : ''}</li>`;
+  document.getElementById('letters').innerHTML = people.length ? people.map(pp => {
+    const total = pp.letters.reduce((a, x) => a + x.ns.length, 0) + pp.web.length;
+    return `<div class="letter person"><h3>${esc(pp.name)}<span class="lt-total">${t('nFilmsBy', total)}</span></h3>` +
+      pp.letters.map(({ l, ns }) => `<div class="lt-part"><div class="lt-src"><span class="src letter">${t('viaLetter')} No.${l.id}</span>${esc([l.submitted, l.round, l.addressed_to].filter(Boolean).join(' · '))}<b>${ns.length}</b></div>${l.summary ? `<p class="lt-sum">${esc(l.summary)}</p>` : ''}<ul>${ns.map(line).join('')}</ul></div>`).join('') +
+      (pp.web.length ? `<div class="lt-part"><div class="lt-src"><span class="src web">${t('webRec')}</span>${esc(pp.web.map(n => n.submitted).sort().pop() || '')}<b>${pp.web.length}</b></div><ul>${pp.web.map(line).join('')}</ul></div>` : '') + '</div>';
+  }).join('') : `<div class="empty">${t('noLetters')}</div>`;
 
   document.getElementById('votes').innerHTML = d.votes.length
     ? `<table><thead><tr><th>${t('hCat')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th>${t('hComment')}</th><th>${t('hDate')}</th></tr></thead><tbody>` +
@@ -857,6 +971,29 @@ function render() {
   if (FL.films.length) drawList();
   document.getElementById('state').hidden = true;
   document.getElementById('app').hidden = false;
+}
+
+/* ---------------- by film: cards ---------------- */
+function posterFor(list) {
+  if (!FL.films.length) return '';
+  const ks = list.map(n => norm(n.film_jp)).filter(Boolean);
+  let f = FL.films.find(f => f.p && ks.includes(norm(f.t)));
+  if (!f) f = FL.films.find(f => f.p && ks.some(k => { const a = norm(f.t); return Math.min(a.length, k.length) >= 5 && (a.startsWith(k) || k.startsWith(a)); }));
+  return f ? f.p : '';
+}
+function renderFilmsTab(films) {
+  films = films || groupFilms(ALL);
+  const byWho = list => { const m = new Map(); list.forEach(n => { const k = (n.form ? 'w' : 'l') + norm(n.nominator); if (!m.has(k)) m.set(k, { ...n, k: 0 }); m.get(k).k++; }); return [...m.values()]; };
+  const nomTag = n => `<span class="fc-by"><b>${esc(n.nominator)}</b>${n.k > 1 ? ` ×${n.k}` : ''}<small>${n.form ? t('viaWeb') : t('viaLetter')} · ${esc((n.submitted || '').slice(5).replace('-', '/'))}</small></span>`;
+  document.getElementById('films').innerHTML = films.length ? `<div class="fcs">` + films.map(list => {
+    const f = list.find(n => !n.form) || list[0], p = posterFor(list);
+    const meta = [f.director, f.year, f.countries, f.version].filter(Boolean).map(esc).join(' · ');
+    const byCat = [...new Set(list.map(n => n.cat_no))].sort((a, b) => a - b);
+    return `<div class="fc">${p ? `<img class="fc-p" src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;fc-p none&quot;>🎬</div>'">` : '<div class="fc-p none">🎬</div>'}
+      <div class="fc-i"><div class="t-jp">${esc(f.film_jp)}</div>${f.film_orig ? `<div class="t-orig">${esc(f.film_orig)}</div>` : ''}${meta ? `<div class="fc-m">${meta}</div>` : ''}
+        <div class="fc-c">${byCat.map(c => `<span>${cno(c)} ${esc(catName(c))}</span>`).join('')}</div></div>
+      <div class="fc-n"><div class="fc-cnt">${list.length}</div>${byWho(list).map(nomTag).join('')}</div></div>`;
+  }).join('') + '</div>' : `<div class="empty">${t('noRecs')}</div>`;
 }
 
 /* ---------------- eligibility check (vote) ---------------- */
@@ -1066,7 +1203,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('addin')) { e.preventDefault(); addManual(e.target.closest('.ncat')); } });
 document.addEventListener('click', async e => {
   const tg = e.target;
-  const tab = tg.closest('.tab'); if (tab) { showTab(tab.dataset.tab); return; }
+  const tab = tg.closest('.tab[data-tab]'); if (tab) { showTab(tab.dataset.tab); return; }
   const gl = tg.closest('[data-goto]'); if (gl) { e.preventDefault(); showTab(gl.dataset.goto); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
   if (tg.id === 'cartGo') { showTab('nominate'); window.scrollTo({ top: document.getElementById('tabs').offsetTop - 60, behavior: 'smooth' }); return; }
   if (tg.id === 'csv') { csv(); return; }
@@ -1175,6 +1312,7 @@ function applyFilms(d) {
   FL.films.forEach((f, i) => { f.i = i; f.zh = (d.zh || {})[f.t] || null; f.o = (d.orig || {})[f.id] || (f.zh && f.zh[3]) || ''; if (f.o && norm(f.o) === norm(f.t)) f.o = ''; });
   FL.zhPending = d.zhPending;
   fillDatalist(); buildListUI();
+  if (DATA) renderFilmsTab();
 }
 function fillDatalist() {
   const dl = document.getElementById('cfaFilms') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'cfaFilms' }));
@@ -1188,7 +1326,7 @@ function buildListUI() {
   const cnt = {}; F.forEach(f => f.c.forEach(c => cnt[c] = (cnt[c] || 0) + 1));
   const gc = {}; F.forEach(f => f.g.forEach(g => gc[g] = (gc[g] || 0) + 1));
   const months = [...new Set(F.map(f => f.m))].sort((a, b) => (a % 12) - (b % 12));
-  box.innerHTML = `<p class="fl-note">${t('flNote')}</p>
+  box.innerHTML = `<p class="fl-note">${t('flShort')}</p>
     <div class="fl-bar">
       <input class="q" id="flQ" type="search" placeholder="${esc(t('search'))}">
       <select id="flM"><option value="">${t('allMonths')}</option>${months.map(m => `<option value="${m}">${mLabel(m)}</option>`).join('')}</select>
