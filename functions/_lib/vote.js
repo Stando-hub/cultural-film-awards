@@ -1,29 +1,35 @@
 // Shortlist vote (round 1) and final vote (round 2) for the jury page.
-// Round 1: for each film a juror marks "should be nominated" (up to 5 per award), "seen, not for nomination" or "not seen".
-//          A film is shortlisted when at least MIN_SEEN jurors have seen it and more than half of those who saw it
-//          want it nominated; if more than 5 pass, the 5 with most votes; a tie at 5th is decided by the chair.
+// Round 1: for each film a juror marks "nominate" (up to 5 per award), "seen, not this one" or "not seen".
+//          A film is shortlisted when at least MIN_SEEN jurors (MIN_SEEN_GUEST once a guest juror has voted) have seen it
+//          and more than half of those who saw it want it nominated; if more than 5 qualify, the 5 with most votes.
 // Round 2: jurors may mark nominees "not seen" and rank only the films they saw — 3–5 nominees: top 3 (3-2-1 points);
-//          2 → 2-1; 1 → agree / disagree / not seen (more than half of those voting must agree).
-//          The first choice needs a short reason (with 1 nominee, a "disagree" needs one).
-//          Ties: most first places, then the chair. During voting a juror sees only their own ballot.
-// When the chair nominated one of the films in a tie, any advisor who did not nominate them decides.
+//          2 → 2-1; 1 → agree / disagree / not seen (more than half of those voting must agree). First choice needs a reason.
+//          Equal points → most first places.
+// Ties (5th place in round 1, first place in round 2) are settled on the day after the vote, never by one person alone:
+//   the chair, the Head of the Secretariat or the Acting Head starts a run-off among the tied films (again and again
+//   while it stays tied), or records the result of the jury's discussion. If round 1 is still tied when the day ends,
+//   all the tied films are shortlisted. Round 2 never ends in a joint award: the run-offs or the discussion must pick one.
 import { nk } from './enrich.js';
-import { same, nominatorsOf, jurorList, isObserver, isAdvisor, isGuest } from './elig.js';
+import { same, jurorList, isObserver, isGuest } from './elig.js';
 
-export const R1 = { start: '2026-12-21T00:00:00+09:00', end: '2026-12-26T20:59:59+09:00', decide: '2026-12-26T23:59:59+09:00' };
-export const R2 = { start: '2026-12-27T00:00:00+09:00', end: '2026-12-30T23:59:59+09:00', decide: '2026-12-31T23:59:59+09:00' };
+export const R1 = { start: '2026-12-21T00:00:00+09:00', end: '2026-12-25T23:59:59+09:00', tie: '2026-12-26T23:59:59+09:00' };
+export const R2 = { start: '2026-12-27T00:00:00+09:00', end: '2026-12-29T23:59:59+09:00', tie: '2026-12-30T23:59:59+09:00', runoffEnd: '2026-12-30T20:59:59+09:00' };   // round-2 run-offs end by 21:00; then the jury meets
 export const MAX_PICKS = 5;
-export const MIN_SEEN = 2, MIN_SEEN_GUEST = 3;   // 3 once an invited guest juror has voted in round 1
+export const MIN_SEEN = 2, MIN_SEEN_GUEST = 3;
 const CATS = 8;
+const MANAGERS = ['president', 'secretariat_head', 'secretariat_acting'];   // may start run-offs / record a discussion
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const nowOf = env => (env.VOTE_NOW ? Date.parse(env.VOTE_NOW) : Date.now());   // VOTE_NOW: tests only
-const phase = (env, r) => { const n = nowOf(env); return n < Date.parse(r.start) ? 'before' : n <= Date.parse(r.end) ? 'open' : n <= Date.parse(r.decide) ? 'deciding' : 'closed'; };
+const phase = (env, r) => { const n = nowOf(env); return n < Date.parse(r.start) ? 'before' : n <= Date.parse(r.end) ? 'open' : n <= Date.parse(r.tie) ? 'tie' : 'closed'; };
+const rolesOf = j => String((j && j.role) || '').split(',').filter(Boolean);
 
 export async function ensureVote(env) {
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ballots (round INTEGER NOT NULL, email TEXT NOT NULL, cat_no INTEGER NOT NULL, json TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (round, email, cat_no))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS pledges (email TEXT PRIMARY KEY, name TEXT NOT NULL, signed_name TEXT NOT NULL, at TEXT NOT NULL)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS ballot_ties (round INTEGER NOT NULL, cat_no INTEGER NOT NULL, json TEXT NOT NULL, by_email TEXT, by_name TEXT, note TEXT, at TEXT NOT NULL, PRIMARY KEY (round, cat_no))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS runoffs (round INTEGER NOT NULL, cat_no INTEGER NOT NULL, n INTEGER NOT NULL, films TEXT NOT NULL, slots INTEGER NOT NULL, starts TEXT NOT NULL, ends TEXT NOT NULL, by_email TEXT, by_name TEXT, PRIMARY KEY (round, cat_no, n))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS runoff_votes (round INTEGER NOT NULL, cat_no INTEGER NOT NULL, n INTEGER NOT NULL, email TEXT NOT NULL, json TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (round, cat_no, n, email))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS discussions (round INTEGER NOT NULL, cat_no INTEGER NOT NULL, json TEXT NOT NULL, note TEXT NOT NULL, by_email TEXT, by_name TEXT, at TEXT NOT NULL, PRIMARY KEY (round, cat_no))'),
   ]);
 }
 
@@ -32,8 +38,8 @@ export async function candidates(env) {
   const rows = [];
   const ents = (await env.DB.prepare('SELECT cat_no, film, film_orig, created_at FROM entries WHERE deleted_at IS NULL ORDER BY created_at').all()).results || [];
   let lets = []; try { lets = (await env.DB.prepare('SELECT cat_no, film_jp, film_orig FROM nominations ORDER BY id').all()).results || []; } catch (e) {}
-  for (const l of lets) rows.push({ cat: l.cat_no, title: l.film_jp, orig: l.film_orig || '', letter: true });
-  for (const e of ents) rows.push({ cat: e.cat_no, title: e.film, orig: e.film_orig || '', letter: false });
+  for (const l of lets) rows.push({ cat: l.cat_no, title: l.film_jp, orig: l.film_orig || '' });
+  for (const e of ents) rows.push({ cat: e.cat_no, title: e.film, orig: e.film_orig || '' });
   let dq = []; try { dq = ((await env.DB.prepare("SELECT k FROM elig WHERE status = 'disqualified'").all()).results || []).map(r => r.k); } catch (e) {}
   const out = {};
   for (let c = 1; c <= CATS; c++) out[c] = [];
@@ -41,8 +47,7 @@ export async function candidates(env) {
     if (!r.title || !out[r.cat]) continue;
     const k = nk(r.title);
     if (dq.some(d => same(d, k))) continue;
-    const list = out[r.cat];
-    const hit = list.find(x => same(x.k, k));
+    const list = out[r.cat], hit = list.find(x => same(x.k, k));
     if (hit) { if (!hit.orig && r.orig) hit.orig = r.orig; continue; }
     list.push({ k, title: r.title, orig: r.orig });
   }
@@ -50,61 +55,76 @@ export async function candidates(env) {
 }
 
 const voters = jurors => jurors.filter(j => !isObserver(j));
-async function ballots(env, round) {
-  const rows = (await env.DB.prepare('SELECT email, cat_no, json, at FROM ballots WHERE round = ?').bind(round).all()).results || [];
-  return rows.map(r => ({ ...r, b: JSON.parse(r.json) }));
-}
-async function ties(env, round) {
-  const rows = (await env.DB.prepare('SELECT * FROM ballot_ties WHERE round = ?').bind(round).all()).results || [];
-  return Object.fromEntries(rows.map(r => [r.cat_no, { ...r, pick: JSON.parse(r.json) }]));
-}
+async function rows(env, sql, ...args) { return (await env.DB.prepare(sql).bind(...args).all()).results || []; }
+async function ballots(env, round) { return (await rows(env, 'SELECT email, cat_no, json, at FROM ballots WHERE round = ?', round)).map(r => ({ ...r, b: JSON.parse(r.json) })); }
 
-// who settles a tie: the chair, unless the chair nominated one of the tied films; then any advisor who nominated none of them
-async function deciders(env, tied, jurors, admin) {
-  const noms = new Set();
-  for (const f of tied) for (const n of await nominatorsOf(env, f.k, jurors)) if (n.email) noms.add(n.email);
-  if (admin && !noms.has(admin)) return { who: 'chair', emails: [admin] };
-  return { who: 'advisor', emails: jurors.filter(j => isAdvisor(j) && j.email !== admin && !noms.has(j.email)).map(j => j.email) };
+// settle a tie: run-offs in order, then the jury's discussion
+async function settle(env, round, cat, tied, slots, nameOf) {
+  const offs = await rows(env, 'SELECT * FROM runoffs WHERE round = ? AND cat_no = ? ORDER BY n', round, cat);
+  const disc = await env.DB.prepare('SELECT * FROM discussions WHERE round = ? AND cat_no = ?').bind(round, cat).first();
+  const now = nowOf(env), history = [];
+  let pool = tied.map(f => f.k), need = slots, chosen = [], open = null;
+  for (const o of offs) {
+    const vs = (await rows(env, 'SELECT email, json FROM runoff_votes WHERE round = ? AND cat_no = ? AND n = ?', round, cat, o.n)).map(v => ({ ...v, b: JSON.parse(v.json) }));
+    const films = JSON.parse(o.films), done = Date.parse(o.ends) < now;
+    const h = { n: o.n, films, slots: o.slots, starts: o.starts, ends: o.ends, by: o.by_name, done, voted: vs.length };
+    history.push(h);
+    if (!done) { open = h; break; }
+    const count = films.map(k => ({ k, votes: vs.filter(v => (v.b.picks || []).includes(k)).length })).sort((a, b) => b.votes - a.votes);
+    h.votes = count; h.ballots = vs.map(v => ({ name: nameOf(v.email), picks: v.b.picks || [] }));
+    const cut = count[o.slots - 1] ? count[o.slots - 1].votes : 0;
+    const above = count.filter(x => x.votes > cut).map(x => x.k), at = count.filter(x => x.votes === cut).map(x => x.k);
+    if (above.length + at.length <= o.slots) { h.result = above.concat(at); chosen = chosen.concat(h.result); pool = []; need = 0; break; }
+    h.result = above; h.stillTied = at; chosen = chosen.concat(above); need = o.slots - above.length; pool = at;
+  }
+  const state = { films: tied.map(f => ({ k: f.k, title: f.title, orig: f.orig || '' })), slots, history, open, pending: pool, need,
+    discussion: disc ? { pick: JSON.parse(disc.json), note: disc.note, by: disc.by_name, at: disc.at } : null };
+  if (disc) return { pick: chosen.concat(JSON.parse(disc.json)), state: { ...state, pending: [], need: 0, final: 'discussion' } };
+  if (need === 0 && !open) return { pick: chosen, state: { ...state, final: 'runoff' } };
+  return { pick: chosen, state, unresolved: true };
 }
 
 // round 1 result for each award
-export async function tallyR1(env, cands, jurors, admin) {
-  const bs = await ballots(env, 1), tz = await ties(env, 1), vs = new Set(voters(jurors).map(j => j.email));
+export async function tallyR1(env, cands, jurors, ph, nameOf) {
+  const bs = await ballots(env, 1), vs = new Set(voters(jurors).map(j => j.email));
   const guests = new Set(jurors.filter(j => isGuest(j) && !isObserver(j)).map(j => j.email));
-  const guestVoted = bs.some(b => guests.has(b.email)), minSeen = guestVoted ? MIN_SEEN_GUEST : MIN_SEEN;
+  const minSeen = bs.some(b => guests.has(b.email)) ? MIN_SEEN_GUEST : MIN_SEEN;
   const out = {};
   for (let c = 1; c <= CATS; c++) {
-    const mine = bs.filter(b => b.cat_no === c && vs.has(b.email));
-    const n = mine.length;
+    const mine = bs.filter(b => b.cat_no === c && vs.has(b.email)), n = mine.length;
     const films = (cands[c] || []).map(f => {
       const votes = mine.filter(b => (b.b.picks || []).includes(f.k)).length, seen = votes + mine.filter(b => (b.b.seen || []).includes(f.k)).length;
-      return { ...f, votes, seen, need: Math.floor(seen / 2) + 1, pass: seen >= minSeen && votes > seen / 2 };
+      return { ...f, votes, seen, pass: seen >= minSeen && votes > seen / 2 };
     }).sort((a, b) => b.votes - a.votes || b.seen - a.seen);
-    const pass = films.filter(f => f.pass), need = minSeen;
+    const pass = films.filter(f => f.pass);
     let shortlist = pass, tie = null;
     if (pass.length > MAX_PICKS) {
       const cut = pass[MAX_PICKS - 1].votes, above = pass.filter(f => f.votes > cut), at = pass.filter(f => f.votes === cut);
       if (above.length + at.length > MAX_PICKS) {
-        const slots = MAX_PICKS - above.length, t = tz[c];
-        tie = { slots, films: at.map(f => ({ k: f.k, title: f.title, votes: f.votes })), decided: t ? t.pick : null, by: t ? t.by_name : null, note: t ? t.note : null, ...(await deciders(env, at, jurors, admin)) };
-        shortlist = t ? above.concat(at.filter(f => t.pick.includes(f.k))) : above;
+        const r = await settle(env, 1, c, at, MAX_PICKS - above.length, nameOf);
+        tie = r.state;
+        let pick = r.pick;
+        if (r.unresolved && ph === 'closed') { pick = pick.concat(tie.pending); tie.final = 'all'; }   // still tied when the day ends: all go through
+        tie.unresolved = !!r.unresolved && ph !== 'closed';
+        shortlist = above.concat(at.filter(f => pick.includes(f.k)));
       } else shortlist = pass.slice(0, MAX_PICKS);
     }
-    out[c] = { voters: n, minSeen, guestVoted, films, shortlist: shortlist.map(f => ({ k: f.k, title: f.title, orig: f.orig || '', votes: f.votes, seen: f.seen })), tie };
+    out[c] = { voters: n, minSeen, films, shortlist: shortlist.map(f => ({ k: f.k, title: f.title, orig: f.orig || '', votes: f.votes, seen: f.seen })), tie };
   }
   return out;
 }
 
 // round 2 result for each award
-export async function tallyR2(env, short, jurors, admin) {
-  const bs = await ballots(env, 2), tz = await ties(env, 2), vs = new Set(voters(jurors).map(j => j.email));
+export async function tallyR2(env, short, jurors, ph, nameOf) {
+  const bs = await ballots(env, 2), vs = new Set(voters(jurors).map(j => j.email));
   const out = {};
   for (let c = 1; c <= CATS; c++) {
-    const list = (short[c] || []), size = list.length, mine = bs.filter(b => b.cat_no === c && vs.has(b.email));
+    const list = short[c] || [], size = list.length, mine = bs.filter(b => b.cat_no === c && vs.has(b.email));
+    if (list.pending) { out[c] = { size: 0, waiting: true }; continue; }
     if (!size) { out[c] = { size, voters: 0, vacant: true }; continue; }
     if (size === 1) {
       const cast = mine.filter(b => b.b.yn === 'yes' || b.b.yn === 'no'), yes = cast.filter(b => b.b.yn === 'yes').length, n = cast.length;
-      out[c] = { size, voters: n, yes, no: n - yes, need: Math.floor(n / 2) + 1, winner: n && yes > n / 2 ? list[0] : null, vacant: !(n && yes > n / 2) };
+      out[c] = { size, voters: mine.length, yes, no: n - yes, need: Math.floor(n / 2) + 1, winner: n && yes > n / 2 ? list[0] : null, vacant: !(n && yes > n / 2) };
       continue;
     }
     const pts = size >= 3 ? [3, 2, 1] : [2, 1];
@@ -116,85 +136,93 @@ export async function tallyR2(env, short, jurors, admin) {
     const top = films[0], level = films.filter(f => f.score === top.score && f.firsts === top.firsts);
     let winner = mine.length && top.score ? top : null, tie = null;
     if (winner && level.length > 1) {
-      const t = tz[c];
-      tie = { films: level.map(f => ({ k: f.k, title: f.title, score: f.score, firsts: f.firsts })), decided: t ? t.pick[0] : null, by: t ? t.by_name : null, note: t ? t.note : null, ...(await deciders(env, level, jurors, admin)) };
-      winner = t ? level.find(f => f.k === t.pick[0]) : null;
+      const r = await settle(env, 2, c, level, 1, nameOf);
+      tie = r.state; tie.unresolved = !!r.unresolved;
+      winner = r.unresolved ? null : level.find(f => f.k === r.pick[0]) || null;
     }
-    out[c] = { size, voters: mine.length, films, winner, tie, vacant: !mine.length || !films[0].score };
+    out[c] = { size, voters: mine.length, films, winner, tie, vacant: !mine.length || !top.score };
   }
   return out;
 }
 
-async function pledges(env) { return (await env.DB.prepare('SELECT email, name, signed_name, at FROM pledges ORDER BY at').all()).results || []; }
+async function pledges(env) { return rows(env, 'SELECT email, name, signed_name, at FROM pledges ORDER BY at'); }
+// shortlists for round 2; an award whose round-1 tie is still open is marked pending
+const shortOf = t1 => Object.fromEntries(Object.entries(t1).map(([c, r]) => { const s = r.shortlist.slice(); if (r.tie && r.tie.unresolved) s.pending = true; return [c, s]; }));
+const plainShort = short => Object.fromEntries(Object.entries(short).map(([c, s]) => [c, s.pending ? { pending: true, films: [] } : s]));
 
 export async function voteView(env, user, admin) {
   await ensureVote(env);
   const jurors = await jurorList(env), me = jurors.find(j => j.email === user);
   const pl = await pledges(env), myPledge = pl.find(x => x.email === user);
   const p1 = phase(env, R1), p2 = phase(env, R2);
-  const cands = await candidates(env);
-  const t1 = await tallyR1(env, cands, jurors, admin);
-  const short = Object.fromEntries(Object.entries(t1).map(([c, r]) => [c, r.shortlist]));
-  const mine1 = Object.fromEntries((await ballots(env, 1)).filter(b => b.email === user).map(b => [b.cat_no, b.b]));
-  const mine2 = Object.fromEntries((await ballots(env, 2)).filter(b => b.email === user).map(b => [b.cat_no, b.b]));
   const nameOf = e => { const j = jurors.find(x => x.email === e); return (j && j.name) || '—'; };
-  const count = async round => {   // how many jurors have voted, per award (no contents)
-    const rows = (await env.DB.prepare('SELECT cat_no, COUNT(*) n FROM ballots WHERE round = ? GROUP BY cat_no').bind(round).all()).results || [];
-    return Object.fromEntries(rows.map(r => [r.cat_no, r.n]));
+  const cands = await candidates(env);
+  const t1 = await tallyR1(env, cands, jurors, p1, nameOf), short = shortOf(t1);
+  const mine = async round => Object.fromEntries((await ballots(env, round)).filter(b => b.email === user).map(b => [b.cat_no, b.b]));
+  const count = async round => Object.fromEntries((await rows(env, 'SELECT cat_no, COUNT(*) n FROM ballots WHERE round = ? GROUP BY cat_no', round)).map(r => [r.cat_no, r.n]));
+  const iManage = !!(me && (user === admin || rolesOf(me).some(r => MANAGERS.includes(r))));
+  const myRunoff = async (round, tie, c) => {   // my ballot in the open run-off; no one's choices are shown until it closes
+    if (!tie || !tie.open) return;
+    const v = await env.DB.prepare('SELECT json FROM runoff_votes WHERE round = ? AND cat_no = ? AND n = ? AND email = ?').bind(round, c, tie.open.n, user).first();
+    tie.open.mine = v ? JSON.parse(v.json) : null;
   };
-  const res = { r1: { ...R1, phase: p1, cands, mine: mine1, counted: await count(1) }, r2: { ...R2, phase: p2, mine: mine2, counted: await count(2) },
-    maxPicks: MAX_PICKS, minSeen: MIN_SEEN, voterCount: voters(jurors).length, iAmObserver: !!(me && isObserver(me)), iAmVoter: !!(me && !isObserver(me)),
+  const res = { r1: { ...R1, phase: p1, cands, mine: await mine(1), counted: await count(1) }, r2: { ...R2, phase: p2, mine: await mine(2), counted: await count(2) },
+    maxPicks: MAX_PICKS, minSeen: MIN_SEEN, voterCount: voters(jurors).length, iAmObserver: !!(me && isObserver(me)), iAmVoter: !!(me && !isObserver(me)), iManage,
     myName: (me && me.name) || '', pledge: myPledge ? { signed: true, name: myPledge.signed_name, at: myPledge.at } : { signed: false },
     pledged: pl.filter(x => jurors.some(j => j.email === x.email)).map(x => ({ name: (jurors.find(j => j.email === x.email) || {}).name || x.name, at: x.at })),
-    jurorCount: jurors.length, sealed: phase(env, R2) === 'closed' };
-  // round 1 results (and everyone's ballots) only once round 1 has closed
+    jurorCount: jurors.length, sealed: p2 === 'closed', now: new Date(nowOf(env)).toISOString() };
   if (p1 !== 'before' && p1 !== 'open') {
+    for (const [c, r] of Object.entries(t1)) await myRunoff(1, r.tie, +c);
     res.r1.result = t1;
     res.r1.all = (await ballots(env, 1)).map(b => ({ name: nameOf(b.email), cat: b.cat_no, picks: b.b.picks || [], seen: b.b.seen || [] }));
-    for (const r of Object.values(t1)) if (r.tie) { r.tie.iDecide = r.tie.emails.includes(user) && p1 === 'deciding' && !r.tie.decided; r.tie.deciderNames = r.tie.emails.map(nameOf); delete r.tie.emails; }
-    res.r2.short = short;
+    res.r2.short = plainShort(short);
   }
   if (p2 !== 'before' && p2 !== 'open') {
-    const t2 = await tallyR2(env, short, jurors, admin);
-    for (const r of Object.values(t2)) if (r.tie) { r.tie.iDecide = r.tie.emails.includes(user) && p2 === 'deciding' && !r.tie.decided; r.tie.deciderNames = r.tie.emails.map(nameOf); delete r.tie.emails; }
+    const t2 = await tallyR2(env, short, jurors, p2, nameOf);
+    for (const [c, r] of Object.entries(t2)) await myRunoff(2, r.tie, +c);
     res.r2.result = t2;
     res.r2.all = (await ballots(env, 2)).map(b => ({ name: nameOf(b.email), cat: b.cat_no, ranks: b.b.ranks || [], unseen: b.b.unseen || [], yn: b.b.yn || null, reason: b.b.reason || '' }));
   }
   return res;
 }
 
-// { op: 'r1', cat, picks:[k…] } | { op: 'r2', cat, ranks:[k…], yn, reason } | { op: 'tie', round, cat, pick:[k…], note }
+// { op: 'pledge' } | { op: 'r1', cat, picks, seen } | { op: 'r2', cat, ranks, unseen, yn, reason }
+// | { op: 'runoff_start', round, cat, hours } | { op: 'runoff_vote', round, cat, picks } | { op: 'discuss', round, cat, pick, note }
 export async function voteAction(env, user, admin, body) {
   await ensureVote(env);
   const jurors = await jurorList(env), me = jurors.find(j => j.email === user);
   if (!me) return { error: 'not_juror' };
-  const cat = Number(body.cat);
-  const now = new Date(nowOf(env)).toISOString();
+  const cat = Number(body.cat), now = new Date(nowOf(env)).toISOString();
   if (body.op !== 'pledge' && !(cat >= 1 && cat <= CATS)) return { error: 'bad_cat' };
+  const nameOf = e => { const j = jurors.find(x => x.email === e); return (j && j.name) || '—'; };
+
   if (body.op === 'pledge') {   // "I have read the rules and will judge fairly" — signed once, cannot be withdrawn
     if (phase(env, R2) === 'closed') return { error: 'closed' };
-    const signed = clean(body.name, 60);
+    const name = clean(body.name, 60);
     if (!body.read || !body.agree) return { error: 'need_agree' };
-    if (!signed) return { error: 'need_name' };
-    await env.DB.prepare('INSERT INTO pledges (email, name, signed_name, at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO NOTHING').bind(user, me.name || user, signed, now).run();
+    if (!name) return { error: 'need_name' };
+    await env.DB.prepare('INSERT INTO pledges (email, name, signed_name, at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO NOTHING').bind(user, me.name || user, name, now).run();
     return { ok: true };
   }
-  if (body.op === 'r1' || body.op === 'r2') {
+  if (body.op === 'r1' || body.op === 'r2' || body.op === 'runoff_vote') {
     if (isObserver(me)) return { error: 'is_observer' };
     if (!(await env.DB.prepare('SELECT 1 FROM pledges WHERE email = ?').bind(user).first())) return { error: 'need_pledge' };
-    if (body.op === 'r1') {
-      if (phase(env, R1) !== 'open') return { error: 'closed' };
-      const cands = (await candidates(env))[cat] || [];
-      const ok = k => cands.some(f => f.k === k);
-      const picks = [...new Set((Array.isArray(body.picks) ? body.picks : []).map(String))].filter(ok);
-      const seen = [...new Set((Array.isArray(body.seen) ? body.seen : []).map(String))].filter(k => ok(k) && !picks.includes(k));
-      if (picks.length > MAX_PICKS) return { error: 'too_many' };
-      await env.DB.prepare('INSERT INTO ballots (round, email, cat_no, json, at) VALUES (1, ?, ?, ?, ?) ON CONFLICT(round, email, cat_no) DO UPDATE SET json = excluded.json, at = excluded.at')
-        .bind(user, cat, JSON.stringify({ picks, seen }), now).run();
-      return { ok: true };
-    }
+  }
+  if (body.op === 'r1') {
+    if (phase(env, R1) !== 'open') return { error: 'closed' };
+    const cands = (await candidates(env))[cat] || [], ok = k => cands.some(f => f.k === k);
+    const picks = [...new Set((Array.isArray(body.picks) ? body.picks : []).map(String))].filter(ok);
+    const seen = [...new Set((Array.isArray(body.seen) ? body.seen : []).map(String))].filter(k => ok(k) && !picks.includes(k));
+    if (picks.length > MAX_PICKS) return { error: 'too_many' };
+    await env.DB.prepare('INSERT INTO ballots (round, email, cat_no, json, at) VALUES (1, ?, ?, ?, ?) ON CONFLICT(round, email, cat_no) DO UPDATE SET json = excluded.json, at = excluded.at')
+      .bind(user, cat, JSON.stringify({ picks, seen }), now).run();
+    return { ok: true };
+  }
+  const t1 = await tallyR1(env, await candidates(env), jurors, phase(env, R1), nameOf);
+  if (body.op === 'r2') {
     if (phase(env, R2) !== 'open') return { error: 'closed' };
-    const t1 = await tallyR1(env, await candidates(env), jurors, admin), list = t1[cat].shortlist, size = list.length;
+    const list = shortOf(t1)[cat] || [], size = list.length;
+    if (list.pending) return { error: 'waiting' };
     if (!size) return { error: 'vacant' };
     const reason = clean(body.reason, 600);
     let b;
@@ -213,21 +241,44 @@ export async function voteAction(env, user, admin, body) {
       .bind(user, cat, JSON.stringify(b), now).run();
     return { ok: true };
   }
-  if (body.op === 'tie') {
-    const round = Number(body.round), note = clean(body.note, 400);
-    if (round !== 1 && round !== 2) return { error: 'bad_round' };
-    if (phase(env, round === 1 ? R1 : R2) !== 'deciding') return { error: 'closed' };
+  // ---- ties: run-offs and the jury's discussion
+  const round = Number(body.round);
+  if (round !== 1 && round !== 2) return { error: 'bad_round' };
+  const R = round === 1 ? R1 : R2, ph = phase(env, R);
+  const tally = round === 1 ? t1 : await tallyR2(env, shortOf(t1), jurors, ph, nameOf);
+  const tie = tally[cat] && tally[cat].tie;
+  if (!tie) return { error: 'no_tie' };
+  if (body.op === 'runoff_vote') {
+    if (ph !== 'tie' || !tie.open) return { error: 'closed' };
+    const picks = [...new Set((Array.isArray(body.picks) ? body.picks : []).map(String))].filter(k => tie.open.films.includes(k));
+    if (picks.length > tie.open.slots) return { error: 'too_many' };
+    await env.DB.prepare('INSERT INTO runoff_votes (round, cat_no, n, email, json, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(round, cat_no, n, email) DO UPDATE SET json = excluded.json, at = excluded.at')
+      .bind(round, cat, tie.open.n, user, JSON.stringify({ picks }), now).run();
+    return { ok: true };
+  }
+  if (!(user === admin || rolesOf(me).some(r => MANAGERS.includes(r)))) return { error: 'not_allowed' };
+  if (!tie.unresolved) return { error: 'already' };
+  if (tie.open) return { error: 'runoff_open' };
+  if (body.op === 'runoff_start') {
+    if (ph !== 'tie') return { error: 'closed' };
+    const hours = [1, 3, 6, 12].includes(Number(body.hours)) ? Number(body.hours) : 0;
+    const limit = Date.parse(R.runoffEnd || R.tie);
+    if (nowOf(env) >= limit) return { error: 'closed' };
+    const end = Math.min(hours ? nowOf(env) + hours * 3600e3 : limit, limit);
+    const n = (tie.history.length ? tie.history[tie.history.length - 1].n : 1) + 1;   // the first run-off is "vote no. 2"
+    await env.DB.prepare('INSERT INTO runoffs (round, cat_no, n, films, slots, starts, ends, by_email, by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(round, cat, n, JSON.stringify(tie.pending), tie.need, now, new Date(end).toISOString(), user, me.name || user).run();
+    return { ok: true };
+  }
+  if (body.op === 'discuss') {
+    const until = round === 1 ? R1.tie : R2.tie;
+    if (ph === 'before' || ph === 'open' || nowOf(env) > Date.parse(until)) return { error: 'closed' };
+    const note = clean(body.note, 3000);
     if (!note) return { error: 'need_note' };
-    const cands = await candidates(env), t1 = await tallyR1(env, cands, jurors, admin);
-    const r = round === 1 ? t1[cat] : (await tallyR2(env, Object.fromEntries(Object.entries(t1).map(([c, x]) => [c, x.shortlist])), jurors, admin))[cat];
-    if (!r || !r.tie) return { error: 'no_tie' };
-    if (r.tie.decided) return { error: 'already' };
-    if (!r.tie.emails.includes(user)) return { error: 'not_allowed' };
-    const want = round === 1 ? r.tie.slots : 1;
-    const pick = [...new Set((Array.isArray(body.pick) ? body.pick : []).map(String))].filter(k => r.tie.films.some(f => f.k === k));
-    if (pick.length !== want) return { error: 'bad_pick' };
-    await env.DB.prepare('INSERT INTO ballot_ties (round, cat_no, json, by_email, by_name, note, at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(round, cat, JSON.stringify(pick), user, me.name || user, note, now).run();
+    const pick = [...new Set((Array.isArray(body.pick) ? body.pick : []).map(String))].filter(k => tie.pending.includes(k));
+    if (pick.length !== tie.need) return { error: 'bad_pick' };
+    await env.DB.prepare('INSERT INTO discussions (round, cat_no, json, note, by_email, by_name, at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(round, cat, JSON.stringify(pick), note, user, me.name || user, now).run();
     return { ok: true };
   }
   return { error: 'bad_op' };

@@ -10,8 +10,8 @@
 import { nk } from './enrich.js';
 
 export const PERIOD = { from: '2025-12-01', to: '2026-11-30' };
-export const VOTE_END = '2026-12-26T20:59:59+09:00';   // three hours before the record closes
-export const LOCK = '2026-12-26T23:59:59+09:00';
+export const VOTE_END = '2026-12-25T20:59:59+09:00';   // three hours before the record closes
+export const LOCK = '2026-12-25T23:59:59+09:00';
 
 export const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
 const nameKey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·.\-_]/g, '');

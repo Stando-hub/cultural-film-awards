@@ -537,11 +537,18 @@
   .v-seen { color: #8a8478; font-size: 11.5px; }
   @media (max-width: 700px) {
     #pg .v-row { grid-template-columns: 34px minmax(0, 1fr); } #pg .v-row .v-seg, #pg .v-row .v-uns { grid-column: 1 / -1; }
-    .v-seg { width: 100%; } .v-o { min-width: 0; padding: 8px 4px; }
+    .v-seg { width: 100%; } .v-o { min-width: 0; padding: 8px 4px; white-space: normal; line-height: 1.3; } .v-o .nw { white-space: nowrap; display: inline-block; }
   }
   .pg-end { text-align: center; color: #a88a5a; letter-spacing: 6px; font-size: 13px; margin: 22px 0 0; }
   .pl-box.locked .pl-ck, .pl-box.locked .pl-nm { opacity: .4; }
   .pl-lock { text-align: center; font-size: 13px; color: #b5562f; background: #fbf4ef; border: 1px dashed #e2bfae; padding: 8px; margin: 0 0 10px; }
+  .v-tie-h { font-weight: 700; margin-bottom: 4px; } .v-ro { border-top: 1px dotted #e2bfae; padding: 6px 0; font-size: 12.5px; } .v-ro-r { margin-top: 2px; }
+  .v-final { border-top: 1px dotted #d9c3a2; padding: 6px 0; color: #2f5d22; font-size: 13px; }
+  .v-rof, .v-mg { border-top: 1px solid #e2bfae; margin-top: 8px; padding-top: 8px; display: grid; gap: 6px; }
+  .v-ro-q, .v-mg-h { font-size: 12.5px; color: #4a3a26; } .v-mg-row { display: flex; gap: 8px; flex-wrap: wrap; } .v-hours { border: 1px solid #c9c2b4; padding: 6px; background: #fff; }
+  .v-disc summary { cursor: pointer; font-size: 12.5px; color: #6a5a44; } .v-disc { display: grid; gap: 6px; } .v-disc .go { justify-self: start; } .v-disc textarea { width: 100%; box-sizing: border-box; min-height: 140px; border: 1px solid #c9c2b4; padding: 6px; font: inherit; font-size: 12.5px; }
+  .pg-why { display: block; margin-top: 6px; font-size: 12.5px; color: #6a5a44; }
+  .v-why { font-size: 12.5px; color: #6a5a44; margin: 0 0 12px; line-height: 1.7; }
 </style>
 </head>
 <body>
@@ -609,10 +616,10 @@ const T = {
   hbH: L('審査員ハンドブック', '評審手冊', '评审手册', 'Jury handbook'),
   hb1: L('この頁について', '關於本頁', '关于本页', 'About this page'),
   hb2: L('日程', '日程', '日程', 'Schedule'),
-  hbDates: L('<ul><li><b>12/20（日）23:59</b>　推薦締切</li><li><b>12/26（土）23:59</b>　資格確認の終了</li><li><b>12/27（日）</b>　ノミネート発表</li><li><b>12/31（木）</b>　受賞発表</li></ul><p>すべて日本時間。</p>',
-    '<ul><li><b>12/20（日）23:59</b>　提名截止</li><li><b>12/26（六）23:59</b>　資格確認結束</li><li><b>12/27（日）</b>　公布入圍名單</li><li><b>12/31（四）</b>　公布得獎名單</li></ul><p>以上皆為日本時間。</p>',
-    '<ul><li><b>12/20（日）23:59</b>　提名截止</li><li><b>12/26（六）23:59</b>　资格确认结束</li><li><b>12/27（日）</b>　公布入围名单</li><li><b>12/31（四）</b>　公布得奖名单</li></ul><p>以上皆为日本时间。</p>',
-    '<ul><li><b>Sun 20 Dec, 23:59</b> — nominations close</li><li><b>Sat 26 Dec, 23:59</b> — eligibility checks end</li><li><b>Sun 27 Dec</b> — nominees announced</li><li><b>Thu 31 Dec</b> — winners announced</li></ul><p>All times Japan time.</p>'),
+  hbDates: L('<ul><li><b>12/20（日）23:59</b>　推薦締切</li><li><b>12/21（月）〜12/25（金）</b>　第1回投票（ノミネート選考）</li><li><b>12/25（金）23:59</b>　資格確認の終了</li><li><b>12/26（土）</b>　第1回の同票の処理日</li><li><b>12/27（日）〜12/29（火）</b>　第2回投票（受賞作の決定）</li><li><b>12/30（水）</b>　第2回の同票の処理日</li><li><b>12/31（木）</b>　受賞発表</li></ul><p>すべて日本時間。</p>',
+    '<ul><li><b>12/20（日）23:59</b>　提名截止</li><li><b>12/21（一）–12/25（五）</b>　第一輪投票（入圍）</li><li><b>12/25（五）23:59</b>　資格確認結束</li><li><b>12/26（六）</b>　第一輪同票處理日</li><li><b>12/27（日）–12/29（二）</b>　第二輪投票（得獎）</li><li><b>12/30（三）</b>　第二輪同票處理日</li><li><b>12/31（四）</b>　公布得獎名單</li></ul><p>以上皆為日本時間。</p>',
+    '<ul><li><b>12/20（日）23:59</b>　提名截止</li><li><b>12/21（一）–12/25（五）</b>　第一轮投票（入围）</li><li><b>12/25（五）23:59</b>　资格确认结束</li><li><b>12/26（六）</b>　第一轮同票处理日</li><li><b>12/27（日）–12/29（二）</b>　第二轮投票（得奖）</li><li><b>12/30（三）</b>　第二轮同票处理日</li><li><b>12/31（四）</b>　公布得奖名单</li></ul><p>以上皆为日本时间。</p>',
+    '<ul><li><b>Sun 20 Dec, 23:59</b> — nominations close</li><li><b>Mon 21 – Fri 25 Dec</b> — round 1 (shortlist)</li><li><b>Fri 25 Dec, 23:59</b> — eligibility checks end</li><li><b>Sat 26 Dec</b> — round 1 tie day</li><li><b>Sun 27 – Tue 29 Dec</b> — round 2 (winners)</li><li><b>Wed 30 Dec</b> — round 2 tie day</li><li><b>Thu 31 Dec</b> — winners announced</li></ul><p>All times Japan time.</p>'),
   hb3: L('推薦の方法', '如何提名', '如何提名', 'How to nominate'),
   hb4: L('対象作品', '提名資格', '提名资格', 'Eligible films'),
   hb6: L('記録の見方', '紀錄說明', '记录说明', 'The records'),
@@ -629,7 +636,7 @@ const T = {
   ogOffice: L('事務局', '事務局', '事务局', 'Secretariat'),
   
   ogNote: L('左は今回の評審会での職務（臨時）、括弧内は文化評価委員会での職位です。未登録の審査員は、登録して職務を設定すると自動的に表示されます。', '左為本屆評審會的職務（臨時），括號內為文化評價委員會的職銜。尚未登記的評審，登記並設定職務後會自動出現。', '左为本届评审会的职务（临时），括号内为文化评价委员会的职衔。尚未登记的评审，登记并设定职务后会自动出现。', 'Left: duties in this year’s jury (temporary). In brackets: the person’s title in the Cultural Evaluation Committee. Jurors appear here once they register and are given a duty.'),
-  rulesDoc: (a, b, c, d) => L(`<p class="pg-dates">第1回投票　${a} – ${b}<br>第2回投票　${c} – ${d}（日本時間）</p><p class="pg-pre">第二回文化映像賞の選考を公正かつ透明なものとし、時を経ても揺るがない結果とするため、すべての審査員は本規程に従って投票する。</p><h3 class="pg-ch">第一章　第1回投票：ノミネート選考</h3><div class="pg-art"><div class="pg-an">第1条</div><div class="pg-at">審査員は、各部門の候補作それぞれについて「推す」「観たが推さない」「観ていない」のいずれかを示す。「推す」は最大五本とし、一本、二本でもよく、一本も選ばないこともできる。自らが推薦した作品にも投票できる。</div></div><div class="pg-art"><div class="pg-an">第2条</div><div class="pg-at"><b>二人以上</b>（特別審査員が第1回投票に参加した場合は<b>三人以上</b>）の審査員が観ており、かつ<b>観た審査員の過半数</b>が「推す」とした作品をノミネート作品とする。「観ていない」とした者は数に含めない。</div></div><div class="pg-art"><div class="pg-an">第3条</div><div class="pg-at">ノミネートの条件を満たす作品が五本を超えるときは、「推す」の票が多い五本とする。五位が同票のときは委員長が決める。同票の作品に委員長が推薦した作品が含まれるときは、顧問が決める。</div></div><div class="pg-art"><div class="pg-an">第4条</div><div class="pg-at">条件を満たす作品がない部門は、該当なしとする。</div></div><h3 class="pg-ch">第二章　第2回投票：受賞作の決定</h3><div class="pg-art"><div class="pg-an">第5条</div><div class="pg-at">審査員は、観ていないノミネート作品に「観ていない」と示し、観た作品の中だけで順位をつけることができる。ノミネートが三本から五本の部門では、観た作品の中から最大三本に順位をつけ、一位に三点、二位に二点、三位に一点を与える。二本の部門では一位に二点、二位に一点。一本の部門では「賛成」「反対」「観ていない」のいずれかを投じ、賛成・反対を投じた者の過半数の賛成をもって受賞とする。ノミネートのない部門は該当なしとする。すべて観ていない部門は棄権とする。</div></div><div class="pg-art"><div class="pg-an">第6条</div><div class="pg-at">審査員は、一位の作品について一、二文の理由を記さなければならない。ノミネート一本の部門で「反対」を投じる者は、理由を記さなければならない。</div></div><div class="pg-art"><div class="pg-an">第7条</div><div class="pg-at">合計点の最も高い作品を受賞作とする。同点のときは一位の数が多い作品とし、なお同じときは委員長が決める。同点の作品に委員長が推薦した作品が含まれるときは、顧問が決める。</div></div><h3 class="pg-ch">第三章　通則</h3><div class="pg-art"><div class="pg-an">第8条</div><div class="pg-at">審査員は、締切までいつでも自らの票を変更できる。投票期間中、各審査員は自分の票のみを見ることができる。締切をもって投票は封印され、以後いかなる変更もできない。</div></div><div class="pg-art"><div class="pg-an">第9条</div><div class="pg-at">締切後、結果ならびに各審査員の票と理由を本審査員ページで公開する。公式サイトでは結果とまとめた受賞理由のみを公表し、審査員の名前は公表しない。</div></div><div class="pg-art"><div class="pg-an">第10条</div><div class="pg-at">オブザーバーは投票しない。審査員（今回招いた特別審査員を含む）は、本ページに登録し、下記の誓約に署名したうえで投票する。</div></div><div class="pg-art"><div class="pg-an">第11条</div><div class="pg-at">本規程の解釈に疑義があるときは、委員長が実施綱領および選考指針に基づいて決める。</div></div>`, `<p class="pg-dates">第一輪投票　${a} – ${b}<br>第二輪投票　${c} – ${d}（日本時間）</p><p class="pg-pre">為使第二屆文化影像獎的評選公正、透明，並經得起時間檢驗，全體評審依本規章進行投票。</p><h3 class="pg-ch">第一章　第一輪：入圍投票</h3><div class="pg-art"><div class="pg-an">第一條</div><div class="pg-at">每位評審於各獎項中，就每部候選作品標示「應該入圍」「看過但不推」或「沒看過」。「應該入圍」最多五部，也可只選一部、兩部，或一部都不選。評審可投票給自己提名的作品。</div></div><div class="pg-art"><div class="pg-an">第二條</div><div class="pg-at">作品須有<b>至少兩位</b>評審看過（有特邀評審參與第一輪投票時，為<b>至少三位</b>），且<b>看過該片的評審超過半數</b>標示「應該入圍」，方得入圍；標示「沒看過」者不計入。</div></div><div class="pg-art"><div class="pg-an">第三條</div><div class="pg-at">符合入圍條件的作品多於五部時，以「應該入圍」票數最高的五部入圍；第五名同票時，由主席決定；同票作品中有主席提名者，由顧問決定。</div></div><div class="pg-art"><div class="pg-an">第四條</div><div class="pg-at">沒有任何作品符合入圍條件的獎項，從缺。</div></div><h3 class="pg-ch">第二章　第二輪：決定得獎作品</h3><div class="pg-art"><div class="pg-an">第五條</div><div class="pg-at">評審可將未看過的入圍作品標示為「沒看過」，只就看過的作品排名。入圍三至五部的獎項，評審於看過的作品中排出最多三名，第一名三分、第二名二分、第三名一分；入圍兩部者，第一名二分、第二名一分；入圍一部者，評審投「同意」「不同意」或「沒看過」，投「同意」或「不同意」者超過半數同意方得獎；無入圍作品者，從缺。全部未看過者，該獎項視為棄權。</div></div><div class="pg-art"><div class="pg-an">第六條</div><div class="pg-at">評審須為第一名作品寫下一兩句理由；入圍一部的獎項，投「不同意」者須寫下理由。</div></div><div class="pg-art"><div class="pg-an">第七條</div><div class="pg-at">總分最高的作品得獎。同分時，以獲第一名票數較多者得獎；仍相同時，由主席決定；同分作品中有主席提名者，由顧問決定。</div></div><h3 class="pg-ch">第三章　通則</h3><div class="pg-art"><div class="pg-an">第八條</div><div class="pg-at">截止前，評審可隨時修改自己的投票；投票期間，每位評審只看得到自己的選票。截止之後，投票即告封存，不得再作任何更改。</div></div><div class="pg-art"><div class="pg-an">第九條</div><div class="pg-at">截止後，投票結果及每位評審的選票與理由，於本評審專頁公開。官方網站僅公布結果及整理後的得獎理由，不公開評審姓名。</div></div><div class="pg-art"><div class="pg-an">第十條</div><div class="pg-at">觀察員不參與投票。評審（包括本屆特邀的外部評審）須於本頁登記，並簽署下列誓約，方可投票。</div></div><div class="pg-art"><div class="pg-an">第十一條</div><div class="pg-at">本規章之解釋有疑義時，由主席依實施綱領與評審與提名指引決定。</div></div>`, `<p class="pg-dates">第一轮投票　${a} – ${b}<br>第二轮投票　${c} – ${d}（日本时间）</p><p class="pg-pre">为使第二届文化影像奖的评选公正、透明，并经得起时间检验，全体评审依本规章进行投票。</p><h3 class="pg-ch">第一章　第一轮：入围投票</h3><div class="pg-art"><div class="pg-an">第一条</div><div class="pg-at">每位评审于各奖项中，就每部候选作品标示“应该入围”“看过但不推”或“没看过”。“应该入围”最多五部，也可只选一部、两部，或一部都不选。评审可投票给自己提名的作品。</div></div><div class="pg-art"><div class="pg-an">第二条</div><div class="pg-at">作品须有<b>至少两位</b>评审看过（有特邀评审参与第一轮投票时，为<b>至少三位</b>），且<b>看过该片的评审超过半数</b>标示“应该入围”，方得入围；标示“没看过”者不计入。</div></div><div class="pg-art"><div class="pg-an">第三条</div><div class="pg-at">符合入围条件的作品多于五部时，以“应该入围”票数最高的五部入围；第五名同票时，由主席决定；同票作品中有主席提名者，由顾问决定。</div></div><div class="pg-art"><div class="pg-an">第四条</div><div class="pg-at">没有任何作品符合入围条件的奖项，从缺。</div></div><h3 class="pg-ch">第二章　第二轮：决定得奖作品</h3><div class="pg-art"><div class="pg-an">第五条</div><div class="pg-at">评审可将未看过的入围作品标示为“没看过”，只就看过的作品排名。入围三至五部的奖项，评审于看过的作品中排出最多三名，第一名三分、第二名二分、第三名一分；入围两部者，第一名二分、第二名一分；入围一部者，评审投“同意”“不同意”或“没看过”，投“同意”或“不同意”者超过半数同意方得奖；无入围作品者，从缺。全部未看过者，该奖项视为弃权。</div></div><div class="pg-art"><div class="pg-an">第六条</div><div class="pg-at">评审须为第一名作品写下一两句理由；入围一部的奖项，投“不同意”者须写下理由。</div></div><div class="pg-art"><div class="pg-an">第七条</div><div class="pg-at">总分最高的作品得奖。同分时，以获第一名票数较多者得奖；仍相同时，由主席决定；同分作品中有主席提名者，由顾问决定。</div></div><h3 class="pg-ch">第三章　通则</h3><div class="pg-art"><div class="pg-an">第八条</div><div class="pg-at">截止前，评审可随时修改自己的投票；投票期间，每位评审只看得到自己的选票。截止之后，投票即告封存，不得再作任何更改。</div></div><div class="pg-art"><div class="pg-an">第九条</div><div class="pg-at">截止后，投票结果及每位评审的选票与理由，于本评审专页公开。官方网站仅公布结果及整理后的得奖理由，不公开评审姓名。</div></div><div class="pg-art"><div class="pg-an">第十条</div><div class="pg-at">观察员不参与投票。评审（包括本届特邀的外部评审）须于本页登记，并签署下列誓约，方可投票。</div></div><div class="pg-art"><div class="pg-an">第十一条</div><div class="pg-at">本规章之解释有疑义时，由主席依实施纲领与评审与提名指引决定。</div></div>`, `<p class="pg-dates">Round 1　${a} – ${b}<br>Round 2　${c} – ${d} (Japan time)</p><p class="pg-pre">So that the selection of the 2nd Cultural Film Awards is fair, transparent and stands the test of time, every juror votes under these rules.</p><h3 class="pg-ch">Chapter I — Round 1: the shortlist</h3><div class="pg-art"><div class="pg-an">Article 1</div><div class="pg-at">In each award, each juror marks every candidate as “nominate”, “seen, not this one” or “not seen”. “Nominate” may be given to up to five films; one or two is fine, and so is none. Jurors may vote for films they nominated.</div></div><div class="pg-art"><div class="pg-an">Article 2</div><div class="pg-at">A film is shortlisted when <b>at least two</b> jurors (<b>three</b> if a guest juror takes part in round 1) have seen it and <b>more than half of the jurors who saw it</b> mark it “nominate”. Jurors who mark it “not seen” are not counted.</div></div><div class="pg-art"><div class="pg-an">Article 3</div><div class="pg-at">If more than five films qualify, the five with most “nominate” votes are shortlisted. A tie at fifth place is settled by the chair; if the chair nominated one of the tied films, by an advisor.</div></div><div class="pg-art"><div class="pg-an">Article 4</div><div class="pg-at">An award in which no film qualifies is left vacant.</div></div><h3 class="pg-ch">Chapter II — Round 2: the winners</h3><div class="pg-art"><div class="pg-an">Article 5</div><div class="pg-at">Jurors may mark nominees they have not seen as “not seen” and rank only the films they saw. Where three to five films are shortlisted, jurors rank up to three of the films they saw: three points for first, two for second, one for third. With two films, two points and one. With one film, jurors vote agree, disagree or not seen, and it wins with more than half of those voting agree or disagree in favour. With none, the award is vacant. A juror who has seen none of the nominees abstains in that award.</div></div><div class="pg-art"><div class="pg-an">Article 6</div><div class="pg-at">Jurors must give a reason of a sentence or two for their first choice. Where one film is shortlisted, a juror who disagrees must give a reason.</div></div><div class="pg-art"><div class="pg-an">Article 7</div><div class="pg-at">The film with the highest total wins. If tied, the film with more first places wins; if still tied, the chair decides; if the chair nominated one of the tied films, an advisor decides.</div></div><h3 class="pg-ch">Chapter III — General provisions</h3><div class="pg-art"><div class="pg-an">Article 8</div><div class="pg-at">Until the deadline, jurors may change their votes at any time; while voting is open, each juror sees only their own ballot. At the deadline the ballots are sealed and can no longer be changed.</div></div><div class="pg-art"><div class="pg-an">Article 9</div><div class="pg-at">After the deadline, the results and every juror’s ballot and reasons are published on this jury page. The official site publishes only the results and an edited citation, without jurors’ names.</div></div><div class="pg-art"><div class="pg-an">Article 10</div><div class="pg-at">Observers do not vote. To vote, a juror (including a guest juror invited for this edition) must be registered on this page and sign the pledge below.</div></div><div class="pg-art"><div class="pg-an">Article 11</div><div class="pg-at">Where these rules are unclear, the chair decides in line with the Implementation Guidelines and the Jury Guidelines.</div></div>`),
+  rulesDoc: (a, b, c, d) => L(`<p class="pg-dates">第1回投票　${a} – ${b}　同票の処理　12/26<br>第2回投票　${c} – ${d}　同票の処理　12/30<br>（日本時間）</p><p class="pg-pre">第二回文化映像賞の選考を公正かつ透明なものとし、時を経ても揺るがない結果とするため、すべての審査員は本規程に従って投票する。</p><h3 class="pg-ch">第一章　第1回投票：ノミネート選考</h3><div class="pg-art"><div class="pg-an">第1条</div><div class="pg-at">審査員は、各部門の候補作それぞれについて「推薦」「鑑賞済・推薦せず」「未鑑賞」のいずれかを示す。「推薦」は最大五本とし、一本、二本でもよく、一本も選ばないこともできる。自らが推薦した作品にも投票できる。</div></div><div class="pg-art"><div class="pg-an">第2条</div><div class="pg-at"><b>二人以上</b>（特別審査員が第1回投票に参加した場合は<b>三人以上</b>）の審査員が鑑賞しており、かつ<b>鑑賞した審査員の過半数</b>が「推薦」とした作品をノミネート作品とする。「未鑑賞」とした者は数に含めない。<br><span class="pg-why"><b>この区別の理由</b>　ノミネートには「観た審査員の過半数」の推薦が必要なため、各審査員がその作品を観たかどうかを区別する。「鑑賞済・推薦せず」は観たうえで推薦しないという判断であり、鑑賞人数に数える。「未鑑賞」は判断を控えるものであり、数に含めない。<br><b>例</b>　ある作品に6人が投票し、2人が「推薦」、1人が「鑑賞済・推薦せず」、3人が「未鑑賞」とした場合、観た人は3人で、そのうち2人が推薦しているため（3分の2）、過半数となりノミネートされる。観ていない3人は数に含めないため、作品の不利にはならない。仮にこの3人を「推薦しない」として数えると6人中2人となり、ノミネートされない。鑑賞の機会が限られた作品が、観た人の少なさによって不利にならないための区別である。</span></div></div><div class="pg-art"><div class="pg-an">第3条</div><div class="pg-at">ノミネートの条件を満たす作品が五本を超えるときは、「推薦」の票が多い五本とする。五位が同票のときは、第1回投票締切の翌日（<b>同票の処理日</b>）に、委員長、事務局長または事務局長代行が決選投票を開始し、審査員は同票の作品のみについて改めて投票する。なお同票のときは再度の決選投票、または審査員の討議によって決める。処理日の終わりになお同票のときは、同票の作品をすべてノミネート作品とする。</div></div><div class="pg-art"><div class="pg-an">第4条</div><div class="pg-at">条件を満たす作品がない部門は、該当なしとする。</div></div><h3 class="pg-ch">第二章　第2回投票：受賞作の決定</h3><div class="pg-art"><div class="pg-an">第5条</div><div class="pg-at">審査員は、鑑賞していないノミネート作品に「未鑑賞」と示し、鑑賞した作品の中だけで順位をつけることができる。ノミネートが三本から五本の部門では、鑑賞した作品の中から最大三本に順位をつけ、一位に三点、二位に二点、三位に一点を与える。二本の部門では一位に二点、二位に一点。一本の部門では「賛成」「反対」「未鑑賞」のいずれかを投じ、賛成・反対を投じた者の過半数の賛成をもって受賞とする。ノミネートのない部門は該当なしとする。すべて未鑑賞の部門は棄権とする。</div></div><div class="pg-art"><div class="pg-an">第6条</div><div class="pg-at">審査員は、一位の作品について一、二文の理由を記さなければならない。ノミネート一本の部門で「反対」を投じる者は、理由を記さなければならない。</div></div><div class="pg-art"><div class="pg-an">第7条</div><div class="pg-at">合計点の最も高い作品を受賞作とする。同点のときは一位の数が多い作品とし、なお同じときは、第2回投票締切の翌日（<b>同票の処理日</b>）に第三条と同じ方法による決選投票で決める。なお同点のときは再度の決選投票、または審査員の討議によって決める。当日の決選投票は21時までに締め切る。21時になお決まらないときは審査員会議を開き、委員長、事務局長または事務局長代行がその経過と結論を本ページの会議記録に記して受賞作を決める（同日23時59分まで）。<b>同時受賞は設けず</b>、必ず一本を選ぶ。</div></div><h3 class="pg-ch">第三章　通則</h3><div class="pg-art"><div class="pg-an">第8条</div><div class="pg-at">審査員は、締切までいつでも自らの票を変更できる。投票期間中、各審査員は自分の票のみを見ることができる。締切をもって投票は封印され、以後いかなる変更もできない。</div></div><div class="pg-art"><div class="pg-an">第9条</div><div class="pg-at">締切後、結果ならびに各審査員の票と理由を本審査員ページで公開する。公式サイトでは結果とまとめた受賞理由のみを公表し、審査員の名前は公表しない。</div></div><div class="pg-art"><div class="pg-an">第10条</div><div class="pg-at">オブザーバーは投票しない。審査員（今回招いた特別審査員を含む）は、本ページに登録し、下記の誓約に署名したうえで投票する。</div></div><div class="pg-art"><div class="pg-an">第11条</div><div class="pg-at">本規程の解釈に疑義があるときは、委員長が実施綱領および選考指針に基づいて決める。</div></div>`, `<p class="pg-dates">第一輪投票　${a} – ${b}　同票處理日　12/26<br>第二輪投票　${c} – ${d}　同票處理日　12/30<br>（日本時間）</p><p class="pg-pre">為使第二屆文化影像獎的評選公正、透明，並經得起時間檢驗，全體評審依本規章進行投票。</p><h3 class="pg-ch">第一章　第一輪：入圍投票</h3><div class="pg-art"><div class="pg-an">第一條</div><div class="pg-at">每位評審於各獎項中，就每部候選作品標示「提名入圍」「已觀賞・不提名」或「未觀賞」。「提名入圍」最多五部，也可只選一部、兩部，或一部都不選。評審可投票給自己提名的作品。</div></div><div class="pg-art"><div class="pg-an">第二條</div><div class="pg-at">作品須有<b>至少兩位</b>評審觀賞（有特邀評審參與第一輪投票時，為<b>至少三位</b>），且<b>觀賞該片的評審超過半數</b>標示「提名入圍」，方得入圍；標示「未觀賞」者不計入。<br><span class="pg-why"><b>為何這樣區分</b>　入圍須由「觀賞過的評審超過半數」提名，因此必須分清每位評審是否看過該片。「已觀賞・不提名」表示看過並判斷不應入圍，計入觀賞人數；「未觀賞」表示未看過、不作評判，不計入。<br><b>例</b>　某部片有6位評審投票：2位「提名入圍」、1位「已觀賞・不提名」、3位「未觀賞」。看過的是3位，其中2位提名（3分之2），超過半數，因此入圍。3位未觀賞者不計入，不會拖累這部片。若把這3位也當作「不提名」，就只有6分之2，無法入圍。如此區分，是為了不讓觀賞機會較少的作品，因看過的人少而吃虧。</span></div></div><div class="pg-art"><div class="pg-an">第三條</div><div class="pg-at">符合入圍條件的作品多於五部時，以「提名入圍」票數最高的五部入圍；第五名同票時，於第一輪截止翌日的<b>同票處理日</b>，由主席、事務局長或事務局長代行啟動加投，評審僅就同票作品重新投票；仍同票者可再次加投，或由評審討論決定。同票處理日結束時仍同票者，同票作品全部入圍。</div></div><div class="pg-art"><div class="pg-an">第四條</div><div class="pg-at">沒有任何作品符合入圍條件的獎項，從缺。</div></div><h3 class="pg-ch">第二章　第二輪：決定得獎作品</h3><div class="pg-art"><div class="pg-an">第五條</div><div class="pg-at">評審可將未觀賞的入圍作品標示為「未觀賞」，僅就已觀賞的作品排名。入圍三至五部的獎項，評審於已觀賞的作品中排出最多三名，第一名三分、第二名二分、第三名一分；入圍兩部者，第一名二分、第二名一分；入圍一部者，評審投「贊成」「反對」或「未觀賞」，投「贊成」或「反對」者超過半數贊成方得獎；無入圍作品者，從缺。全部未觀賞者，該獎項視為棄權。</div></div><div class="pg-art"><div class="pg-an">第六條</div><div class="pg-at">評審須為第一名作品寫下一兩句理由；入圍一部的獎項，投「反對」者須寫下理由。</div></div><div class="pg-art"><div class="pg-an">第七條</div><div class="pg-at">總分最高的作品得獎。同分時，以獲第一名票數較多者得獎；仍相同時，於第二輪截止翌日的<b>同票處理日</b>以加投決定，方式同第三條；仍同分者可再次加投，或由評審討論決定。當日加投須於晚上九時前結束；九時後仍未有結果時，召開評審會議，由主席、事務局長或事務局長代行將會議經過與結論記入本頁的評審會議備忘錄，選出得獎作品（同日 23 時 59 分前）。本獎<b>不設並列得獎</b>，必須選出一部。</div></div><h3 class="pg-ch">第三章　通則</h3><div class="pg-art"><div class="pg-an">第八條</div><div class="pg-at">截止前，評審可隨時修改自己的投票；投票期間，每位評審只看得到自己的選票。截止之後，投票即告封存，不得再作任何更改。</div></div><div class="pg-art"><div class="pg-an">第九條</div><div class="pg-at">截止後，投票結果及每位評審的選票與理由，於本評審專頁公開。官方網站僅公布結果及整理後的得獎理由，不公開評審姓名。</div></div><div class="pg-art"><div class="pg-an">第十條</div><div class="pg-at">觀察員不參與投票。評審（包括本屆特邀的外部評審）須於本頁登記，並簽署下列誓約，方可投票。</div></div><div class="pg-art"><div class="pg-an">第十一條</div><div class="pg-at">本規章之解釋有疑義時，由主席依實施綱領與評審與提名指引決定。</div></div>`, `<p class="pg-dates">第一轮投票　${a} – ${b}　同票处理日　12/26<br>第二轮投票　${c} – ${d}　同票处理日　12/30<br>（日本时间）</p><p class="pg-pre">为使第二届文化影像奖的评选公正、透明，并经得起时间检验，全体评审依本规章进行投票。</p><h3 class="pg-ch">第一章　第一轮：入围投票</h3><div class="pg-art"><div class="pg-an">第一条</div><div class="pg-at">每位评审于各奖项中，就每部候选作品标示“提名入围”“已观赏・不提名”或“未观赏”。“提名入围”最多五部，也可只选一部、两部，或一部都不选。评审可投票给自己提名的作品。</div></div><div class="pg-art"><div class="pg-an">第二条</div><div class="pg-at">作品须有<b>至少两位</b>评审观赏（有特邀评审参与第一轮投票时，为<b>至少三位</b>），且<b>观赏该片的评审超过半数</b>标示“提名入围”，方得入围；标示“未观赏”者不计入。<br><span class="pg-why"><b>为何这样区分</b>　入围须由“观赏过的评审超过半数”提名，因此必须分清每位评审是否看过该片。“已观赏・不提名”表示看过并判断不应入围，计入观赏人数；“未观赏”表示未看过、不作评判，不计入。<br><b>例</b>　某部片有6位评审投票：2位“提名入围”、1位“已观赏・不提名”、3位“未观赏”。看过的是3位，其中2位提名（3分之2），超过半数，因此入围。3位未观赏者不计入，不会拖累这部片。若把这3位也当作“不提名”，就只有6分之2，无法入围。如此区分，是为了不让观赏机会较少的作品，因看过的人少而吃亏。</span></div></div><div class="pg-art"><div class="pg-an">第三条</div><div class="pg-at">符合入围条件的作品多于五部时，以“提名入围”票数最高的五部入围；第五名同票时，于第一轮截止翌日的<b>同票处理日</b>，由主席、事务局长或事务局长代行启动加投，评审仅就同票作品重新投票；仍同票者可再次加投，或由评审讨论决定。同票处理日结束时仍同票者，同票作品全部入围。</div></div><div class="pg-art"><div class="pg-an">第四条</div><div class="pg-at">没有任何作品符合入围条件的奖项，从缺。</div></div><h3 class="pg-ch">第二章　第二轮：决定得奖作品</h3><div class="pg-art"><div class="pg-an">第五条</div><div class="pg-at">评审可将未观赏的入围作品标示为“未观赏”，仅就已观赏的作品排名。入围三至五部的奖项，评审于已观赏的作品中排出最多三名，第一名三分、第二名二分、第三名一分；入围两部者，第一名二分、第二名一分；入围一部者，评审投“赞成”“反对”或“未观赏”，投“赞成”或“反对”者超过半数赞成方得奖；无入围作品者，从缺。全部未观赏者，该奖项视为弃权。</div></div><div class="pg-art"><div class="pg-an">第六条</div><div class="pg-at">评审须为第一名作品写下一两句理由；入围一部的奖项，投“反对”者须写下理由。</div></div><div class="pg-art"><div class="pg-an">第七条</div><div class="pg-at">总分最高的作品得奖。同分时，以获第一名票数较多者得奖；仍相同时，于第二轮截止翌日的<b>同票处理日</b>以加投决定，方式同第三条；仍同分者可再次加投，或由评审讨论决定。当日加投须于晚上九时前结束；九时后仍未有结果时，召开评审会议，由主席、事务局长或事务局长代行将会议经过与结论记入本页的评审会议备忘录，选出得奖作品（同日 23 时 59 分前）。本奖<b>不设并列得奖</b>，必须选出一部。</div></div><h3 class="pg-ch">第三章　通则</h3><div class="pg-art"><div class="pg-an">第八条</div><div class="pg-at">截止前，评审可随时修改自己的投票；投票期间，每位评审只看得到自己的选票。截止之后，投票即告封存，不得再作任何更改。</div></div><div class="pg-art"><div class="pg-an">第九条</div><div class="pg-at">截止后，投票结果及每位评审的选票与理由，于本评审专页公开。官方网站仅公布结果及整理后的得奖理由，不公开评审姓名。</div></div><div class="pg-art"><div class="pg-an">第十条</div><div class="pg-at">观察员不参与投票。评审（包括本届特邀的外部评审）须于本页登记，并签署下列誓约，方可投票。</div></div><div class="pg-art"><div class="pg-an">第十一条</div><div class="pg-at">本规章之解释有疑义时，由主席依实施纲领与评审与提名指引决定。</div></div>`, `<p class="pg-dates">Round 1　${a} – ${b}　tie day 26 Dec<br>Round 2　${c} – ${d}　tie day 30 Dec<br>(Japan time)</p><p class="pg-pre">So that the selection of the 2nd Cultural Film Awards is fair, transparent and stands the test of time, every juror votes under these rules.</p><h3 class="pg-ch">Chapter I — Round 1: the shortlist</h3><div class="pg-art"><div class="pg-an">Article 1</div><div class="pg-at">In each award, each juror marks every candidate as “nominate”, “viewed, not nominating” or “not viewed”. “Nominate” may be given to up to five films; one or two is fine, and so is none. Jurors may vote for films they nominated.</div></div><div class="pg-art"><div class="pg-an">Article 2</div><div class="pg-at">A film is shortlisted when <b>at least two</b> jurors (<b>three</b> if a guest juror takes part in round 1) have viewed it and <b>more than half of the jurors who viewed it</b> mark it “nominate”. Jurors who mark it “not viewed” are not counted.<br><span class="pg-why"><b>Why the distinction</b>　A film needs nominations from more than half of the jurors who viewed it, so the system must know whether each juror has seen it. “Viewed, not nominating” is a judgement made after seeing the film and counts among the viewers; “not viewed” makes no judgement and is not counted.<br><b>Example</b>　Six jurors vote on a film: 2 “nominate”, 1 “viewed, not nominating”, 3 “not viewed”. Three jurors viewed it and two of them nominated it (2 of 3), which is more than half, so it is shortlisted. The three who have not seen it are not counted and do not hold the film back. Counted as “not nominating”, it would have only 2 of 6 and miss out. The distinction keeps films that few jurors could see from being disadvantaged.</span></div></div><div class="pg-art"><div class="pg-an">Article 3</div><div class="pg-at">If more than five films qualify, the five with most “nominate” votes are shortlisted. A tie at fifth place is settled on the <b>tie day</b> after round 1 closes: the chair, the Head of the Secretariat or the Acting Head starts a run-off, in which jurors vote again on the tied films only; if still tied, another run-off follows, or the jury decides by discussion. If films are still tied when the day ends, all of them are shortlisted.</div></div><div class="pg-art"><div class="pg-an">Article 4</div><div class="pg-at">An award in which no film qualifies is left vacant.</div></div><h3 class="pg-ch">Chapter II — Round 2: the winners</h3><div class="pg-art"><div class="pg-an">Article 5</div><div class="pg-at">Jurors may mark nominees they have not viewed as “not viewed” and rank only the films they have viewed. Where three to five films are shortlisted, jurors rank up to three of the films they have viewed: three points for first, two for second, one for third. With two films, two points and one. With one film, jurors vote in favour, against or not viewed, and it wins with more than half of those voting in favour or against in favour. With none, the award is vacant. A juror who has viewed none of the nominees abstains in that award.</div></div><div class="pg-art"><div class="pg-an">Article 6</div><div class="pg-at">Jurors must give a reason of a sentence or two for their first choice. Where one film is shortlisted, a juror who votes against must give a reason.</div></div><div class="pg-art"><div class="pg-an">Article 7</div><div class="pg-at">The film with the highest total wins. If tied, the film with more first places wins; if still tied, a run-off is held on the <b>tie day</b> after round 2 closes, as in Article 3; if still tied, another run-off follows, or the jury decides by discussion. Run-offs that day close by 21:00. If it is still not settled at 21:00, a jury meeting is convened, and the chair, the Head or the Acting Head of the Secretariat records the meeting and its conclusion in the memo on this page, choosing the winner (by 23:59 the same day). There is <b>no joint award</b>: one film must be chosen.</div></div><h3 class="pg-ch">Chapter III — General provisions</h3><div class="pg-art"><div class="pg-an">Article 8</div><div class="pg-at">Until the deadline, jurors may change their votes at any time; while voting is open, each juror sees only their own ballot. At the deadline the ballots are sealed and can no longer be changed.</div></div><div class="pg-art"><div class="pg-an">Article 9</div><div class="pg-at">After the deadline, the results and every juror’s ballot and reasons are published on this jury page. The official site publishes only the results and an edited citation, without jurors’ names.</div></div><div class="pg-art"><div class="pg-an">Article 10</div><div class="pg-at">Observers do not vote. To vote, a juror (including a guest juror invited for this edition) must be registered on this page and sign the pledge below.</div></div><div class="pg-art"><div class="pg-an">Article 11</div><div class="pg-at">Where these rules are unclear, the chair decides in line with the Implementation Guidelines and the Jury Guidelines.</div></div>`),
   pgBack: L('審査員ページに戻る', '回到評審專頁', '回到评审专页', 'Back to the jury page'),
   pgOrg: L('第二回 文化映像賞　審査委員会', '第二屆 文化影像獎　評審委員會', '第二届 文化影像奖　评审委员会', '2nd Cultural Film Awards · Jury'),
   pgRulesH: L('審査・投票規程', '評審投票規章', '评审投票规章', 'Rules of the Jury Vote'),
@@ -657,10 +664,31 @@ const T = {
   vErr_need_pledge: L('先に誓約に署名してください。', '請先簽署誓約。', '请先签署誓约。', 'Please sign the pledge first.'),
   vErr_need_agree: L('二つのチェックを入れてください。', '請勾選兩個確認項目。', '请勾选两个确认项目。', 'Please tick both boxes.'),
   vErr_need_name: L('署名欄にお名前を書いてください。', '請在署名欄填寫姓名。', '请在署名栏填写姓名。', 'Please write your name.'),
-  vOptYes: L('推す', '應該入圍', '应该入围', 'Nominate'), vOptSeen: L('観たが推さない', '看過但不推', '看过但不推', 'Seen, not this'), vOptUnseen: L('観ていない', '沒看過', '没看过', 'Not seen'),
-  vBarNote: L(m => `数字は「推す票／観た人数」。観た人が${m}人以上で、その過半数が推した作品がノミネートされます。`, m => `數字為「應該入圍票數／看過人數」。看過的人達${m}位以上，且其中超過半數勾選，才能入圍。`, m => `数字为“应该入围票数／看过人数”。看过的人达${m}位以上，且其中超过半数勾选，才能入围。`, m => `Figures are “nominate votes / jurors who saw it”. A film needs at least ${m} jurors who saw it, and more than half of them voting to nominate.`),
-  vAllUnseen: L('すべて「観ていない」の場合、この部門は棄権になります（このまま保存できます）。', '全部標為「沒看過」時，此獎項視為棄權（可直接儲存）。', '全部标为“没看过”时，此奖项视为弃权（可直接保存）。', 'If you have seen none of them, you abstain in this award (you can save as is).'),
-  vAbstain: L('棄権（観ていない）', '棄權（沒看過）', '弃权（没看过）', 'Abstained (not seen)'),
+  vTieDay: L('同票の処理日', '同票處理日', '同票处理日', 'Tie day'), vTieDayS: L('同票の処理', '同票處理', '同票处理', 'Ties'),
+  vRoN: L(n => `第${n}回投票（決選）`, n => `第${n}次投票（加投）`, n => `第${n}次投票（加投）`, n => `Vote no. ${n} (run-off)`),
+  vStillTied: L('まだ同票', '仍然同票', '仍然同票', 'still tied'), vRoOpen: L((n, m) => `受付中・${n}/${m} 人が投票`, (n, m) => `投票中・${n}/${m} 位已投`, (n, m) => `投票中・${n}/${m} 位已投`, (n, m) => `Open · ${n}/${m} voted`),
+  vByRunoff: L('決選投票で決定しました', '已由加投決定', '已由加投决定', 'Settled by run-off'), vAllIn: L('同票のまま処理日が終わったため、同票の作品はすべてノミネートされました', '同票處理日結束仍同票，同票作品全部入圍', '同票处理日结束仍同票，同票作品全部入围', 'Still tied at the end of the day: all tied films are shortlisted'),
+  vByDiscuss: L('審査員会議で決定', '經評審會議決定', '经评审会议决定', 'Decided by the jury meeting'),
+  vRoAsk1: L('同票の作品から1本を選んでください（未鑑賞の場合は選ばずに保存＝棄権）。', '請從同票作品中選一部（未觀賞者可不選直接儲存＝棄權）。', '请从同票作品中选一部（未观赏者可不选直接保存＝弃权）。', 'Choose one of the tied films (save with none chosen to abstain if you have not viewed them).'),
+  vRoAskN: L(n => `同票の作品から${n}本まで選んでください（未鑑賞の場合は選ばずに保存＝棄権）。`, n => `請從同票作品中最多選${n}部（未觀賞者可不選直接儲存＝棄權）。`, n => `请从同票作品中最多选${n}部（未观赏者可不选直接保存＝弃权）。`, n => `Choose up to ${n} of the tied films (save with none chosen to abstain).`),
+  vRoHint: L('締切まで変更できます', '截止前可修改', '截止前可修改', 'You can change it until it closes'), vRoSave: L('この票を保存', '儲存此票', '保存此票', 'Save my vote'),
+  vMgH: L(n => `同票が未決定です（残り${n}枠）。委員長・事務局長・事務局長代行が次の手順を選べます。`, n => `同票尚未決定（剩${n}個名額）。主席、事務局長、事務局長代行可選擇下一步。`, n => `同票尚未决定（剩${n}个名额）。主席、事务局长、事务局长代行可选择下一步。`, n => `Tie not settled (${n} to choose). The chair or the Secretariat can choose the next step.`),
+  vH21: L('21:00まで', '至 21:00', '至 21:00', 'until 21:00'),
+  vH: L(n => `${n}時間`, n => `${n} 小時`, n => `${n} 小时`, n => `${n} h`), vHday: L('処理日の終わりまで', '至處理日結束', '至处理日结束', 'until the end of the day'),
+  vStart: L(n => `第${n}回投票（決選）を開始`, n => `啟動第${n}次投票（加投）`, n => `启动第${n}次投票（加投）`, n => `Start vote no. ${n} (run-off)`),
+  vDiscH: L('📝 審査員会議の記録', '📝 評審會議備忘錄', '📝 评审会议备忘录', '📝 Jury meeting memo'),
+  vDiscNote: L('審査員会議の経過と結論を記録してください（必須）。上で選んだ作品が決定となります。', '請記錄評審會議的經過與結論（必填）。上面勾選的作品即為決定結果。', '请记录评审会议的经过与结论（必填）。上面勾选的作品即为决定结果。', 'Record how the jury meeting went and what it decided (required). The film ticked above is the decision.'),
+  vDiscGo: L('会議の結論として記録', '記錄為會議結論', '记录为会议结论', 'Record as the meeting’s conclusion'),
+  vMg21: L('決選投票は21:00までに締め切ります。21:00になっても決まらない場合は審査員会議を開き、その結論をこの記録に残してください（23:59まで）。', '加投須於 21:00 前結束。21:00 後仍未有結果時，召開評審會議，並將會議結論記入本備忘錄（23:59 前）。', '加投须于 21:00 前结束。21:00 后仍未有结果时，召开评审会议，并将会议结论记入本备忘录（23:59 前）。', 'Run-offs must close by 21:00. If it is still not settled at 21:00, convene a jury meeting and record its conclusion in this memo (by 23:59).'),
+  vWaitMg: L('委員長または事務局が次の決選投票を開始するのを待っています。', '等待主席或事務局啟動下一次加投。', '等待主席或事务局启动下一次加投。', 'Waiting for the chair or the Secretariat to start the next run-off.'),
+  vWaitShort: L('この部門は第1回の同票処理中です。ノミネートが決まり次第、投票できます。', '此獎項第一輪同票處理中，入圍名單確定後即可投票。', '此奖项第一轮同票处理中，入围名单确定后即可投票。', 'This award’s round-1 tie is being settled; you can vote once the shortlist is final.'),
+  vErr_runoff_open: L('決選投票が受付中です。', '加投正在進行中。', '加投正在进行中。', 'A run-off is open.'), vErr_already: L('すでに決定しています。', '已經決定。', '已经决定。', 'Already settled.'),
+  vErr_waiting: L('ノミネート確定待ちです。', '入圍名單尚未確定。', '入围名单尚未确定。', 'The shortlist is not final yet.'),
+  vWhy1: L('「鑑賞済・推薦せず」は鑑賞人数に数え、「未鑑賞」は数に含めません。観た人の過半数が推薦すればノミネートされるため、観ていない作品は「未鑑賞」のままにしてください。', '「已觀賞・不提名」會計入觀賞人數，「未觀賞」則不計入。入圍看的是觀賞者中是否過半數提名，沒看過的作品請保留「未觀賞」。', '“已观赏・不提名”会计入观赏人数，“未观赏”则不计入。入围看的是观赏者中是否过半数提名，没看过的作品请保留“未观赏”。', '“Viewed, not nominating” counts among the viewers; “not viewed” does not. A film is shortlisted when more than half of those who viewed it nominate it, so leave films you have not seen as “not viewed”.'),
+  vOptYes: L('推薦', '提名入圍', '提名入围', 'Nominate'), vOptSeen: L('<span class="nw">鑑賞済・</span><span class="nw">推薦せず</span>', '已觀賞・不提名', '已观赏・不提名', 'Viewed, not nominating'), vOptUnseen: L('未鑑賞', '未觀賞', '未观赏', 'Not viewed'),
+  vBarNote: L(m => `数字は「推薦票／鑑賞人数」。鑑賞した審査員が${m}人以上で、その過半数が推薦した作品がノミネートされます。`, m => `數字為「提名入圍票數／觀賞人數」。觀賞人數達${m}位以上，且其中超過半數提名，方得入圍。`, m => `数字为“提名入围票数／观赏人数”。观赏人数达${m}位以上，且其中超过半数提名，方得入围。`, m => `Figures are “nominate votes / jurors who viewed it”. A film needs at least ${m} jurors who viewed it, and more than half of them voting to nominate.`),
+  vAllUnseen: L('すべて「未鑑賞」の場合、この部門は棄権になります（このまま保存できます）。', '全部標為「未觀賞」時，此獎項視為棄權（可直接儲存）。', '全部标为“未观赏”时，此奖项视为弃权（可直接保存）。', 'If you have seen none of them, you abstain in this award (you can save as is).'),
+  vAbstain: L('棄権（未鑑賞）', '棄權（未觀賞）', '弃权（未观赏）', 'Abstained (not viewed)'),
   viaGuest: L('特別審査員コード', '特邀評審通行碼', '特邀评审通行码', 'Guest code'),
   tabVote: L('🗳 投票', '🗳 投票', '🗳 投票', '🗳 Vote'),
   vRulesH: L('投票のルール', '投票規則', '投票规则', 'Voting rules'),
@@ -668,14 +696,14 @@ const T = {
     `<h4>第1回投票：ノミネート選考（${a} – ${b}）</h4><ol><li>各部門で「ノミネートにふさわしい」作品を<b>最大5本</b>選びます。1本や2本でも、0本（「この部門は推さない」）でも構いません。自分が推薦した作品にも投票できます。</li><li>その部門で投票した審査員の<b>過半数</b>に選ばれた作品がノミネートされます。</li><li>過半数を得た作品が5本を超える場合は、得票の多い5本。5位が同票のときは委員長が決めます（委員長が推薦した作品が含まれる場合は顧問が決めます）。</li><li>過半数を得た作品がない部門は「該当なし」です。</li></ol>
      <h4>第2回投票：受賞作の決定（${c} – ${d}）</h4><ol><li>ノミネート3〜5本：上位3本に順位をつけ、<b>1位3点・2位2点・3位1点</b>。2本：1位2点・2位1点。1本：「賛成／反対」で投票し、過半数の賛成で受賞。0本：該当なし。</li><li><b>1位の作品には1〜2文の理由が必須</b>です（ノミネート1本の部門では「反対」の場合に理由が必須）。</li><li>合計点が最も高い作品が受賞。同点のときは1位の数が多い作品、それでも同じなら委員長が決めます（委員長が推薦した作品が含まれる場合は顧問）。</li></ol>
      <h4>共通</h4><ol><li>締切まで何度でも変更できます。投票中は自分の票しか見えません。</li><li>締切後、結果とすべての審査員の票・理由がこのページで公開されます。公式サイトでは結果と、まとめた受賞理由のみを公表し、審査員の名前は出しません。</li><li>オブザーバーは投票しません。投票するには、このページに登録していることが必要です。</li></ol>`,
-    `<h4>第一輪：入圍投票（${a} – ${b}）</h4><ol><li>每個獎項<b>最多勾選5部</b>「應該入圍」的作品，也可以只勾1、2部，或不勾（表示該獎項沒有值得入圍的作品）。可以投給自己提名的作品。</li><li>得到該獎項投票評審<b>超過半數</b>勾選的作品才能入圍。</li><li>超過半數的作品多於5部時，取票數最高的5部；第5名同票由主席決定（同票作品中有主席提名的，由顧問決定）。</li><li>沒有作品超過半數的獎項，從缺。</li></ol>
-     <h4>第二輪：決定得獎作品（${c} – ${d}）</h4><ol><li>入圍3–5部：排出前三名，<b>第1名3分、第2名2分、第3名1分</b>。入圍2部：2分、1分。入圍1部：投「同意／不同意」，超過半數同意才得獎。入圍0部：從缺。</li><li><b>第1名必須寫一兩句理由</b>（入圍1部的獎項，投「不同意」時必須寫理由）。</li><li>總分最高者得獎。同分時比第1名票數，仍同分由主席決定（同分作品中有主席提名的，由顧問決定）。</li></ol>
+    `<h4>第一輪：入圍投票（${a} – ${b}）</h4><ol><li>每個獎項<b>最多勾選5部</b>「提名入圍」的作品，也可以只勾1、2部，或不勾（表示該獎項沒有值得入圍的作品）。可以投給自己提名的作品。</li><li>得到該獎項投票評審<b>超過半數</b>勾選的作品才能入圍。</li><li>超過半數的作品多於5部時，取票數最高的5部；第5名同票由主席決定（同票作品中有主席提名的，由顧問決定）。</li><li>沒有作品超過半數的獎項，從缺。</li></ol>
+     <h4>第二輪：決定得獎作品（${c} – ${d}）</h4><ol><li>入圍3–5部：排出前三名，<b>第1名3分、第2名2分、第3名1分</b>。入圍2部：2分、1分。入圍1部：投「贊成／反對」，超過半數贊成方得獎。入圍0部：從缺。</li><li><b>第1名必須寫一兩句理由</b>（入圍1部的獎項，投「反對」時必須寫理由）。</li><li>總分最高者得獎。同分時比第1名票數，仍同分由主席決定（同分作品中有主席提名的，由顧問決定）。</li></ol>
      <h4>共通</h4><ol><li>截止前可隨時修改。投票期間只看得到自己的選票。</li><li>截止後，結果與每位評審的投票、理由會在本頁公開。官網只公布結果與整理後的得獎理由，不顯示評審姓名。</li><li>觀察員不投票。必須在本頁登記才能投票。</li></ol>`,
-    `<h4>第一轮：入围投票（${a} – ${b}）</h4><ol><li>每个奖项<b>最多勾选5部</b>“应该入围”的作品，也可以只勾1、2部，或不勾（表示该奖项没有值得入围的作品）。可以投给自己提名的作品。</li><li>得到该奖项投票评审<b>超过半数</b>勾选的作品才能入围。</li><li>超过半数的作品多于5部时，取票数最高的5部；第5名同票由主席决定（同票作品中有主席提名的，由顾问决定）。</li><li>没有作品超过半数的奖项，从缺。</li></ol>
-     <h4>第二轮：决定得奖作品（${c} – ${d}）</h4><ol><li>入围3–5部：排出前三名，<b>第1名3分、第2名2分、第3名1分</b>。入围2部：2分、1分。入围1部：投“同意／不同意”，超过半数同意才得奖。入围0部：从缺。</li><li><b>第1名必须写一两句理由</b>（入围1部的奖项，投“不同意”时必须写理由）。</li><li>总分最高者得奖。同分时比第1名票数，仍同分由主席决定（同分作品中有主席提名的，由顾问决定）。</li></ol>
+    `<h4>第一轮：入围投票（${a} – ${b}）</h4><ol><li>每个奖项<b>最多勾选5部</b>“提名入围”的作品，也可以只勾1、2部，或不勾（表示该奖项没有值得入围的作品）。可以投给自己提名的作品。</li><li>得到该奖项投票评审<b>超过半数</b>勾选的作品才能入围。</li><li>超过半数的作品多于5部时，取票数最高的5部；第5名同票由主席决定（同票作品中有主席提名的，由顾问决定）。</li><li>没有作品超过半数的奖项，从缺。</li></ol>
+     <h4>第二轮：决定得奖作品（${c} – ${d}）</h4><ol><li>入围3–5部：排出前三名，<b>第1名3分、第2名2分、第3名1分</b>。入围2部：2分、1分。入围1部：投“赞成／反对”，超过半数赞成方得奖。入围0部：从缺。</li><li><b>第1名必须写一两句理由</b>（入围1部的奖项，投“反对”时必须写理由）。</li><li>总分最高者得奖。同分时比第1名票数，仍同分由主席决定（同分作品中有主席提名的，由顾问决定）。</li></ol>
      <h4>共通</h4><ol><li>截止前可随时修改。投票期间只看得到自己的选票。</li><li>截止后，结果与每位评审的投票、理由会在本页公开。官网只公布结果与整理后的得奖理由，不显示评审姓名。</li><li>观察员不投票。必须在本页登记才能投票。</li></ol>`,
     `<h4>Round 1: shortlist (${a} – ${b})</h4><ol><li>In each award, tick <b>up to 5</b> films that deserve a nomination. One or two is fine, and so is none (“nothing in this award”). You may vote for films you nominated.</li><li>A film is shortlisted if <b>more than half</b> of the jurors who voted in that award tick it.</li><li>If more than 5 films pass, the 5 with most votes go through; a tie at 5th is settled by the chair (by an advisor if the chair nominated one of the tied films).</li><li>If no film passes, the award is left vacant.</li></ol>
-     <h4>Round 2: winners (${c} – ${d})</h4><ol><li>3–5 nominees: rank your top 3 — <b>1st 3 points, 2nd 2, 3rd 1</b>. 2 nominees: 2 and 1 points. 1 nominee: vote agree / disagree; it wins with more than half agreeing. 0 nominees: vacant.</li><li><b>Your 1st choice needs a reason of a sentence or two</b> (with one nominee, a “disagree” needs one).</li><li>Highest total wins. If tied, most 1st places; if still tied, the chair decides (an advisor if the chair nominated one of them).</li></ol>
+     <h4>Round 2: winners (${c} – ${d})</h4><ol><li>3–5 nominees: rank your top 3 — <b>1st 3 points, 2nd 2, 3rd 1</b>. 2 nominees: 2 and 1 points. 1 nominee: vote in favour / against; it wins with more than half in favour. 0 nominees: vacant.</li><li><b>Your 1st choice needs a reason of a sentence or two</b> (with one nominee, a vote against needs one).</li><li>Highest total wins. If tied, most 1st places; if still tied, the chair decides (an advisor if the chair nominated one of them).</li></ol>
      <h4>Both rounds</h4><ol><li>You can change your vote until the deadline. While voting is open you see only your own ballot.</li><li>After the deadline, the results and every juror’s ballot and reasons are shown on this page. The official site shows only the results and an edited citation, without jurors’ names.</li><li>Observers do not vote. You must be registered on this page to vote.</li></ol>`),
   vR1s: L('第1回投票', '第一輪投票', '第一轮投票', 'Round 1'), vR2s: L('第2回投票', '第二輪投票', '第二轮投票', 'Round 2'),
   vR1: L('第1回投票：ノミネート選考', '第一輪：入圍投票', '第一轮：入围投票', 'Round 1: shortlist'),
@@ -694,25 +722,25 @@ const T = {
   vUnsaved: L('未保存の変更があります', '有尚未儲存的變更', '有尚未保存的变更', 'Unsaved changes'), vNotYet: L('未投票', '尚未投票', '尚未投票', 'Not voted'),
   vNeed: L((n, m) => `投票 ${n} 人・過半数 ${m} 票`, (n, m) => `投票 ${n} 位・過半數 ${m} 票`, (n, m) => `投票 ${n} 位・过半数 ${m} 票`, (n, m) => `${n} voted · majority ${m}`),
   vShort: L('ノミネート', '入圍', '入围', 'Shortlist'), vVacant: L('該当なし', '從缺', '从缺', 'Vacant'), vNoVoters: L('投票がなかったため該当なし', '無人投票，從缺', '无人投票，从缺', 'No votes — vacant'),
-  vTie1: L(n => `5位が同票：残り ${n} 枠を決定します`, n => `第5名同票：決定剩下 ${n} 個名額`, n => `第5名同票：决定剩下 ${n} 个名额`, n => `Tie at 5th: choose ${n} more`),
-  vTie2: L('最高点が同点（1位の数も同じ）', '最高分同分（第1名票數也相同）', '最高分同分（第1名票数也相同）', 'Tie for first (same number of 1st places)'),
-  vTieWait: L('同点のため決定待ち', '同分，等待決定', '同分，等待决定', 'Tied — awaiting decision'),
+  vTie1: L(n => `5位が同票（残り${n}枠）`, n => `第5名同票（剩${n}個名額）`, n => `第5名同票（剩${n}个名额）`, n => `Tie at 5th (${n} to choose)`),
+  vTie2: L('最高点が同点', '最高分同分', '最高分同分', 'Tie for first'),
+  vTieWait: L('同点のため決選投票または審査員会議で決定します', '同分，以加投或評審會議決定', '同分，以加投或评审会议决定', 'Tied — to be settled by run-off or a jury meeting'),
   vDecide: L('この内容で決定', '以此決定', '以此决定', 'Decide'),
   vBallots: L(n => `全員の票（${n}）`, n => `所有人的投票（${n}）`, n => `所有人的投票（${n}）`, n => `All ballots (${n})`),
   vNominees: L(n => `ノミネート ${n} 本`, n => `入圍 ${n} 部`, n => `入围 ${n} 部`, n => `${n} nominees`),
   vRank: L((r, p) => `${r}位（${p}点）`, (r, p) => `第${r}名（${p}分）`, (r, p) => `第${r}名（${p}分）`, (r, p) => `${r}${['st', 'nd', 'rd'][r - 1]} (${p} pts)`),
   vReason1: L('1位の理由（必須・1〜2文）', '第1名的理由（必填・一兩句）', '第1名的理由（必填・一两句）', 'Reason for your 1st choice (required, a sentence or two)'),
-  vReasonNo: L('理由（「反対」の場合は必須）', '理由（投「不同意」時必填）', '理由（投“不同意”时必填）', 'Reason (required if you disagree)'),
-  vAgree: L('賛成（受賞）', '同意（得獎）', '同意（得奖）', 'Agree (wins)'), vDisagree: L('反対（該当なし）', '不同意（從缺）', '不同意（从缺）', 'Disagree (vacant)'),
+  vReasonNo: L('理由（「反対」の場合は必須）', '理由（投「反對」時必填）', '理由（投“反对”时必填）', 'Reason (required if you vote against)'),
+  vAgree: L('賛成（受賞）', '贊成（得獎）', '赞成（得奖）', 'In favour (wins)'), vDisagree: L('反対（該当なし）', '反對（從缺）', '反对（从缺）', 'Against (vacant)'),
   vVoters: L(n => `投票 ${n} 人`, n => `投票 ${n} 位`, n => `投票 ${n} 位`, n => `${n} voted`), vPts: L('点', '分', '分', ' pts'),
-  vYN: L((y, n, m) => `賛成 ${y}・反対 ${n}（受賞には ${m} 票必要）`, (y, n, m) => `同意 ${y}・不同意 ${n}（得獎需 ${m} 票）`, (y, n, m) => `同意 ${y}・不同意 ${n}（得奖需 ${m} 票）`, (y, n, m) => `Agree ${y} · disagree ${n} (needs ${m})`),
+  vYN: L((y, n, m) => `賛成 ${y}・反対 ${n}（受賞には ${m} 票必要）`, (y, n, m) => `贊成 ${y}・反對 ${n}（得獎需 ${m} 票）`, (y, n, m) => `赞成 ${y}・反对 ${n}（得奖需 ${m} 票）`, (y, n, m) => `In favour ${y} · against ${n} (needs ${m})`),
   vObserver: L('オブザーバーは投票しません。結果は締切後にここで見られます。', '觀察員不投票，截止後可在此查看結果。', '观察员不投票，截止后可在此查看结果。', 'Observers do not vote; results appear here after the deadline.'),
   vNotJuror: L('投票するには審査員として登録してください。', '請先登記為評審才能投票。', '请先登记为评审才能投票。', 'Register as a juror to vote.'),
   vLoadErr: L('投票情報を読み込めませんでした。', '無法載入投票資料。', '无法加载投票资料。', 'Could not load the vote.'),
   vDone: L('保存しました', '已儲存', '已保存', 'Saved'),
   vErr_closed: L('投票期間外です。', '不在投票期間內。', '不在投票期间内。', 'Voting is not open.'), vErr_too_many: L('最大5本までです。', '最多只能選5部。', '最多只能选5部。', 'Up to 5 films.'),
   vErr_need_reason: L('理由を書いてください。', '請填寫理由。', '请填写理由。', 'Please write a reason.'), vErr_bad_ranks: L('すべての順位に別々の作品を選んでください。', '請為每個名次選擇不同的作品。', '请为每个名次选择不同的作品。', 'Choose a different film for each rank.'),
-  vErr_need_yn: L('賛成か反対を選んでください。', '請選擇同意或不同意。', '请选择同意或不同意。', 'Choose agree or disagree.'), vErr_need_note: L('理由を書いてください。', '請填寫理由。', '请填写理由。', 'Please write a reason.'),
+  vErr_need_yn: L('賛成か反対を選んでください。', '請選擇贊成或反對。', '请选择赞成或反对。', 'Choose in favour or against.'), vErr_need_note: L('理由を書いてください。', '請填寫理由。', '请填写理由。', 'Please write a reason.'),
   vErr_bad_pick: L('選ぶ本数が違います。', '選擇的數量不對。', '选择的数量不对。', 'Wrong number of films chosen.'), vErr_is_observer: L('オブザーバーは投票できません。', '觀察員不能投票。', '观察员不能投票。', 'Observers cannot vote.'),
   vErr_not_allowed: L('この決定はできません。', '你不能做此決定。', '你不能做此决定。', 'You cannot decide this.'), vErrX: L('保存できませんでした。', '無法儲存。', '无法保存。', 'Could not save.'),
   recTools: L('書き出し', '匯出', '导出', 'Export'),
@@ -902,6 +930,7 @@ const T = {
   ntConfirm: L('公開日の確認', '核對上映日期', '核对上映日期', 'Check the release date'),
   ntVote: L('投票', '投票', '投票', 'Vote'),
   ntDecide: L('決定', '做決定', '做决定', 'Decide'),
+  ntGoVote: L('投票ページを開く', '前往投票頁', '前往投票页', 'Open the vote'),
   ntGo: L('資格確認を開く', '前往資格確認', '前往资格确认', 'Open eligibility'),
   ntLater: L('あとで', '稍後', '稍后', 'Later'),
   ntBell: L('お知らせ', '通知', '通知', 'Notifications'),
@@ -1338,8 +1367,8 @@ function renderPage() {
       ${pledgeBox(v)}</div>`;
     if (!(v.pledge && v.pledge.signed)) setTimeout(watchReading, 50);
   } else {
-    const ph = { before: t('vBefore'), open: t('vOpen'), deciding: t('vDeciding'), closed: t('vClosed') };
-    const step = (n, rr) => `<div class="pg-step ${rr.phase === 'open' ? 'now' : ''}"><div class="pg-sl">${t('vR' + n + 's')}</div><div class="pg-sv"><b>${ph[rr.phase]}</b><span>${esc(jst(rr.start))} – ${esc(jst(rr.end))}</span></div></div>`;
+    const ph = { before: t('vBefore'), open: t('vOpen'), tie: t('vTieDay'), closed: t('vClosed') };
+    const step = (n, rr) => `<div class="pg-step ${rr.phase === 'open' || rr.phase === 'tie' ? 'now' : ''}"><div class="pg-sl">${t('vR' + n + 's')}</div><div class="pg-sv"><b>${ph[rr.phase]}</b><span>${esc(jst(rr.start))} – ${esc(jst(rr.end))}</span><span>${t('vTieDayS')}：${esc(jst(rr.tie).slice(0, 5))}</span></div></div>`;
     let h = `<div class="pg-paper wide">${back}${crest}<h1 class="pg-h">${t('pgVoteH')}</h1><p class="pg-sub">${t('pgVoteSub')}</p>`;
     h += `<div class="pg-steps">${step(1, v.r1)}${step(2, v.r2)}</div>`;
     if (v.sealed) h += `<div class="pg-seal">🔒 ${t('pgSealed')}</div>`;
@@ -1441,7 +1470,7 @@ function r1State(v, c) {   // { picks:[k], seen:[k] } – the draft if there is 
 }
 function r1Ballot(v) {
   const can = v.iAmVoter && v.pledge && v.pledge.signed;
-  return `<div class="v-cats">` + CATS.map((_, i) => {
+  return `<p class="v-why">${t('vWhy1')}</p><div class="v-cats">` + CATS.map((_, i) => {
     const c = i + 1, fs = v.r1.cands[c] || [], mine = v.r1.mine[c], st = r1State(v, c), dirty = !!VDRAFT['r1:' + c];
     if (!fs.length) return vcard(c, '', `<p class="fl-note">${t('vNoCands')}</p>`);
     const opt = (f, val, label) => { const on = val === 'yes' ? st.picks.includes(f.k) : val === 'seen' ? st.seen.includes(f.k) : !st.picks.includes(f.k) && !st.seen.includes(f.k);
@@ -1468,10 +1497,33 @@ function r1Result(v) {
   }).join('') + '</div>';
 }
 function tieBox(round, c, tie, label) {
-  if (tie.decided) return `<div class="v-tie done">⚖ ${label} → <b>${tie.decided.map(k => esc(vtitle(tie.films.find(f => f.k === k) || { title: k }).jp)).join('・')}</b>（${esc(tie.by || '')}：${linkify(tie.note || '')}）</div>`;
-  let h = `<div class="v-tie">⚖ ${label}<div class="el-who">${t('eWhoDecide')}: ${tie.deciderNames && tie.deciderNames.length ? tie.deciderNames.map(esc).join('・') : t('eNobody')}</div>`;
-  if (tie.iDecide) h += `<div class="v-tief" data-round="${round}" data-cat="${c}">${tie.films.map(f => `<label><input type="${round === 1 && tie.slots > 1 ? 'checkbox' : 'radio'}" name="tie${round}-${c}" value="${esc(f.k)}"> ${esc(vtitle(f).jp)}</label>`).join('')}
-    <textarea maxlength="400" placeholder="${esc(t('eNoteDecide'))}"></textarea><button type="button" class="go" data-vtie="1">${t('vDecide')}</button></div>`;
+  const v = DATA.vote, name = k => esc(vtitle(tie.films.find(f => f.k === k) || { title: k }).jp);
+  let h = `<div class="v-tie ${tie.unresolved ? '' : 'done'}"><div class="v-tie-h">⚖ ${label}：${tie.films.map(f => esc(vtitle(f).jp)).join('・')}</div>`;
+  for (const o of tie.history || []) {
+    h += `<div class="v-ro"><b>${t('vRoN', o.n)}</b>（${esc(o.by || '')}・${esc(jst(o.starts))} – ${esc(jst(o.ends))}）`;
+    if (o.done) h += `<div class="v-ro-r">${o.votes.map(x => `${name(x.k)} ${x.votes}`).join('　')}${o.stillTied ? `<span class="v-seen">（${t('vStillTied')}）</span>` : ''}</div>`;
+    else h += `<div class="v-ro-r">${t('vRoOpen', o.voted, v.voterCount)}</div>`;
+    h += '</div>';
+  }
+  if (tie.final === 'runoff') h += `<div class="v-final">✓ ${t('vByRunoff')}</div>`;
+  if (tie.final === 'all') h += `<div class="v-final">✓ ${t('vAllIn')}</div>`;
+  if (tie.discussion) h += `<div class="v-final">✓ ${t('vByDiscuss')}：<b>${tie.discussion.pick.map(name).join('・')}</b>（${esc(tie.discussion.by || '')}）<div class="v-rs">${linkify(tie.discussion.note)}</div></div>`;
+  // the open run-off: ballot for jurors
+  if (tie.open && v.iAmVoter && v.pledge && v.pledge.signed) {
+    const key = `ro:${round}:${c}`, sel = VDRAFT[key] || ((tie.open.mine || {}).picks || []), many = tie.open.slots > 1;
+    h += `<div class="v-rof" data-round="${round}" data-cat="${c}"><div class="v-ro-q">${t(many ? 'vRoAskN' : 'vRoAsk1', tie.open.slots)}</div>
+      ${tie.open.films.map(k => `<label class="v-uns"><input type="${many ? 'checkbox' : 'radio'}" name="ro${round}-${c}" data-ro="${esc(key)}" data-max="${tie.open.slots}" value="${esc(k)}" ${sel.includes(k) ? 'checked' : ''}> ${name(k)}</label>`).join('')}
+      <div class="v-act"><span class="v-st ${tie.open.mine && !VDRAFT[key] ? 'ok' : ''}">${tie.open.mine && !VDRAFT[key] ? '✓ ' + t('vSaved2') : t('vRoHint')}</span><button type="button" class="go" data-vro="1">${t('vRoSave')}</button></div></div>`;
+  }
+  // the chair / secretariat: start the next run-off, or record the discussion
+  if (tie.unresolved && !tie.open && v.iManage) {
+    const inDay = round === 1 ? v.r1.phase === 'tie' : v.r2.phase === 'tie';
+    h += `<div class="v-mg" data-round="${round}" data-cat="${c}"><div class="v-mg-h">${t('vMgH', tie.need)}${round === 2 ? '<br>' + t('vMg21') : ''}</div>`;
+    const roOk = inDay && !(round === 2 && Date.now() >= Date.parse(v.r2.runoffEnd || v.r2.tie));
+    if (roOk) h += `<div class="v-mg-row"><select class="v-hours"><option value="1">${t('vH', 1)}</option><option value="3" selected>${t('vH', 3)}</option><option value="6">${t('vH', 6)}</option><option value="12">${t('vH', 12)}</option><option value="0">${round === 2 ? t('vH21') : t('vHday')}</option></select><button type="button" class="go" data-vstart="1">${t('vStart', (tie.history.length ? tie.history[tie.history.length - 1].n : 1) + 1)}</button></div>`;
+    h += `<details class="v-disc"><summary>${t('vDiscH')}</summary>${tie.pending.map(k => `<label class="v-uns"><input type="${tie.need > 1 ? 'checkbox' : 'radio'}" name="dc${round}-${c}" value="${esc(k)}"> ${name(k)}</label>`).join('')}
+      <textarea maxlength="3000" placeholder="${esc(t('vDiscNote'))}"></textarea><button type="button" class="go" data-vdisc="1">${t('vDiscGo')}</button></details></div>`;
+  } else if (tie.unresolved && !tie.open) h += `<div class="fl-note">${t('vWaitMg')}</div>`;
   return h + '</div>';
 }
 function r2State(v, c) {
@@ -1481,7 +1533,8 @@ function r2State(v, c) {
 function r2Ballot(v) {
   const can = v.iAmVoter && v.pledge && v.pledge.signed, S = v.r2.short || {};
   return `<div class="v-cats">` + CATS.map((_, i) => {
-    const c = i + 1, fs = S[c] || [], mine = v.r2.mine[c], dirty = !!VDRAFT['r2:' + c];
+    const c = i + 1, fs = (S[c] && !S[c].pending) ? S[c] : [], mine = v.r2.mine[c], dirty = !!VDRAFT['r2:' + c];
+    if (S[c] && S[c].pending) return vcard(c, '', `<p class="v-short vac">${t('vWaitShort')}</p>`);
     if (!fs.length) return vcard(c, '', `<p class="v-short vac">${t('vVacant')}</p>`);
     const dr = r2State(v, c);
     let h;
@@ -1504,7 +1557,8 @@ function r2Result(v) {
     const c = i + 1, r = res[c]; if (!r) return '';
     const name = k => esc(vtitle((S[c] || []).find(f => f.k === k) || { title: k }).jp);
     let h = '';
-    h += r.winner ? `<p class="v-win">🏆 <b>${esc(vtitle(r.winner).jp)}</b></p>` : `<p class="v-short vac">${r.tie && !r.tie.decided ? t('vTieWait') : t('vVacant')}</p>`;
+    if (r.waiting) return vcard(c, '', `<p class="v-short vac">${t('vWaitShort')}</p>`);
+    h += r.winner ? `<p class="v-win">🏆 <b>${esc(vtitle(r.winner).jp)}</b></p>` : `<p class="v-short vac">${r.tie && r.tie.unresolved ? t('vTieWait') : t('vVacant')}</p>`;
     if (r.size === 1) h += `<p class="fl-note">${t('vYN', r.yes, r.no, r.need)}</p>`;
     else if (r.films) h += `<div class="v-bars">${r.films.map(f => `<div class="v-bar ${r.winner && r.winner.k === f.k ? 'in' : ''}"><span>${esc(vtitle(f).jp)}</span><i style="width:${Math.round(f.score / Math.max(1, r.films[0].score) * 100)}%"></i><b>${f.score}${t('vPts')}</b></div>`).join('')}</div>`;
     if (r.tie) h += tieBox(2, c, r.tie, t('vTie2'));
@@ -1541,8 +1595,29 @@ document.getElementById('pg').addEventListener('input', e => {
   const cur = r2State(DATA.vote, c); cur.reason = e.target.value; VDRAFT['r2:' + c] = cur;
   const st = e.target.closest('.v-cat').querySelector('.v-st'); if (st) { st.className = 'v-st dirty'; st.textContent = t('vUnsaved'); }
 });
+document.getElementById('pg').addEventListener('change', e => {
+  const x = e.target; if (!x.dataset.ro) return;
+  const box = x.closest('.v-rof'), max = +x.dataset.max, picks = [...box.querySelectorAll('input:checked')].map(i => i.value);
+  if (picks.length > max) { x.checked = false; return; }
+  VDRAFT[x.dataset.ro] = picks;
+});
 document.getElementById('pg').addEventListener('click', async e => {
-  const b = e.target.closest('[data-vsave],[data-vtie]'); if (!b) return;
+  const b = e.target.closest('[data-vro],[data-vstart],[data-vdisc]'); if (!b) return;
+  keepY = window.scrollY;
+  try {
+    b.disabled = true;
+    if (b.dataset.vro) { const f = b.closest('.v-rof'), round = +f.dataset.round, c = +f.dataset.cat, key = `ro:${round}:${c}`;
+      await voteSend({ op: 'runoff_vote', round, cat: c, picks: VDRAFT[key] || [...f.querySelectorAll('input:checked')].map(i => i.value) }); delete VDRAFT[key]; }
+    else { const m = b.closest('.v-mg'), round = +m.dataset.round, c = +m.dataset.cat;
+      if (b.dataset.vstart) { if (!confirm(b.textContent + '?')) { b.disabled = false; return; } await voteSend({ op: 'runoff_start', round, cat: c, hours: +m.querySelector('.v-hours').value }); }
+      else { const pick = [...m.querySelectorAll('.v-disc input:checked')].map(i => i.value), note = m.querySelector('.v-disc textarea').value.trim();
+        if (!note) throw new Error('need_note'); if (!confirm(t('vDiscGo') + '?')) { b.disabled = false; return; }
+        await voteSend({ op: 'discuss', round, cat: c, pick, note }); } }
+    toast(t('vDone')); await eReload(); restoreY();
+  } catch (err) { b.disabled = false; alert(vErr(err.message)); }
+});
+document.getElementById('pg').addEventListener('click', async e => {
+  const b = e.target.closest('[data-vsave]'); if (!b) return;
   keepY = window.scrollY;
   const v = DATA.vote;
   try {
@@ -1553,10 +1628,7 @@ document.getElementById('pg').addEventListener('click', async e => {
       if (fs.length === 1) { if (!dr.yn) throw new Error('need_yn'); if (dr.yn === 'no' && !(dr.reason || '').trim()) throw new Error('need_reason'); }
       else { const n = Math.min(3, fs.length - dr.unseen.length); if (dr.ranks.filter(Boolean).length !== n) throw new Error('bad_ranks'); if (n && !(dr.reason || '').trim()) throw new Error('need_reason'); }
       await voteSend({ op: 'r2', cat: c, ranks: dr.ranks.filter(Boolean), unseen: dr.unseen, yn: dr.yn, reason: dr.reason || '' }); delete VDRAFT['r2:' + c]; }
-    else { const f = b.closest('.v-tief'), pick = [...f.querySelectorAll('input:checked')].map(x => x.value), note = f.querySelector('textarea').value.trim();
-      if (!note) throw new Error('need_note');
-      if (!confirm(t('vDecide') + '?')) { b.disabled = false; return; }
-      await voteSend({ op: 'tie', round: +f.dataset.round, cat: +f.dataset.cat, pick, note }); }
+
     toast(t('vDone')); await eReload(); restoreY();
   } catch (err) { b.disabled = false; alert(vErr(err.message)); }
 });
@@ -1564,9 +1636,11 @@ document.getElementById('pg').addEventListener('click', async e => {
 /* ---------------- notifications: what is waiting for this juror ---------------- */
 function todos() {
   const d = DATA; if (!d || !d.elig || d.locked) return [];
-  return d.elig.flatMap(r => r.status === 'confirm' && r.iCanConfirm ? [{ k: r.k + ':c', title: r.title, what: t('ntConfirm'), until: d.lock }]
+  const vv = d.vote || {}, ro = [];
+  for (const R of [vv.r1, vv.r2]) for (const [c, r] of Object.entries((R && R.result) || {})) if (r.tie && r.tie.open && !r.tie.open.mine && vv.iAmVoter) ro.push({ k: 'ro' + c + ':' + r.tie.open.n, title: catName(+c), what: t('vRoN', r.tie.open.n), until: r.tie.open.ends });
+  return ro.concat(d.elig.flatMap(r => r.status === 'confirm' && r.iCanConfirm ? [{ k: r.k + ':c', title: r.title, what: t('ntConfirm'), until: d.lock }]
     : r.status === 'voting' && r.iShouldVote ? [{ k: r.k + ':v', title: r.title, what: t('ntVote'), until: d.voteEnd }]
-    : r.status === 'voting' && r.needsDecision && r.iDecide ? [{ k: r.k + ':d', title: r.title, what: t('ntDecide'), until: d.lock }] : []);
+    : r.status === 'voting' && r.needsDecision && r.iDecide ? [{ k: r.k + ':d', title: r.title, what: t('ntDecide'), until: d.lock }] : []));
 }
 function notify(force) {
   const list = todos(), bell = document.getElementById('bell');
@@ -1577,13 +1651,14 @@ function notify(force) {
   if (!force && seen === sig) return;
   try { sessionStorage.setItem('cfa-nt', sig); } catch (e) {}
   document.getElementById('ntBody').innerHTML = `<h2>🔔 ${t('ntH')}</h2><ul class="nt-list">${list.map(x => `<li><b>${esc(x.what)}</b>「${esc(x.title)}」<small>〜 ${esc(jst(x.until))}</small></li>`).join('')}</ul>
-    <div class="row"><button type="button" class="go" data-nt="go">${t('ntGo')}</button><button type="button" class="mini" data-nt="x">${t('ntLater')}</button></div>`;
+    <div class="row"><button type="button" class="go" data-nt="${list.some(x => x.k.startsWith('ro')) ? 'vote' : 'go'}">${list.some(x => x.k.startsWith('ro')) ? t('ntGoVote') : t('ntGo')}</button><button type="button" class="mini" data-nt="x">${t('ntLater')}</button></div>`;
   document.getElementById('nt').hidden = false;
 }
 document.getElementById('bell').addEventListener('click', () => notify(true));
 document.getElementById('nt').addEventListener('click', e => {
   const a = e.target.closest('[data-nt]'); if (!a && e.target.id !== 'nt') return;
   document.getElementById('nt').hidden = true;
+  if (a && a.dataset.nt === 'vote') { location.hash = 'vote'; return; }
   if (a && a.dataset.nt === 'go') { showTab('elig'); document.getElementById('elig').scrollIntoView({ behavior: 'smooth' }); }
 });
 
