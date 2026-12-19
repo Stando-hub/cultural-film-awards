@@ -1,4 +1,4 @@
-/* Translations of jury nomination reasons (written in Japanese) for the public 2026 page. Keyed by the Japanese text. */
+/* Translations of jury nomination reasons (written in Japanese, or in Chinese with a Japanese version) for the public 2026 page. Keyed by the Japanese text. */
 window.REASON_I18N = {
 "病と偶然をめぐる対話を通じて、身体とケア、他者との関係を深く問い直し、映画と思想を高い次元で結びつけた作品である。": {
 "en": "Through a dialogue about illness and chance, the film rethinks the body, care and our relationships with others, joining cinema and thought at a high level.",
@@ -414,5 +414,71 @@ window.REASON_I18N = {
 "en": "A whistleblowing documentary that exposes, through anonymous interviews with Israeli soldiers and intelligence officers, a military system that systematically accepted civilian deaths in Gaza.",
 "zh-Hant": "透過對以色列軍士兵與情報人員的匿名訪談，揭露在加薩有系統地容許平民犧牲之軍事體制實態的內部告發紀錄片。",
 "zh-Hans": "透过对以色列军士兵与情报人员的匿名访谈，揭露在加萨有系统地容许平民牺牲之军事体制实态的内部告发纪录片。"
+},
+"唯一在電影院二刷的電影，書也讀了兩次，私人情感和社會議題，生與死，責任和意義，這幾年少有的體驗": {
+"ja": "映画館で二度観た唯一の作品で、原作も二度読んだ。個人的な感情と社会の問題、生と死、責任と意味――ここ数年でめったにない体験だった。",
+"en": "The only film I went back to see twice at the cinema, and I read the book twice as well. Personal feeling and social questions, life and death, responsibility and meaning: a rare experience in recent years.",
+"zh-Hant": "唯一在電影院二刷的電影，書也讀了兩次，私人情感和社會議題，生與死，責任和意義，這幾年少有的體驗。",
+"zh-Hans": "唯一在电影院二刷的电影，书也读了两次，私人情感和社会议题，生与死，责任和意义，这几年少有的体验。"
+},
+"126分鐘裡不溫不火、循序漸進地滲透。直到最後一幕才發現已無法自控，眼淚漬堤，那是情緒長時間被紧握後終於被釋放瞬間。這下明白導演的城府有多深。電影一步一步牢牢地掌握著觀眾情緒讓你無處可逃，你只能隨著劇情一起滲入電影裡。你時而是Agnes，時而是 William，有時又是他們的孩子，穿梭在不同的情緒之間。": {
+"ja": "126分間、熱くも冷たくもなく、少しずつ染み込んでくる。最後の場面になって、もう自分を抑えられないことに気づき、涙があふれた。長いあいだ握りしめられていた感情が、ついに解き放たれた瞬間だった。そこで監督の周到さの深さが分かる。映画は一歩一歩、観客の感情をしっかりと掴んで逃げ場を与えず、ただ物語とともに映画の中へ沈んでいくしかない。あるときはアグネスに、あるときはウィリアムに、またあるときは二人の子どもになり、さまざまな感情のあいだを行き来する。",
+"en": "For 126 minutes it never runs hot or cold, seeping in step by step. Only in the final scene did I realise I could no longer hold back, and the tears broke through: the moment when emotions held tight for so long are finally released. Then you understand how deep the director’s design runs. Step by step the film keeps a firm hold on your feelings and leaves you nowhere to hide; you can only sink into it along with the story. At times you are Agnes, at times William, sometimes their children, moving between different emotions.",
+"zh-Hant": "126分鐘裡不溫不火、循序漸進地滲透。直到最後一幕才發現已無法自控，眼淚潰堤，那是情緒長時間被緊握後終於被釋放的瞬間。這下明白導演的城府有多深。電影一步一步牢牢地掌握著觀眾情緒，讓你無處可逃，你只能隨著劇情一起滲入電影裡。你時而是Agnes，時而是William，有時又是他們的孩子，穿梭在不同的情緒之間。",
+"zh-Hans": "126分钟里不温不火、循序渐进地渗透。直到最后一幕才发现已无法自控，眼泪溃堤，那是情绪长时间被紧握后终于被释放的瞬间。这下明白导演的城府有多深。电影一步一步牢牢地掌握着观众情绪，让你无处可逃，你只能随着剧情一起渗入电影里。你时而是Agnes，时而是William，有时又是他们的孩子，穿梭在不同的情绪之间。"
+},
+"切入角度幾乎是洪常秀，局外人眼中的奧運和反奧運，但我只知道我好不容易來一趟巴黎我要have fun": {
+"ja": "切り口はほとんどホン・サンス。部外者の目に映るオリンピックと反オリンピック――でも私に分かるのは、せっかくパリまで来たのだから楽しみたい、ということだけだ。",
+"en": "The approach is almost Hong Sang-soo: the Olympics and the anti-Olympics through an outsider’s eyes. But all I know is that I finally made it to Paris, and I want to have fun.",
+"zh-Hant": "切入角度幾乎是洪常秀，局外人眼中的奧運和反奧運，但我只知道我好不容易來一趟巴黎，我要have fun。",
+"zh-Hans": "切入角度几乎是洪常秀，局外人眼中的奥运和反奥运，但我只知道我好不容易来一趟巴黎，我要have fun。"
+},
+"B級劇場感的美術很有現代性": {
+"ja": "B級映画のような劇場感のある美術に、強い現代性がある。",
+"en": "The B-movie theatricality of the production design feels strikingly modern.",
+"zh-Hant": "B級劇場感的美術很有現代性。",
+"zh-Hans": "B级剧场感的美术很有现代性。"
+},
+"每一次光線穿過木窗落在粗麻布與木紋上的時刻，美術設計本身就已經完成了最動人的宗教敘事。": {
+"ja": "光が木の窓を抜けて粗い麻布や木目に落ちるたびに、美術そのものが、最も心を打つ宗教的な物語をすでに語り終えている。",
+"en": "Every time light passes through the wooden window and falls on rough linen and wood grain, the production design itself has already told the most moving religious story.",
+"zh-Hant": "每一次光線穿過木窗落在粗麻布與木紋上的時刻，美術設計本身就已經完成了最動人的宗教敘事。",
+"zh-Hans": "每一次光线穿过木窗落在粗麻布与木纹上的时刻，美术设计本身就已经完成了最动人的宗教叙事。"
+},
+"性慾探索的部分很喜歡": {
+"ja": "性的な欲望を探っていく部分がとても好きだ。",
+"en": "I really love the way it explores sexual desire.",
+"zh-Hant": "性慾探索的部分很喜歡。",
+"zh-Hans": "性欲探索的部分很喜欢。"
+},
+"在媒體全面封鎖的極端限制下，本片將「視訊通話的像素延遲與斷訊」轉化為最迫切的戰地見證，以極致私密卻震撼人心的第一人稱視角，讓觀眾直視戰火下鮮活的生命韌性與不可挽回的歷史重量。": {
+"ja": "メディアが全面的に封鎖された極限の制約の中で、本作は「ビデオ通話の画素の遅れと途切れ」を最も切迫した戦地の証言へと変えた。きわめて私的でありながら心を揺さぶる一人称の視点によって、観客に、戦火の下で生きる人々のしなやかな強さと、取り返しのつかない歴史の重みを直視させる。",
+"en": "Under the extreme constraint of a total media blackout, the film turns the pixel lag and dropped signal of video calls into the most urgent testimony from a war zone. Through a deeply private yet overwhelming first-person view, it makes us face the living resilience of people under fire and the irreversible weight of history.",
+"zh-Hant": "在媒體全面封鎖的極端限制下，本片將「視訊通話的像素延遲與斷訊」轉化為最迫切的戰地見證，以極致私密卻震撼人心的第一人稱視角，讓觀眾直視戰火下鮮活的生命韌性與不可挽回的歷史重量。",
+"zh-Hans": "在媒体全面封锁的极端限制下，本片将“视频通话的像素延迟与断线”转化为最迫切的战地见证，以极致私密却震撼人心的第一人称视角，让观众直视战火下鲜活的生命韧性与不可挽回的历史重量。"
+},
+"當營救至親的私心與反對戰爭的信念迎面相撞，本片捕捉到了一般新聞報導無法觸及的道德困境。鏡頭緊隨一位不願讓女兒成為復仇藉口的父親，在美以兩地的政治旋渦中誠實呈現了哀傷、憤怒與家庭內部的分歧，讓這部作品超越了單純的營救紀實，成為一份極具分量的時代人性切片。": {
+"ja": "肉親を救いたいという私情と、戦争に反対する信念が正面からぶつかるとき、本作は通常の報道では届かない道徳的なジレンマを捉える。カメラは、娘を復讐の口実にさせまいとする父親に寄り添い、アメリカとイスラエルの政治の渦の中で、悲しみ、怒り、家族の中の意見の違いを誠実に映し出す。それによって本作は単なる救出の記録を超え、時代の人間性を切り取った重みのある一片となっている。",
+"en": "When the private wish to save a loved one collides head-on with a conviction against war, the film captures a moral dilemma that ordinary news reporting cannot reach. The camera stays close to a father who refuses to let his daughter become a pretext for revenge, and amid the political whirlpools of the US and Israel it honestly shows grief, anger and the divisions within a family. It goes beyond a simple rescue record to become a weighty slice of the humanity of our time.",
+"zh-Hant": "當營救至親的私心與反對戰爭的信念迎面相撞，本片捕捉到了一般新聞報導無法觸及的道德困境。鏡頭緊隨一位不願讓女兒成為復仇藉口的父親，在美以兩地的政治旋渦中誠實呈現了哀傷、憤怒與家庭內部的分歧，讓這部作品超越了單純的營救紀實，成為一份極具分量的時代人性切片。",
+"zh-Hans": "当营救至亲的私心与反对战争的信念迎面相撞，本片捕捉到了一般新闻报道无法触及的道德困境。镜头紧随一位不愿让女儿成为复仇借口的父亲，在美以两地的政治旋涡中诚实呈现了哀伤、愤怒与家庭内部的分歧，让这部作品超越了单纯的营救纪实，成为一份极具分量的时代人性切片。"
+},
+"有點糾結要不要放實驗，毫無介入的純粹孩童視角，片尾曲大愛": {
+"ja": "実験映画の部門に入れるかどうか、少し迷った。まったく介入しない、純粋な子どもの視点。エンディング曲が大好きだ。",
+"en": "I hesitated a little over whether to put it under experimental film. A pure child’s-eye view, with no intervention at all. I love the end-credits song.",
+"zh-Hant": "有點糾結要不要放實驗，毫無介入的純粹孩童視角，片尾曲大愛。",
+"zh-Hans": "有点纠结要不要放实验，毫无介入的纯粹孩童视角，片尾曲大爱。"
+},
+"這部片之所以必須提名，是因為它對當代電影評審的文化底線構成了一場終極考驗。": {
+"ja": "この作品を推薦しなければならないのは、現代の映画審査における文化的な最低線を、究極的に試すものだからだ。",
+"en": "This film must be nominated because it puts the cultural baseline of today’s film juries to the ultimate test.",
+"zh-Hant": "這部片之所以必須提名，是因為它對當代電影評審的文化底線構成了一場終極考驗。",
+"zh-Hans": "这部片之所以必须提名，是因为它对当代电影评审的文化底线构成了一场终极考验。"
+},
+"它沒有靠大場面硬撐，而是用南宋市井的煙火氣與西湖水韻，把一個老神話拍出了真正讓人留戀的人間溫度。": {
+"ja": "大がかりな見せ場に頼って押し切るのではなく、南宋の市井の暮らしの息づかいと西湖の水の風情によって、古い神話に、心から名残惜しくなるような人間のぬくもりを与えている。",
+"en": "Rather than leaning on spectacle, it uses the bustle of Southern Song street life and the soft waters of West Lake to give an old myth a human warmth you truly want to linger in.",
+"zh-Hant": "它沒有靠大場面硬撐，而是用南宋市井的煙火氣與西湖水韻，把一個老神話拍出了真正讓人留戀的人間溫度。",
+"zh-Hans": "它没有靠大场面硬撑，而是用南宋市井的烟火气与西湖水韵，把一个老神话拍出了真正让人留恋的人间温度。"
 }
 };
