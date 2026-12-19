@@ -11,15 +11,22 @@ export async function onRequestGet({ request, env, waitUntil }) {
   let row = null;
   try { row = await env.DB.prepare('SELECT json FROM pub_cache WHERE id = 1').first(); } catch (e) {}
   if (!row) return new Response(JSON.stringify(await buildPublic(env, url.origin)), { headers });
-  // a visit also restarts the look-up if something is still waiting, and repairs the list if a submission's update was missed
+  // a nomination, withdrawal or eligibility decision after the last rebuild → rebuild before answering, so the visitor sees it at once
   const cached = JSON.parse(row.json);
-  waitUntil((async () => {
-    // any submission or withdrawal after the last rebuild → rebuild now
+  let last = '';
+  try {
     const m = await env.DB.prepare('SELECT MAX(MAX(created_at), COALESCE(MAX(deleted_at), \'\')) AS t FROM entries').first();
     let e = null; try { e = await env.DB.prepare('SELECT MAX(at) AS t FROM elig_log').first(); } catch (err) {}
-    const last = [m && m.t, e && e.t].filter(Boolean).sort().pop();
-    if (last && last > (cached.updated || '')) await rebuildNow(env, url.origin);   // a nomination or an eligibility decision since the last rebuild
-    else await kick(env, url.origin, cached.items);
-  })().catch(() => {}));
+    last = [m && m.t, e && e.t].filter(Boolean).sort().pop() || '';
+  } catch (err) {}
+  if (last && last > (cached.updated || '')) {
+    try {
+      const out = await rebuildNow(env, null);
+      waitUntil(kick(env, url.origin, out.items).catch(() => {}));
+      return new Response(JSON.stringify(out), { headers: { ...headers, 'Cache-Control': 'no-store' } });
+    } catch (err) { /* fall back to the saved list; the next visit tries again */ }
+  }
+  // otherwise restart the look-up if something is still waiting
+  waitUntil(kick(env, url.origin, cached.items).catch(() => {}));
   return new Response(row.json, { headers });
 }
