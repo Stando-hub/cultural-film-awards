@@ -375,6 +375,8 @@
     #elig { overflow-wrap: anywhere; }
     #elig table { display: block; overflow-x: auto; }
   }
+  .nlink { color: #1d4a6e; text-decoration: underline; word-break: break-all; }
+  .nlink:hover { color: #7a3d1c; }
 </style>
 </head>
 <body>
@@ -712,6 +714,12 @@ const FOLD_SRC = '㑯㑔㑳㑇㑶㐹㓨刾㗲𠵾㘚㘎㜄㚯㜏㛣㜢𡞱㠏㟆
 const FOLD = new Map(); for (let i = 0, a = [...FOLD_SRC]; i < a.length; i += 2) FOLD.set(a[i], a[i + 1]);
 const fold = s => { let o = ''; for (const c of s) o += FOLD.get(c) || c; return o; };
 const norm = s => fold(String(s || '').normalize('NFKC')).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
+// web addresses in notes and reasons become links (opened in a new tab); long ones are shortened on screen
+const linkify = txt => esc(txt).replace(/https?:\/\/[^\s<>"'）」』】、。，]+/g, u => {
+  const clean = u.replace(/(&quot;|&#39;|&gt;|[.,;:!?)\]])+$/, ''), rest = u.slice(clean.length), raw = clean.replace(/&amp;/g, '&');
+  let label = raw.replace(/^https?:\/\/(www\.)?/, ''); if (label.length > 42) label = label.slice(0, 40) + '…';
+  return `<a class="nlink" href="${clean}" target="_blank" rel="noopener noreferrer">🔗 ${esc(label)}</a>${rest}`;
+});
 const cno = c => `<span class="cno c${c}">${pad(c)}</span>`;
 let DATA = null, ALL = [], TAB = 'list';
 
@@ -928,7 +936,7 @@ function render() {
       const ns = ALL.filter(n => n.cat_no === i + 1), ps = d.pending.filter(p => p.cat_no === i + 1);
       const head = `<td rowspan="${Math.max(1, ns.length + ps.length)}">${cno(i + 1)}<br>${esc(catName(i + 1))}</td>`;
       if (!ns.length && !ps.length) return `<tr>${head}<td colspan="3" class="pending">${t('noneCat')}</td></tr>`;
-      return ns.map((n, j) => `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(n.film_jp)}</div><div class="t-orig">${esc(n.film_orig)}</div></td><td>${tag(n)}</td><td class="reason">${esc(n.reason) || `<span class="pending">${t('noReason')}</span>`}</td></tr>`).join('') +
+      return ns.map((n, j) => `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(n.film_jp)}</div><div class="t-orig">${esc(n.film_orig)}</div></td><td>${tag(n)}</td><td class="reason">${linkify(n.reason) || `<span class="pending">${t('noReason')}</span>`}</td></tr>`).join('') +
         ps.map((p, j) => `<tr>${!ns.length && j === 0 ? head : ''}<td class="pending" colspan="2">${esc(p.nominator)}（${esc(p.submitted)}）</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
     }).join('') + '</tbody></table>';
 
@@ -1042,13 +1050,13 @@ function eRow(e, cls, acts, extra) {
     <div class="acts">${acts}</div>${eFormHtml(e)}</div>`;
 }
 function eWhy(r) {
-  let h = `<div class="why">${r.kind === 'date' ? `${t('eKindDate')}：<b>${esc(r.release)}</b><br>` : ''}${esc(r.note || '')}<div class="sub">${t('eBy')}: ${esc(r.proposed_name)} · ${esc(jst(r.proposed_at))}`;
+  let h = `<div class="why">${r.kind === 'date' ? `${t('eKindDate')}：<b>${esc(r.release)}</b><br>` : ''}${linkify(r.note || '')}<div class="sub">${t('eBy')}: ${esc(r.proposed_name)} · ${esc(jst(r.proposed_at))}`;
   if (r.second_name && r.status !== 'voting') h += `　${t('eDecidedBy')}: ${esc(r.second_name)}`;
   h += '</div>';
   if (r.status === 'voting') {
     const pct = Math.min(100, Math.round(r.yes / Math.max(1, r.need) * 100));
     h += `<div class="el-tally"><b>${t('eYes')} ${r.yes}</b> · ${t('eNo')} ${r.no} <span>${tt(T.eNeed(r.need, r.eligible))}</span><i><u style="width:${pct}%"></u></i></div>`;
-    h += `<div class="el-votes">${(r.votes || []).map(v => `<span class="${v.vote}">${v.vote === 'yes' ? '✓' : '✗'} ${esc(v.name)}${v.proposer ? `（${t('eProposer')}）` : ''}${v.note ? `：${esc(v.note)}` : ''}</span>`).join('')}</div>`;
+    h += `<div class="el-votes">${(r.votes || []).map(v => `<span class="${v.vote}">${v.vote === 'yes' ? '✓' : '✗'} ${esc(v.name)}${v.proposer ? `（${t('eProposer')}）` : ''}${v.note ? `：${linkify(v.note)}` : ''}</span>`).join('')}</div>`;
   }
   return h + '</div>';
 }
@@ -1092,7 +1100,7 @@ function renderElig() {
     films.map(e => `<tr data-title="${esc(e.title)}"><td><div class="t-jp">${esc(e.title)}</div><div class="t-orig">${esc(e.orig)}</div></td><td style="font-size:12px">${e.nominators.map(esc).join('<br>')}</td><td>${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}</td>
       <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${!d.iAmObserver && (!e.row || e.row.status === 'ok') ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
     `<h3 class="el-h">${t('eLog')} <span class="n">${log.length}</span></h3>` + (log.length ? `<table class="el-log"><thead><tr><th>${t('hDate')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th></th><th>${t('hComment')}</th></tr></thead><tbody>` +
-      log.map(x => `<tr><td style="white-space:nowrap">${esc(jst(x.at))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(T['eA_' + x.action] ? t('eA_' + x.action) : x.action)}</td><td class="reason">${esc(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
+      log.map(x => `<tr><td style="white-space:nowrap">${esc(jst(x.at))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(T['eA_' + x.action] ? t('eA_' + x.action) : x.action)}</td><td class="reason">${linkify(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
   if (EFORM) { const ta = box.querySelector('.el-form textarea'); if (ta) ta.focus(); }
 }
 async function eligSend(body) {
