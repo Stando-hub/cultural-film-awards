@@ -440,6 +440,105 @@
     .jt td:nth-child(5) { margin-top: 4px; }
   }
   .nf-wait { color: #8a8478; font-size: 11.5px; }
+  .tabs.n4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 700px) { .tabs.n4 { grid-template-columns: 1fr 1fr; } }
+  .v-rules { background: #fff; border: 1.5px solid var(--ink); padding: 10px 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.75; }
+  .v-rules summary { cursor: pointer; font-weight: 700; letter-spacing: 1px; }
+  .v-rules h4, .hb-card h4 { margin: 12px 0 4px; font-size: 13.5px; } .v-rules ol { margin: 0; padding-left: 20px; }
+  .v-round { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 22px 0 8px; }
+  .v-round h3 { margin: 0; font-size: 17px; letter-spacing: 1px; } .v-when { font-size: 12px; color: var(--mute); }
+  .v-ph { font-size: 11px; padding: 1px 8px; border: 1px solid #cfc7b6; } .ph-open { background: #eef6ea; border-color: #b8d4ac; color: #2f5d22; } .ph-deciding { background: #fbf1ec; border-color: #e2bfae; color: #b5562f; }
+  .v-cats { display: grid; gap: 12px; }
+  .v-cat { background: #fff; border: 1.5px solid var(--ink); padding: 12px 14px; }
+  .v-ch { font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; } .v-ch small { font-weight: 400; font-size: 11.5px; color: var(--mute); margin-left: auto; }
+  .v-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+  .v-f { display: flex; align-items: center; gap: 8px; border: 1px solid #e6e0d4; padding: 6px 8px; cursor: pointer; background: #fff; font-size: 13px; }
+  label.v-f.on { border-color: var(--ink); background: #f4f1ea; } .v-f input { flex: none; }
+  .v-p { width: 30px; height: 44px; object-fit: cover; flex: none; background: #ebe6dc; } .v-p.none { display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #b3ab9c; }
+  .v-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; } .v-t i { font-size: 11px; color: #8a8478; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v-act { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .v-st { font-size: 12px; color: var(--mute); } .v-st.ok { color: #2f5d22; } .v-st.dirty { color: #b5562f; }
+  .v-ranks { display: grid; gap: 6px; margin-top: 10px; } .v-ranks label { display: flex; align-items: center; gap: 10px; font-size: 13px; } .v-ranks span { width: 92px; flex: none; color: var(--mute); }
+  .v-ranks select { flex: 1; min-width: 0; padding: 6px; border: 1px solid #c9c2b4; background: #fff; font-size: 13px; }
+  .v-yn { display: flex; gap: 18px; margin-top: 10px; font-size: 13.5px; }
+  .v-reason { width: 100%; box-sizing: border-box; min-height: 58px; margin-top: 8px; border: 1px solid #c9c2b4; padding: 8px; font: inherit; font-size: 13px; }
+  .v-short { font-size: 13.5px; margin: 0 0 8px; } .v-short.vac { color: #8a8478; } .v-win { font-size: 15px; margin: 0 0 8px; }
+  .v-bars { display: grid; gap: 4px; margin-bottom: 6px; }
+  .v-bar { display: grid; grid-template-columns: minmax(0, 1fr) 30% 44px; align-items: center; gap: 8px; font-size: 12.5px; }
+  .v-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .v-bar i { height: 8px; background: #d8d1c2; display: block; } .v-bar.in i { background: #b5562f; } .v-bar.in span { font-weight: 700; } .v-bar b { text-align: right; font-variant-numeric: tabular-nums; }
+  .v-tie { border: 1px dashed #b5562f; background: #fbf6f2; padding: 8px 10px; margin: 8px 0; font-size: 13px; } .v-tie.done { border-style: solid; border-color: #d9c3a2; }
+  .v-tief { display: grid; gap: 6px; margin-top: 8px; } .v-tief textarea { min-height: 50px; border: 1px solid #c9c2b4; padding: 6px; font: inherit; font-size: 12.5px; }
+  .v-who { font-size: 12.5px; margin-top: 6px; } .v-who summary { cursor: pointer; color: var(--mute); } .v-who > div { padding: 4px 0; border-top: 1px dotted #e0d9cb; } .v-rs { color: #5a564e; margin-top: 2px; }
+  /* dedicated pages: solemn, one shape for every box */
+  body.pg-mode main > .toprow, body.pg-mode main > #h1, body.pg-mode #app > :not(#pg) { display: none !important; }
+  .pg-paper { max-width: 760px; margin: 0 auto; background: #fdfbf6; border: 1px solid #cdbf9f; outline: 1px solid #cdbf9f; outline-offset: 5px; padding: 30px 40px 36px; position: relative; }
+  .pg-paper.wide { max-width: 980px; }
+  .pg-back { position: absolute; left: 16px; top: 12px; font-size: 12px; color: #7a6448; text-decoration: none; }
+  .pg-crest { text-align: center; margin: 14px 0 6px; } .pg-crest img { height: 44px; opacity: .85; }
+  .pg-org { font-size: 11.5px; letter-spacing: 4px; color: #8a6a3e; margin-top: 6px; }
+  .pg-h { text-align: center; font-family: var(--jp); font-size: 28px; letter-spacing: 8px; margin: 10px 0 4px; font-weight: 700; color: #2b2116; }
+  .pg-h::after { content: ""; display: block; width: 64px; height: 1px; background: #a88a5a; margin: 14px auto 0; }
+  .pg-sub { text-align: center; color: #6a5a44; font-size: 13px; letter-spacing: 1px; margin: 12px 0 22px; }
+  .pg-doc { font-family: var(--jp); font-size: 14.5px; line-height: 2; color: #2b2116; }
+  .pg-dates { text-align: center; font-size: 13px; color: #6a5a44; border-top: 1px solid #e3d8c2; border-bottom: 1px solid #e3d8c2; padding: 10px 0; margin: 0 0 18px; letter-spacing: 1px; }
+  .pg-pre { text-indent: 1em; margin: 0 0 8px; }
+  .pg-ch { font-size: 15px; letter-spacing: 3px; margin: 24px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #d8cbb0; color: #4a3a26; }
+  .pg-art { display: grid; grid-template-columns: 6.5em 1fr; gap: 0 14px; padding: 6px 0; }
+  .pg-an { color: #8a6a3e; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
+  .pl-box { margin-top: 30px; border: 1.5px solid #8a6a3e; background: #fffdf8; padding: 22px 26px; }
+  .pl-box h2 { text-align: center; font-family: var(--jp); letter-spacing: 6px; font-size: 19px; margin: 0 0 12px; color: #2b2116; }
+  .pl-text { font-family: var(--jp); font-size: 14.5px; line-height: 2; text-indent: 1em; margin: 0 0 16px; color: #2b2116; }
+  .pl-ck { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 8px 0; border-top: 1px dotted #d8cbb0; cursor: pointer; } .pl-ck input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+  .pl-nm { display: grid; grid-template-columns: 9em 1fr; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px dotted #d8cbb0; font-size: 14px; }
+  .pl-nm input { border: 0; border-bottom: 1.5px solid #2b2116; background: transparent; font: inherit; font-size: 18px; font-family: var(--jp); padding: 4px 2px; min-width: 0; }
+  .pl-go { width: 100%; margin-top: 8px; padding: 12px; font-size: 15px; letter-spacing: 3px; } .pl-go:disabled { opacity: .35; cursor: not-allowed; }
+  .pl-sig { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 6px 0 12px; }
+  .pl-stamp { width: 58px; height: 58px; border: 2.5px solid #b23a2a; color: #b23a2a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; transform: rotate(-10deg); font-family: var(--jp); }
+  html[data-lang="en"] .pl-stamp, html[lang="en"] .pl-stamp { font-size: 10px; letter-spacing: 1px; }
+  .pl-name { font-family: var(--jp); font-size: 22px; border-bottom: 1.5px solid #2b2116; padding: 0 10px 2px; } .pl-at { font-size: 11.5px; color: #8a8478; margin-top: 4px; text-align: center; }
+  .pl-list { margin-top: 16px; font-size: 12.5px; color: #6a5a44; display: flex; flex-wrap: wrap; gap: 4px 12px; } .pl-list b { width: 100%; letter-spacing: 1px; color: #4a3a26; }
+  .pg-cta { text-align: center; margin: 18px 0 0; }
+  .pg-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+  .pg-step { display: grid; grid-template-columns: 7.5em 1fr; border: 1px solid #cdbf9f; background: #fff; min-height: 64px; }
+  .pg-step.now { border-color: #2b2116; box-shadow: inset 4px 0 0 #8a6a3e; }
+  .pg-sl { background: #f4eee2; padding: 10px 12px; font-size: 12.5px; letter-spacing: 1px; color: #4a3a26; display: flex; align-items: center; }
+  .pg-sv { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; font-size: 12px; color: #6a5a44; } .pg-sv b { font-size: 14px; color: #2b2116; }
+  .pg-need, .pg-signed, .pg-seal, .pg-note { border: 1px solid #cdbf9f; background: #fff; padding: 12px 16px; margin: 0 0 16px; font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .pg-need { border-color: #b5562f; background: #fbf4ef; } .pg-signed { color: #2f5d22; } .pg-seal { border-color: #2b2116; font-weight: 700; justify-content: center; }
+  .pg-rh { font-size: 17px; letter-spacing: 3px; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #d8cbb0; color: #2b2116; font-family: var(--jp); }
+  .pg-link { display: inline-block; text-decoration: none; }
+  /* award card: left column = award, right column = content; the same shape everywhere */
+  #pg .v-cats { display: grid; gap: 10px; }
+  #pg .v-cat { display: grid; grid-template-columns: 190px minmax(0, 1fr); padding: 0; border: 1px solid #cdbf9f; background: #fff; }
+  #pg .v-l { background: #f8f4ec; border-right: 1px solid #e3d8c2; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  #pg .v-no { line-height: 1; } #pg .v-nm { font-weight: 700; font-size: 14px; letter-spacing: 1px; color: #2b2116; } #pg .v-meta { font-size: 11.5px; color: #7a6a52; line-height: 1.6; margin-top: auto; } #pg .v-meta span { display: block; }
+  #pg .v-r { padding: 14px; min-width: 0; }
+  #pg .v-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  #pg .v-f { min-height: 56px; box-sizing: border-box; }
+  #pg .v-act .go { min-width: 210px; }
+  @media (max-width: 700px) {
+    #pg .v-meta span { display: inline; }
+    .pg-paper { padding: 26px 16px 24px; outline-offset: 3px; } .pg-h { font-size: 22px; letter-spacing: 4px; }
+    .pg-art { grid-template-columns: 4.6em 1fr; gap: 0 8px; } html[lang="en"] .pg-art { grid-template-columns: 1fr; }
+    .pg-steps { grid-template-columns: 1fr; } .pg-step { grid-template-columns: 7em 1fr; }
+    .pl-box { padding: 18px 14px; } .pl-nm { grid-template-columns: 1fr; gap: 4px; }
+    #pg .v-cat { grid-template-columns: 1fr; } #pg .v-l { border-right: 0; border-bottom: 1px solid #e3d8c2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; }
+    #pg .v-meta { margin: 0 0 0 auto; text-align: right; } #pg .v-meta span + span::before { content: ' · '; } #pg .v-r { padding: 10px 12px; }
+    #pg .v-list { grid-template-columns: 1fr; } #pg .v-act .go { width: 100%; min-width: 0; }
+  }
+  #pg .v-rows { display: grid; gap: 6px; }
+  #pg .v-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; border: 1px solid #e6e0d4; padding: 6px 8px; min-height: 56px; box-sizing: border-box; background: #fff; }
+  #pg .v-row.yes { border-color: #8a6a3e; background: #fbf6ec; } #pg .v-row.off { opacity: .55; }
+  .v-seg { display: inline-grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #cdbf9f; }
+  .v-o { border: 0; border-left: 1px solid #cdbf9f; background: #fff; font-size: 11.5px; padding: 6px 8px; cursor: pointer; white-space: nowrap; min-width: 84px; color: #4a3a26; }
+  .v-o:first-child { border-left: 0; } .v-o:disabled { opacity: .4; cursor: not-allowed; }
+  .v-o.on.o-yes { background: #2b2116; color: #fff; } .v-o.on.o-seen { background: #e9e0cc; } .v-o.on.o-no { background: #f1eee8; color: #8a8478; }
+  .v-uns { font-size: 12px; color: #6a5a44; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+  .v-seen { color: #8a8478; font-size: 11.5px; }
+  @media (max-width: 700px) {
+    #pg .v-row { grid-template-columns: 34px minmax(0, 1fr); } #pg .v-row .v-seg, #pg .v-row .v-uns { grid-column: 1 / -1; }
+    .v-seg { width: 100%; } .v-o { min-width: 0; padding: 8px 4px; }
+  }
 </style>
 </head>
 <body>
@@ -470,6 +569,8 @@
     <section id="votes" hidden></section>
     <section id="jurors" hidden></section>
     <section id="elig" hidden></section>
+    <section id="vote" hidden></section>
+    <section id="pg" hidden></section>
   </div>
 </main>
 <div class="hb" id="hb" hidden><div class="hb-card" role="dialog" aria-modal="true" aria-labelledby="hbH"><button type="button" class="hb-x" id="hbX" aria-label="Close">×</button><div id="hbBody"></div></div></div>
@@ -525,6 +626,90 @@ const T = {
   ogOffice: L('事務局', '事務局', '事务局', 'Secretariat'),
   
   ogNote: L('左は今回の評審会での職務（臨時）、括弧内は文化評価委員会での職位です。未登録の審査員は、登録して職務を設定すると自動的に表示されます。', '左為本屆評審會的職務（臨時），括號內為文化評價委員會的職銜。尚未登記的評審，登記並設定職務後會自動出現。', '左为本届评审会的职务（临时），括号内为文化评价委员会的职衔。尚未登记的评审，登记并设定职务后会自动出现。', 'Left: duties in this year’s jury (temporary). In brackets: the person’s title in the Cultural Evaluation Committee. Jurors appear here once they register and are given a duty.'),
+  rulesDoc: (a, b, c, d) => L(`<p class="pg-dates">第1回投票　${a} – ${b}<br>第2回投票　${c} – ${d}（日本時間）</p><p class="pg-pre">第二回文化映像賞の選考を公正かつ透明なものとし、時を経ても揺るがない結果とするため、すべての審査員は本規程に従って投票する。</p><h3 class="pg-ch">第一章　第1回投票：ノミネート選考</h3><div class="pg-art"><div class="pg-an">第1条</div><div class="pg-at">審査員は、各部門の候補作それぞれについて「推す」「観たが推さない」「観ていない」のいずれかを示す。「推す」は最大五本とし、一本、二本でもよく、一本も選ばないこともできる。自らが推薦した作品にも投票できる。</div></div><div class="pg-art"><div class="pg-an">第2条</div><div class="pg-at"><b>二人以上</b>（特別審査員が第1回投票に参加した場合は<b>三人以上</b>）の審査員が観ており、かつ<b>観た審査員の過半数</b>が「推す」とした作品をノミネート作品とする。「観ていない」とした者は数に含めない。</div></div><div class="pg-art"><div class="pg-an">第3条</div><div class="pg-at">ノミネートの条件を満たす作品が五本を超えるときは、「推す」の票が多い五本とする。五位が同票のときは委員長が決める。同票の作品に委員長が推薦した作品が含まれるときは、顧問が決める。</div></div><div class="pg-art"><div class="pg-an">第4条</div><div class="pg-at">条件を満たす作品がない部門は、該当なしとする。</div></div><h3 class="pg-ch">第二章　第2回投票：受賞作の決定</h3><div class="pg-art"><div class="pg-an">第5条</div><div class="pg-at">審査員は、観ていないノミネート作品に「観ていない」と示し、観た作品の中だけで順位をつけることができる。ノミネートが三本から五本の部門では、観た作品の中から最大三本に順位をつけ、一位に三点、二位に二点、三位に一点を与える。二本の部門では一位に二点、二位に一点。一本の部門では「賛成」「反対」「観ていない」のいずれかを投じ、賛成・反対を投じた者の過半数の賛成をもって受賞とする。ノミネートのない部門は該当なしとする。すべて観ていない部門は棄権とする。</div></div><div class="pg-art"><div class="pg-an">第6条</div><div class="pg-at">審査員は、一位の作品について一、二文の理由を記さなければならない。ノミネート一本の部門で「反対」を投じる者は、理由を記さなければならない。</div></div><div class="pg-art"><div class="pg-an">第7条</div><div class="pg-at">合計点の最も高い作品を受賞作とする。同点のときは一位の数が多い作品とし、なお同じときは委員長が決める。同点の作品に委員長が推薦した作品が含まれるときは、顧問が決める。</div></div><h3 class="pg-ch">第三章　通則</h3><div class="pg-art"><div class="pg-an">第8条</div><div class="pg-at">審査員は、締切までいつでも自らの票を変更できる。投票期間中、各審査員は自分の票のみを見ることができる。締切をもって投票は封印され、以後いかなる変更もできない。</div></div><div class="pg-art"><div class="pg-an">第9条</div><div class="pg-at">締切後、結果ならびに各審査員の票と理由を本審査員ページで公開する。公式サイトでは結果とまとめた受賞理由のみを公表し、審査員の名前は公表しない。</div></div><div class="pg-art"><div class="pg-an">第10条</div><div class="pg-at">オブザーバーは投票しない。審査員（今回招いた特別審査員を含む）は、本ページに登録し、下記の誓約に署名したうえで投票する。</div></div><div class="pg-art"><div class="pg-an">第11条</div><div class="pg-at">本規程の解釈に疑義があるときは、委員長が実施綱領および選考指針に基づいて決める。</div></div>`, `<p class="pg-dates">第一輪投票　${a} – ${b}<br>第二輪投票　${c} – ${d}（日本時間）</p><p class="pg-pre">為使第二屆文化影像獎的評選公正、透明，並經得起時間檢驗，全體評審依本規章進行投票。</p><h3 class="pg-ch">第一章　第一輪：入圍投票</h3><div class="pg-art"><div class="pg-an">第一條</div><div class="pg-at">每位評審於各獎項中，就每部候選作品標示「應該入圍」「看過但不推」或「沒看過」。「應該入圍」最多五部，也可只選一部、兩部，或一部都不選。評審可投票給自己提名的作品。</div></div><div class="pg-art"><div class="pg-an">第二條</div><div class="pg-at">作品須有<b>至少兩位</b>評審看過（有特邀評審參與第一輪投票時，為<b>至少三位</b>），且<b>看過該片的評審超過半數</b>標示「應該入圍」，方得入圍；標示「沒看過」者不計入。</div></div><div class="pg-art"><div class="pg-an">第三條</div><div class="pg-at">符合入圍條件的作品多於五部時，以「應該入圍」票數最高的五部入圍；第五名同票時，由主席決定；同票作品中有主席提名者，由顧問決定。</div></div><div class="pg-art"><div class="pg-an">第四條</div><div class="pg-at">沒有任何作品符合入圍條件的獎項，從缺。</div></div><h3 class="pg-ch">第二章　第二輪：決定得獎作品</h3><div class="pg-art"><div class="pg-an">第五條</div><div class="pg-at">評審可將未看過的入圍作品標示為「沒看過」，只就看過的作品排名。入圍三至五部的獎項，評審於看過的作品中排出最多三名，第一名三分、第二名二分、第三名一分；入圍兩部者，第一名二分、第二名一分；入圍一部者，評審投「同意」「不同意」或「沒看過」，投「同意」或「不同意」者超過半數同意方得獎；無入圍作品者，從缺。全部未看過者，該獎項視為棄權。</div></div><div class="pg-art"><div class="pg-an">第六條</div><div class="pg-at">評審須為第一名作品寫下一兩句理由；入圍一部的獎項，投「不同意」者須寫下理由。</div></div><div class="pg-art"><div class="pg-an">第七條</div><div class="pg-at">總分最高的作品得獎。同分時，以獲第一名票數較多者得獎；仍相同時，由主席決定；同分作品中有主席提名者，由顧問決定。</div></div><h3 class="pg-ch">第三章　通則</h3><div class="pg-art"><div class="pg-an">第八條</div><div class="pg-at">截止前，評審可隨時修改自己的投票；投票期間，每位評審只看得到自己的選票。截止之後，投票即告封存，不得再作任何更改。</div></div><div class="pg-art"><div class="pg-an">第九條</div><div class="pg-at">截止後，投票結果及每位評審的選票與理由，於本評審專頁公開。官方網站僅公布結果及整理後的得獎理由，不公開評審姓名。</div></div><div class="pg-art"><div class="pg-an">第十條</div><div class="pg-at">觀察員不參與投票。評審（包括本屆特邀的外部評審）須於本頁登記，並簽署下列誓約，方可投票。</div></div><div class="pg-art"><div class="pg-an">第十一條</div><div class="pg-at">本規章之解釋有疑義時，由主席依實施綱領與評審與提名指引決定。</div></div>`, `<p class="pg-dates">第一轮投票　${a} – ${b}<br>第二轮投票　${c} – ${d}（日本时间）</p><p class="pg-pre">为使第二届文化影像奖的评选公正、透明，并经得起时间检验，全体评审依本规章进行投票。</p><h3 class="pg-ch">第一章　第一轮：入围投票</h3><div class="pg-art"><div class="pg-an">第一条</div><div class="pg-at">每位评审于各奖项中，就每部候选作品标示“应该入围”“看过但不推”或“没看过”。“应该入围”最多五部，也可只选一部、两部，或一部都不选。评审可投票给自己提名的作品。</div></div><div class="pg-art"><div class="pg-an">第二条</div><div class="pg-at">作品须有<b>至少两位</b>评审看过（有特邀评审参与第一轮投票时，为<b>至少三位</b>），且<b>看过该片的评审超过半数</b>标示“应该入围”，方得入围；标示“没看过”者不计入。</div></div><div class="pg-art"><div class="pg-an">第三条</div><div class="pg-at">符合入围条件的作品多于五部时，以“应该入围”票数最高的五部入围；第五名同票时，由主席决定；同票作品中有主席提名者，由顾问决定。</div></div><div class="pg-art"><div class="pg-an">第四条</div><div class="pg-at">没有任何作品符合入围条件的奖项，从缺。</div></div><h3 class="pg-ch">第二章　第二轮：决定得奖作品</h3><div class="pg-art"><div class="pg-an">第五条</div><div class="pg-at">评审可将未看过的入围作品标示为“没看过”，只就看过的作品排名。入围三至五部的奖项，评审于看过的作品中排出最多三名，第一名三分、第二名二分、第三名一分；入围两部者，第一名二分、第二名一分；入围一部者，评审投“同意”“不同意”或“没看过”，投“同意”或“不同意”者超过半数同意方得奖；无入围作品者，从缺。全部未看过者，该奖项视为弃权。</div></div><div class="pg-art"><div class="pg-an">第六条</div><div class="pg-at">评审须为第一名作品写下一两句理由；入围一部的奖项，投“不同意”者须写下理由。</div></div><div class="pg-art"><div class="pg-an">第七条</div><div class="pg-at">总分最高的作品得奖。同分时，以获第一名票数较多者得奖；仍相同时，由主席决定；同分作品中有主席提名者，由顾问决定。</div></div><h3 class="pg-ch">第三章　通则</h3><div class="pg-art"><div class="pg-an">第八条</div><div class="pg-at">截止前，评审可随时修改自己的投票；投票期间，每位评审只看得到自己的选票。截止之后，投票即告封存，不得再作任何更改。</div></div><div class="pg-art"><div class="pg-an">第九条</div><div class="pg-at">截止后，投票结果及每位评审的选票与理由，于本评审专页公开。官方网站仅公布结果及整理后的得奖理由，不公开评审姓名。</div></div><div class="pg-art"><div class="pg-an">第十条</div><div class="pg-at">观察员不参与投票。评审（包括本届特邀的外部评审）须于本页登记，并签署下列誓约，方可投票。</div></div><div class="pg-art"><div class="pg-an">第十一条</div><div class="pg-at">本规章之解释有疑义时，由主席依实施纲领与评审与提名指引决定。</div></div>`, `<p class="pg-dates">Round 1　${a} – ${b}<br>Round 2　${c} – ${d} (Japan time)</p><p class="pg-pre">So that the selection of the 2nd Cultural Film Awards is fair, transparent and stands the test of time, every juror votes under these rules.</p><h3 class="pg-ch">Chapter I — Round 1: the shortlist</h3><div class="pg-art"><div class="pg-an">Article 1</div><div class="pg-at">In each award, each juror marks every candidate as “nominate”, “seen, not this one” or “not seen”. “Nominate” may be given to up to five films; one or two is fine, and so is none. Jurors may vote for films they nominated.</div></div><div class="pg-art"><div class="pg-an">Article 2</div><div class="pg-at">A film is shortlisted when <b>at least two</b> jurors (<b>three</b> if a guest juror takes part in round 1) have seen it and <b>more than half of the jurors who saw it</b> mark it “nominate”. Jurors who mark it “not seen” are not counted.</div></div><div class="pg-art"><div class="pg-an">Article 3</div><div class="pg-at">If more than five films qualify, the five with most “nominate” votes are shortlisted. A tie at fifth place is settled by the chair; if the chair nominated one of the tied films, by an advisor.</div></div><div class="pg-art"><div class="pg-an">Article 4</div><div class="pg-at">An award in which no film qualifies is left vacant.</div></div><h3 class="pg-ch">Chapter II — Round 2: the winners</h3><div class="pg-art"><div class="pg-an">Article 5</div><div class="pg-at">Jurors may mark nominees they have not seen as “not seen” and rank only the films they saw. Where three to five films are shortlisted, jurors rank up to three of the films they saw: three points for first, two for second, one for third. With two films, two points and one. With one film, jurors vote agree, disagree or not seen, and it wins with more than half of those voting agree or disagree in favour. With none, the award is vacant. A juror who has seen none of the nominees abstains in that award.</div></div><div class="pg-art"><div class="pg-an">Article 6</div><div class="pg-at">Jurors must give a reason of a sentence or two for their first choice. Where one film is shortlisted, a juror who disagrees must give a reason.</div></div><div class="pg-art"><div class="pg-an">Article 7</div><div class="pg-at">The film with the highest total wins. If tied, the film with more first places wins; if still tied, the chair decides; if the chair nominated one of the tied films, an advisor decides.</div></div><h3 class="pg-ch">Chapter III — General provisions</h3><div class="pg-art"><div class="pg-an">Article 8</div><div class="pg-at">Until the deadline, jurors may change their votes at any time; while voting is open, each juror sees only their own ballot. At the deadline the ballots are sealed and can no longer be changed.</div></div><div class="pg-art"><div class="pg-an">Article 9</div><div class="pg-at">After the deadline, the results and every juror’s ballot and reasons are published on this jury page. The official site publishes only the results and an edited citation, without jurors’ names.</div></div><div class="pg-art"><div class="pg-an">Article 10</div><div class="pg-at">Observers do not vote. To vote, a juror (including a guest juror invited for this edition) must be registered on this page and sign the pledge below.</div></div><div class="pg-art"><div class="pg-an">Article 11</div><div class="pg-at">Where these rules are unclear, the chair decides in line with the Implementation Guidelines and the Jury Guidelines.</div></div>`),
+  pgBack: L('審査員ページに戻る', '回到評審專頁', '回到评审专页', 'Back to the jury page'),
+  pgOrg: L('第二回 文化映像賞　審査委員会', '第二屆 文化影像獎　評審委員會', '第二届 文化影像奖　评审委员会', '2nd Cultural Film Awards · Jury'),
+  pgRulesH: L('審査・投票規程', '評審投票規章', '评审投票规章', 'Rules of the Jury Vote'),
+  pgRulesSub: L('すべての審査員は、投票の前に本規程を熟読し、誓約に署名してください。', '每位評審在投票之前，請細讀本規章，並簽署誓約。', '每位评审在投票之前，请细读本规章，并签署誓约。', 'Every juror must read these rules carefully and sign the pledge before voting.'),
+  pgRulesOpen: L('審査・投票規程を読む', '閱讀評審投票規章', '阅读评审投票规章', 'Read the rules'),
+  pgRulesAgain: L('規程を読み返す', '再讀規章', '再读规章', 'Read the rules again'),
+  pgVoteH: L('投票', '投票', '投票', 'The Vote'),
+  pgVoteSub: L('一票一票が、この賞の重みになります。', '每一票，都是這個獎的分量。', '每一票，都是这个奖的分量。', 'Every vote gives this award its weight.'),
+  pgNeedPledge: L('投票する前に、審査・投票規程を読み、誓約に署名してください。', '投票之前，請先閱讀評審投票規章並簽署誓約。', '投票之前，请先阅读评审投票规章并签署誓约。', 'Before voting, read the rules and sign the pledge.'),
+  pgSignedAs: L((n, a) => `${n} として誓約に署名済み（${a}）`, (n, a) => `已以「${n}」簽署誓約（${a}）`, (n, a) => `已以“${n}”签署誓约（${a}）`, (n, a) => `Pledge signed as ${n} (${a})`),
+  pgSealed: L('投票は締め切られ、封印されました。以後の変更はできません。', '投票已截止並封存，不得再作更改。', '投票已截止并封存，不得再作更改。', 'Voting has closed and the ballots are sealed. No further changes can be made.'),
+  pgToVote: L('投票ページへ', '前往投票', '前往投票', 'Go to the vote'),
+  plH: L('審査員の誓約', '評審誓約', '评审誓约', 'Juror’s Pledge'),
+  plText: L('私は第二回文化映像賞の審査員として、上記の規程を熟読し理解しました。すべての作品を公正、独立、誠実な姿勢で審査し、個人的な利害や関係に左右されることなく、自らの票に責任を持つことを誓います。', '本人作為第二屆文化影像獎評審，已詳細閱讀並理解上述規章。本人承諾以公正、獨立、誠實的態度審查每一部作品，不受個人利害與關係影響，並為自己的每一票負責。', '本人作为第二届文化影像奖评审，已详细阅读并理解上述规章。本人承诺以公正、独立、诚实的态度审查每一部作品，不受个人利害与关系影响，并为自己的每一票负责。', 'As a juror of the 2nd Cultural Film Awards, I have read and understood the rules above. I pledge to judge every film fairly, independently and honestly, free from personal interest or connection, and to take responsibility for every vote I cast.'),
+  plRead: L('上記の規程をすべて読み、理解しました。', '我已詳細閱讀並理解上述規章。', '我已详细阅读并理解上述规章。', 'I have read and understood all of the rules above.'),
+  plAgree: L('上記の誓約に従い、公正に審査します。', '我願遵守上述誓約，公正地進行評審。', '我愿遵守上述誓约，公正地进行评审。', 'I will keep this pledge and judge fairly.'),
+  plSign: L('署名（お名前）', '署名（姓名）', '署名（姓名）', 'Signature (your name)'),
+  plGo: L('誓約に署名する', '簽署誓約', '签署誓约', 'Sign the pledge'),
+  plConfirm: L(n => `「${n}」として誓約に署名します。署名は取り消せません。よろしいですか？`, n => `將以「${n}」簽署誓約，簽署後不能撤回。確定嗎？`, n => `将以“${n}”签署誓约，签署后不能撤回。确定吗？`, n => `Sign the pledge as “${n}”? A signature cannot be withdrawn.`),
+  plDone: L('署名しました', '已簽署', '已签署', 'Signed'),
+  plStamp: L('誓', '誓', '誓', 'SIGNED'),
+  plList: L((n, m) => `署名済みの審査員　${n} / ${m}`, (n, m) => `已簽署的評審　${n} / ${m}`, (n, m) => `已签署的评审　${n} / ${m}`, (n, m) => `Jurors who have signed　${n} / ${m}`),
+  vErr_need_pledge: L('先に誓約に署名してください。', '請先簽署誓約。', '请先签署誓约。', 'Please sign the pledge first.'),
+  vErr_need_agree: L('二つのチェックを入れてください。', '請勾選兩個確認項目。', '请勾选两个确认项目。', 'Please tick both boxes.'),
+  vErr_need_name: L('署名欄にお名前を書いてください。', '請在署名欄填寫姓名。', '请在署名栏填写姓名。', 'Please write your name.'),
+  vOptYes: L('推す', '應該入圍', '应该入围', 'Nominate'), vOptSeen: L('観たが推さない', '看過但不推', '看过但不推', 'Seen, not this'), vOptUnseen: L('観ていない', '沒看過', '没看过', 'Not seen'),
+  vBarNote: L(m => `数字は「推す票／観た人数」。観た人が${m}人以上で、その過半数が推した作品がノミネートされます。`, m => `數字為「應該入圍票數／看過人數」。看過的人達${m}位以上，且其中超過半數勾選，才能入圍。`, m => `数字为“应该入围票数／看过人数”。看过的人达${m}位以上，且其中超过半数勾选，才能入围。`, m => `Figures are “nominate votes / jurors who saw it”. A film needs at least ${m} jurors who saw it, and more than half of them voting to nominate.`),
+  vAllUnseen: L('すべて「観ていない」の場合、この部門は棄権になります（このまま保存できます）。', '全部標為「沒看過」時，此獎項視為棄權（可直接儲存）。', '全部标为“没看过”时，此奖项视为弃权（可直接保存）。', 'If you have seen none of them, you abstain in this award (you can save as is).'),
+  vAbstain: L('棄権（観ていない）', '棄權（沒看過）', '弃权（没看过）', 'Abstained (not seen)'),
+  viaGuest: L('特別審査員コード', '特邀評審通行碼', '特邀评审通行码', 'Guest code'),
+  tabVote: L('🗳 投票', '🗳 投票', '🗳 投票', '🗳 Vote'),
+  vRulesH: L('投票のルール', '投票規則', '投票规则', 'Voting rules'),
+  vRules: (a, b, c, d) => L(
+    `<h4>第1回投票：ノミネート選考（${a} – ${b}）</h4><ol><li>各部門で「ノミネートにふさわしい」作品を<b>最大5本</b>選びます。1本や2本でも、0本（「この部門は推さない」）でも構いません。自分が推薦した作品にも投票できます。</li><li>その部門で投票した審査員の<b>過半数</b>に選ばれた作品がノミネートされます。</li><li>過半数を得た作品が5本を超える場合は、得票の多い5本。5位が同票のときは委員長が決めます（委員長が推薦した作品が含まれる場合は顧問が決めます）。</li><li>過半数を得た作品がない部門は「該当なし」です。</li></ol>
+     <h4>第2回投票：受賞作の決定（${c} – ${d}）</h4><ol><li>ノミネート3〜5本：上位3本に順位をつけ、<b>1位3点・2位2点・3位1点</b>。2本：1位2点・2位1点。1本：「賛成／反対」で投票し、過半数の賛成で受賞。0本：該当なし。</li><li><b>1位の作品には1〜2文の理由が必須</b>です（ノミネート1本の部門では「反対」の場合に理由が必須）。</li><li>合計点が最も高い作品が受賞。同点のときは1位の数が多い作品、それでも同じなら委員長が決めます（委員長が推薦した作品が含まれる場合は顧問）。</li></ol>
+     <h4>共通</h4><ol><li>締切まで何度でも変更できます。投票中は自分の票しか見えません。</li><li>締切後、結果とすべての審査員の票・理由がこのページで公開されます。公式サイトでは結果と、まとめた受賞理由のみを公表し、審査員の名前は出しません。</li><li>オブザーバーは投票しません。投票するには、このページに登録していることが必要です。</li></ol>`,
+    `<h4>第一輪：入圍投票（${a} – ${b}）</h4><ol><li>每個獎項<b>最多勾選5部</b>「應該入圍」的作品，也可以只勾1、2部，或不勾（表示該獎項沒有值得入圍的作品）。可以投給自己提名的作品。</li><li>得到該獎項投票評審<b>超過半數</b>勾選的作品才能入圍。</li><li>超過半數的作品多於5部時，取票數最高的5部；第5名同票由主席決定（同票作品中有主席提名的，由顧問決定）。</li><li>沒有作品超過半數的獎項，從缺。</li></ol>
+     <h4>第二輪：決定得獎作品（${c} – ${d}）</h4><ol><li>入圍3–5部：排出前三名，<b>第1名3分、第2名2分、第3名1分</b>。入圍2部：2分、1分。入圍1部：投「同意／不同意」，超過半數同意才得獎。入圍0部：從缺。</li><li><b>第1名必須寫一兩句理由</b>（入圍1部的獎項，投「不同意」時必須寫理由）。</li><li>總分最高者得獎。同分時比第1名票數，仍同分由主席決定（同分作品中有主席提名的，由顧問決定）。</li></ol>
+     <h4>共通</h4><ol><li>截止前可隨時修改。投票期間只看得到自己的選票。</li><li>截止後，結果與每位評審的投票、理由會在本頁公開。官網只公布結果與整理後的得獎理由，不顯示評審姓名。</li><li>觀察員不投票。必須在本頁登記才能投票。</li></ol>`,
+    `<h4>第一轮：入围投票（${a} – ${b}）</h4><ol><li>每个奖项<b>最多勾选5部</b>“应该入围”的作品，也可以只勾1、2部，或不勾（表示该奖项没有值得入围的作品）。可以投给自己提名的作品。</li><li>得到该奖项投票评审<b>超过半数</b>勾选的作品才能入围。</li><li>超过半数的作品多于5部时，取票数最高的5部；第5名同票由主席决定（同票作品中有主席提名的，由顾问决定）。</li><li>没有作品超过半数的奖项，从缺。</li></ol>
+     <h4>第二轮：决定得奖作品（${c} – ${d}）</h4><ol><li>入围3–5部：排出前三名，<b>第1名3分、第2名2分、第3名1分</b>。入围2部：2分、1分。入围1部：投“同意／不同意”，超过半数同意才得奖。入围0部：从缺。</li><li><b>第1名必须写一两句理由</b>（入围1部的奖项，投“不同意”时必须写理由）。</li><li>总分最高者得奖。同分时比第1名票数，仍同分由主席决定（同分作品中有主席提名的，由顾问决定）。</li></ol>
+     <h4>共通</h4><ol><li>截止前可随时修改。投票期间只看得到自己的选票。</li><li>截止后，结果与每位评审的投票、理由会在本页公开。官网只公布结果与整理后的得奖理由，不显示评审姓名。</li><li>观察员不投票。必须在本页登记才能投票。</li></ol>`,
+    `<h4>Round 1: shortlist (${a} – ${b})</h4><ol><li>In each award, tick <b>up to 5</b> films that deserve a nomination. One or two is fine, and so is none (“nothing in this award”). You may vote for films you nominated.</li><li>A film is shortlisted if <b>more than half</b> of the jurors who voted in that award tick it.</li><li>If more than 5 films pass, the 5 with most votes go through; a tie at 5th is settled by the chair (by an advisor if the chair nominated one of the tied films).</li><li>If no film passes, the award is left vacant.</li></ol>
+     <h4>Round 2: winners (${c} – ${d})</h4><ol><li>3–5 nominees: rank your top 3 — <b>1st 3 points, 2nd 2, 3rd 1</b>. 2 nominees: 2 and 1 points. 1 nominee: vote agree / disagree; it wins with more than half agreeing. 0 nominees: vacant.</li><li><b>Your 1st choice needs a reason of a sentence or two</b> (with one nominee, a “disagree” needs one).</li><li>Highest total wins. If tied, most 1st places; if still tied, the chair decides (an advisor if the chair nominated one of them).</li></ol>
+     <h4>Both rounds</h4><ol><li>You can change your vote until the deadline. While voting is open you see only your own ballot.</li><li>After the deadline, the results and every juror’s ballot and reasons are shown on this page. The official site shows only the results and an edited citation, without jurors’ names.</li><li>Observers do not vote. You must be registered on this page to vote.</li></ol>`),
+  vR1s: L('第1回投票', '第一輪投票', '第一轮投票', 'Round 1'), vR2s: L('第2回投票', '第二輪投票', '第二轮投票', 'Round 2'),
+  vR1: L('第1回投票：ノミネート選考', '第一輪：入圍投票', '第一轮：入围投票', 'Round 1: shortlist'),
+  vR2: L('第2回投票：受賞作の決定', '第二輪：決定得獎作品', '第二轮：决定得奖作品', 'Round 2: winners'),
+  vBefore: L('開始前', '尚未開始', '尚未开始', 'Not yet open'), vOpen: L('投票受付中', '投票中', '投票中', 'Open'), vDeciding: L('締切・同票の決定中', '已截止・處理同票', '已截止・处理同票', 'Closed · settling ties'), vClosed: L('確定', '已確定', '已确定', 'Final'),
+  vSoon: L(a => `${a} に開始します。各部門の候補数：`, a => `${a} 開始。各獎項候選數：`, a => `${a} 开始。各奖项候选数：`, a => `Opens ${a}. Candidates per award:`),
+  vSoon2: L(a => `第1回の結果確定後、${a} に開始します。`, a => `第一輪結果確定後，於 ${a} 開始。`, a => `第一轮结果确定后，于 ${a} 开始。`, a => `Opens ${a}, after round 1 is final.`),
+  vCands: L(n => `候補 ${n} 本`, n => `候選 ${n} 部`, n => `候选 ${n} 部`, n => `${n} candidates`),
+  vNoCands: L('この部門には候補作がありません。', '此獎項沒有候選作品。', '此奖项没有候选作品。', 'No candidates in this award.'),
+  vPicked: L((n, m) => `${n}/${m} 本選択`, (n, m) => `已選 ${n}/${m}`, (n, m) => `已选 ${n}/${m}`, (n, m) => `${n}/${m} picked`),
+  vVoted: L((n, m) => `${n}/${m} 人が投票済み`, (n, m) => `${n}/${m} 位已投票`, (n, m) => `${n}/${m} 位已投票`, (n, m) => `${n}/${m} voted`),
+  vSave: L('この部門の票を保存', '儲存此獎項的投票', '保存此奖项的投票', 'Save this award'),
+  vSaveNone: L('この部門は推さない（0本で保存）', '此獎項不推（以0部儲存）', '此奖项不推（以0部保存）', 'Nothing here (save 0)'),
+  vSaved: L(x => `保存済み（${x}）`, x => `已儲存（${x}）`, x => `已保存（${x}）`, x => `Saved (${x})`), vSaved2: L('保存済み', '已儲存', '已保存', 'Saved'),
+  vNFilms: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n}`), vNone: L('推さない', '不推', '不推', 'none'),
+  vUnsaved: L('未保存の変更があります', '有尚未儲存的變更', '有尚未保存的变更', 'Unsaved changes'), vNotYet: L('未投票', '尚未投票', '尚未投票', 'Not voted'),
+  vNeed: L((n, m) => `投票 ${n} 人・過半数 ${m} 票`, (n, m) => `投票 ${n} 位・過半數 ${m} 票`, (n, m) => `投票 ${n} 位・过半数 ${m} 票`, (n, m) => `${n} voted · majority ${m}`),
+  vShort: L('ノミネート', '入圍', '入围', 'Shortlist'), vVacant: L('該当なし', '從缺', '从缺', 'Vacant'), vNoVoters: L('投票がなかったため該当なし', '無人投票，從缺', '无人投票，从缺', 'No votes — vacant'),
+  vTie1: L(n => `5位が同票：残り ${n} 枠を決定します`, n => `第5名同票：決定剩下 ${n} 個名額`, n => `第5名同票：决定剩下 ${n} 个名额`, n => `Tie at 5th: choose ${n} more`),
+  vTie2: L('最高点が同点（1位の数も同じ）', '最高分同分（第1名票數也相同）', '最高分同分（第1名票数也相同）', 'Tie for first (same number of 1st places)'),
+  vTieWait: L('同点のため決定待ち', '同分，等待決定', '同分，等待决定', 'Tied — awaiting decision'),
+  vDecide: L('この内容で決定', '以此決定', '以此决定', 'Decide'),
+  vBallots: L(n => `全員の票（${n}）`, n => `所有人的投票（${n}）`, n => `所有人的投票（${n}）`, n => `All ballots (${n})`),
+  vNominees: L(n => `ノミネート ${n} 本`, n => `入圍 ${n} 部`, n => `入围 ${n} 部`, n => `${n} nominees`),
+  vRank: L((r, p) => `${r}位（${p}点）`, (r, p) => `第${r}名（${p}分）`, (r, p) => `第${r}名（${p}分）`, (r, p) => `${r}${['st', 'nd', 'rd'][r - 1]} (${p} pts)`),
+  vReason1: L('1位の理由（必須・1〜2文）', '第1名的理由（必填・一兩句）', '第1名的理由（必填・一两句）', 'Reason for your 1st choice (required, a sentence or two)'),
+  vReasonNo: L('理由（「反対」の場合は必須）', '理由（投「不同意」時必填）', '理由（投“不同意”时必填）', 'Reason (required if you disagree)'),
+  vAgree: L('賛成（受賞）', '同意（得獎）', '同意（得奖）', 'Agree (wins)'), vDisagree: L('反対（該当なし）', '不同意（從缺）', '不同意（从缺）', 'Disagree (vacant)'),
+  vVoters: L(n => `投票 ${n} 人`, n => `投票 ${n} 位`, n => `投票 ${n} 位`, n => `${n} voted`), vPts: L('点', '分', '分', ' pts'),
+  vYN: L((y, n, m) => `賛成 ${y}・反対 ${n}（受賞には ${m} 票必要）`, (y, n, m) => `同意 ${y}・不同意 ${n}（得獎需 ${m} 票）`, (y, n, m) => `同意 ${y}・不同意 ${n}（得奖需 ${m} 票）`, (y, n, m) => `Agree ${y} · disagree ${n} (needs ${m})`),
+  vObserver: L('オブザーバーは投票しません。結果は締切後にここで見られます。', '觀察員不投票，截止後可在此查看結果。', '观察员不投票，截止后可在此查看结果。', 'Observers do not vote; results appear here after the deadline.'),
+  vNotJuror: L('投票するには審査員として登録してください。', '請先登記為評審才能投票。', '请先登记为评审才能投票。', 'Register as a juror to vote.'),
+  vLoadErr: L('投票情報を読み込めませんでした。', '無法載入投票資料。', '无法加载投票资料。', 'Could not load the vote.'),
+  vDone: L('保存しました', '已儲存', '已保存', 'Saved'),
+  vErr_closed: L('投票期間外です。', '不在投票期間內。', '不在投票期间内。', 'Voting is not open.'), vErr_too_many: L('最大5本までです。', '最多只能選5部。', '最多只能选5部。', 'Up to 5 films.'),
+  vErr_need_reason: L('理由を書いてください。', '請填寫理由。', '请填写理由。', 'Please write a reason.'), vErr_bad_ranks: L('すべての順位に別々の作品を選んでください。', '請為每個名次選擇不同的作品。', '请为每个名次选择不同的作品。', 'Choose a different film for each rank.'),
+  vErr_need_yn: L('賛成か反対を選んでください。', '請選擇同意或不同意。', '请选择同意或不同意。', 'Choose agree or disagree.'), vErr_need_note: L('理由を書いてください。', '請填寫理由。', '请填写理由。', 'Please write a reason.'),
+  vErr_bad_pick: L('選ぶ本数が違います。', '選擇的數量不對。', '选择的数量不对。', 'Wrong number of films chosen.'), vErr_is_observer: L('オブザーバーは投票できません。', '觀察員不能投票。', '观察员不能投票。', 'Observers cannot vote.'),
+  vErr_not_allowed: L('この決定はできません。', '你不能做此決定。', '你不能做此决定。', 'You cannot decide this.'), vErrX: L('保存できませんでした。', '無法儲存。', '无法保存。', 'Could not save.'),
   recTools: L('書き出し', '匯出', '导出', 'Export'),
   nFilmsBy: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n} film${n === 1 ? '' : 's'}`),
   viaLetter: L('推薦書', '推薦書', '推荐书', 'Letter'), viaWeb: L('Web', '網頁', '网页', 'Web'),
@@ -772,14 +957,14 @@ const catName = c => CATN[LANG][c - 1];
 const ROLE = {
   supreme_advisor: L('最高顧問', '最高顧問', '最高顾问', 'Chief Advisor'), president: L('会長', '會長', '会长', 'President'),
   representative: L('代表', '代表', '代表', 'Representative'), standing_advisor: L('常任顧問', '常任顧問', '常任顾问', 'Standing Advisor'),
-  juror: L('審査委員', '評審委員', '评审委员', 'Juror'), secretary_general: L('事務総長', '事務總長', '事务总长', 'Secretary-General'),
+  juror: L('審査委員', '評審委員', '评审委员', 'Juror'), guest_juror: L('特別審査員（ゲスト）', '特邀評審（外部嘉賓）', '特邀评审（外部嘉宾）', 'Guest juror'), secretary_general: L('事務総長', '事務總長', '事务总长', 'Secretary-General'),
   ethics_chair: L('倫理審査会長', '倫理審查會長', '伦理审查会长', 'Ethics Review Chair'), secretariat_head: L('事務局長', '事務局長', '事务局长', 'Head of Secretariat'),
   secretariat_acting: L('事務局長代行', '事務局長代行', '事务局长代行', 'Acting Head of Secretariat'), observer: L('オブザーバー（投票なし）', '觀察員（不投票）', '观察员（不投票）', 'Observer (no vote)') };
 const roleName = r => r && ROLE[r] ? (ROLE[r][LANG] || ROLE[r].en) : '';
 const rolesOf = j => String((j && j.role) || '').split(',').filter(Boolean);
 const titlesOf = j => String((j && j.role2) || '').split(',').filter(Boolean);
 // duty in this jury (sets permissions) and title in the 文化評価委員会 (shown only)
-const DUTY = ['supreme_advisor', 'president', 'juror', 'secretariat_head', 'secretariat_acting', 'observer'];
+const DUTY = ['supreme_advisor', 'president', 'juror', 'guest_juror', 'secretariat_head', 'secretariat_acting', 'observer'];
 const TITLE = ['representative', 'supreme_advisor', 'standing_advisor', 'secretary_general', 'ethics_chair', 'secretariat_head'];
 const roleText = j => rolesOf(j).map(roleName).join('・');
 const titleText = j => titlesOf(j).map(r => r === 'observer' ? '' : roleName(r)).filter(Boolean).join('・');
@@ -880,7 +1065,7 @@ async function openHB(tab, cat) {
   let inner;
   if (HBTAB === 'use') inner = `<section>${orgChart()}</section>` + sec(t('hb1'), `<p>${t('note')}</p>`) + sec(t('hb2'), t('hbDates')) +
     sec(t('hb3'), `<ol><li>${t('how1')}</li><li>${t('how2')}</li><li>${t('how3')}</li></ol><p>${t('autosave')}</p>`) +
-    sec(t('hb4'), `<p>${t('flNote')}</p>`) + (elig ? sec(t('tElig'), elig) : '') + sec(t('hb6'), t('hbRec'));
+    sec(t('hb4'), `<p>${t('flNote')}</p>`) + sec(t('vRulesH'), `<p><a class="go pg-link" href="#rules" onclick="closeHB()">📜 ${t('pgRulesOpen')}</a></p>`) + (elig ? sec(t('tElig'), elig) : '') + sec(t('hb6'), t('hbRec'));
   else { if (!GUIDES) { body.innerHTML = `<h2 id="hbH">${t('hbH')}</h2>${tabs}<div class="state">${t('loading')}</div>`; hb.hidden = false; await loadGuides(); } inner = `<div class="hb-g">${guideHTML(HBTAB)}</div>`; }
   body.innerHTML = `<h2 id="hbH">${t('hbH')}</h2>${tabs}${inner}`;
   hb.hidden = false; document.body.style.overflow = 'hidden';
@@ -1025,20 +1210,24 @@ function groupFilms(list) {
 }
 const SUB = ['films', 'cats', 'letters', 'votes', 'jurors', 'elig'], SUBKEY = { films: 'tFilms', cats: 'tCats', letters: 'tLetters', votes: 'tVotes', jurors: 'tJurors', elig: 'tElig' };
 function renderTabs() {
-  const cur = SUB.includes(TAB) ? TAB : null;
+  const guest = !!(DATA && DATA.guest), nomOpen = !guest && (!DATA || DATA.open !== false);
+  const subs = guest ? ['films', 'cats', 'jurors'] : nomOpen ? SUB : ['nominate', ...SUB], keyOf = s => s === 'nominate' ? 'tabNom' : SUBKEY[s];
+  const cur = subs.includes(TAB) ? TAB : null;
+  document.getElementById('tabs').className = 'tabs n' + (nomOpen ? 4 : 3);
   document.getElementById('tabs').innerHTML =
     `<button class="tab main" data-tab="list" aria-selected="${TAB === 'list'}">${t('tabList')}</button>` +
-    `<button class="tab main" data-tab="nominate" aria-selected="${TAB === 'nominate'}">${t('tabNom')} <span class="badge" ${DRAFT.length ? '' : 'hidden'}>${DRAFT.length}</span></button>` +
-    `<div class="rec-dd" id="recDD"><button type="button" class="tab main rec-btn" aria-haspopup="true" aria-selected="${!!cur}">📋 ${t('records')}${cur ? `<small>${t(SUBKEY[cur])}</small>` : ''}<i>▾</i></button>` +
-    `<div class="rec-menu" role="menu" hidden>` + SUB.map(s => `<button type="button" role="menuitem" class="tab" data-tab="${s}" aria-selected="${TAB === s}">${t(SUBKEY[s])}</button>`).join('') +
-    `<div class="rec-sep">${t('recTools')}</div><button type="button" role="menuitem" id="csv">${t('csv')}</button><button type="button" role="menuitem" onclick="window.print()">${t('print')}</button></div></div>`;
+    (nomOpen ? `<button class="tab main" data-tab="nominate" aria-selected="${TAB === 'nominate'}">${t('tabNom')} <span class="badge" ${DRAFT.length ? '' : 'hidden'}>${DRAFT.length}</span></button>` : '') +
+    `<a class="tab main" href="#vote">${t('tabVote')}${voteTodo() ? ` <span class="badge">${voteTodo()}</span>` : ''}</a>` +
+    `<div class="rec-dd" id="recDD"><button type="button" class="tab main rec-btn" aria-haspopup="true" aria-selected="${!!cur}">📋 ${t('records')}${cur ? `<small>${t(keyOf(cur))}</small>` : ''}<i>▾</i></button>` +
+    `<div class="rec-menu" role="menu" hidden>` + subs.map(s => `<button type="button" role="menuitem" class="tab" data-tab="${s}" aria-selected="${TAB === s}">${t(keyOf(s))}</button>`).join('') +
+    (guest ? '' : `<div class="rec-sep">${t('recTools')}</div><button type="button" role="menuitem" id="csv">${t('csv')}</button><button type="button" role="menuitem" onclick="window.print()">${t('print')}</button>`) + `</div></div>`;
   const dd = document.getElementById('recDD');
   dd.querySelector('.rec-btn').addEventListener('click', e => { e.stopPropagation(); const m = dd.querySelector('.rec-menu'); m.hidden = !m.hidden; });
   dd.querySelector('.rec-menu').addEventListener('click', e => { if (e.target.closest('button')) dd.querySelector('.rec-menu').hidden = true; });
 }
 function showTab(id) {
   TAB = id;
-  ['list', 'nominate', 'films', 'cats', 'letters', 'votes', 'jurors', 'elig'].forEach(s => document.getElementById(s).hidden = s !== id);
+  ['list', 'nominate', 'vote', 'films', 'cats', 'letters', 'votes', 'jurors', 'elig'].forEach(s => document.getElementById(s).hidden = s !== id);
   renderTabs();
   if (id === 'nominate') renderForm();
   updateCart();
@@ -1096,17 +1285,18 @@ function render() {
     return parts.join('');
   };
   const done = js.filter(j => j.submitted || j.letter).length + lo.length, totalJ = js.length + lo.length;
-  document.getElementById('jurors').innerHTML = orgChart() + `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
+  if (d.guest) { document.getElementById('jurors').innerHTML = orgChart(); } else document.getElementById('jurors').innerHTML = orgChart() + `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
     `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hRole')}</th><th>${t('hTitle')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
-    js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td class="rolec" data-lab="${esc(t('hRole'))}">${d.admin ? roleSel(j) : esc(roleText(j) || '—')}</td><td class="rolec" data-lab="${esc(t('hTitle'))}">${d.admin ? titleSel(j) : esc(titleText(j) || '—')}</td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
+    js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td class="rolec" data-lab="${esc(t('hRole'))}">${d.admin ? roleSel(j) : esc(roleText(j) || '—')}</td><td class="rolec" data-lab="${esc(t('hTitle'))}">${d.admin ? titleSel(j) : esc(titleText(j) || '—')}</td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : j.via === 'guest' ? t('viaGuest') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
     lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td></td><td></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
     `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>`;
-    js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
+    js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : j.via === 'guest' ? t('viaGuest') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
   const na = document.getElementById('nameAsk');
   na.hidden = !!d.name;
   if (!d.name) na.innerHTML = `<b>✎ ${t('nameAsk')}</b><span>${t('nameAskP')}</span><div class="row"><input class="f" id="naName" maxlength="60" autocomplete="name" placeholder="${esc(t('namePh'))}"><button type="button" class="go" id="naGo">${t('save')}</button></div><div class="msg" id="naMsg"></div>`;
   renderElig();
+  renderPage();
   notify();
   skew = d.now ? Date.parse(d.now) - Date.now() : 0;
   showTab(TAB);
@@ -1127,6 +1317,230 @@ function orgChart() {
     : `<p class="fl-note">${t('ogEmpty')}</p>`) + '</div>';
 }
 const role2Of = j => titleText(j);
+
+/* ---------------- dedicated pages: #rules (the rules and the juror's pledge) and #vote ---------------- */
+const route = () => (location.hash || '').replace('#', '');
+function renderPage() {
+  const r = route(), pg = document.getElementById('pg'), on = r === 'rules' || r === 'vote';
+  document.body.classList.toggle('pg-mode', on); pg.hidden = !on;
+  if (!on || !DATA) return;
+  const v = DATA.vote || {};
+  const back = `<a class="pg-back" href="#">← ${t('pgBack')}</a>`;
+  const crest = `<div class="pg-crest"><img src="/images/logo-dark.svg" alt="" onerror="this.remove()"><div class="pg-org">${t('pgOrg')}</div></div>`;
+  if (r === 'rules') {
+    pg.innerHTML = `<div class="pg-paper">${back}${crest}<h1 class="pg-h">${t('pgRulesH')}</h1><p class="pg-sub">${t('pgRulesSub')}</p>
+      <div class="pg-doc">${tt(T.rulesDoc(jst((v.r1 || {}).start), jst((v.r1 || {}).end), jst((v.r2 || {}).start), jst((v.r2 || {}).end)))}</div>
+      ${pledgeBox(v)}</div>`;
+  } else {
+    const ph = { before: t('vBefore'), open: t('vOpen'), deciding: t('vDeciding'), closed: t('vClosed') };
+    const step = (n, rr) => `<div class="pg-step ${rr.phase === 'open' ? 'now' : ''}"><div class="pg-sl">${t('vR' + n + 's')}</div><div class="pg-sv"><b>${ph[rr.phase]}</b><span>${esc(jst(rr.start))} – ${esc(jst(rr.end))}</span></div></div>`;
+    let h = `<div class="pg-paper wide">${back}${crest}<h1 class="pg-h">${t('pgVoteH')}</h1><p class="pg-sub">${t('pgVoteSub')}</p>`;
+    h += `<div class="pg-steps">${step(1, v.r1)}${step(2, v.r2)}</div>`;
+    if (v.sealed) h += `<div class="pg-seal">🔒 ${t('pgSealed')}</div>`;
+    if (v.iAmObserver) h += `<div class="pg-note">${t('vObserver')}</div>`;
+    else if (!v.iAmVoter) h += `<div class="pg-note">${t('vNotJuror')}</div>`;
+    else if (!v.pledge.signed) h += `<div class="pg-need"><b>${t('pgNeedPledge')}</b><a class="go" href="#rules">📜 ${t('pgRulesOpen')}</a></div>`;
+    else h += `<div class="pg-signed">✓ ${t('pgSignedAs', esc(v.pledge.name), esc(jst(v.pledge.at)))}　<a href="#rules">${t('pgRulesAgain')}</a></div>`;
+    const r2first = v.r2.phase !== 'before';
+    const p1 = `<h2 class="pg-rh">${t('vR1')}</h2>` + (v.r1.phase === 'before' ? r1Preview(v) : v.r1.phase === 'open' ? r1Ballot(v) : r1Result(v));
+    const p2 = `<h2 class="pg-rh">${t('vR2')}</h2>` + (v.r2.phase === 'before' ? `<div class="pg-note">${t('vSoon2', jst(v.r2.start))}</div>` : v.r2.phase === 'open' ? r2Ballot(v) : r2Result(v));
+    h += (r2first ? p2 + p1 : p1 + p2) + '</div>';
+    pg.innerHTML = h;
+  }
+  if (renderPage.last !== r) window.scrollTo(0, 0);
+  renderPage.last = r;
+}
+function pledgeBox(v) {
+  if (!v.iAmVoter && !v.iAmObserver) return '';
+  const list = (v.pledged || []);
+  const who = `<div class="pl-list"><b>${t('plList', list.length, v.jurorCount || 0)}</b>${list.map(x => `<span>${esc(x.name)}</span>`).join('')}</div>`;
+  if (v.pledge && v.pledge.signed) return `<div class="pl-box done"><h2>${t('plH')}</h2><p class="pl-text">${t('plText')}</p>
+      <div class="pl-sig"><span class="pl-stamp">${t('plStamp')}</span><div><div class="pl-name">${esc(v.pledge.name)}</div><div class="pl-at">${esc(jst(v.pledge.at))}</div></div></div>${who}
+      <p class="pg-cta"><a class="go" href="#vote">🗳 ${t('pgToVote')}</a></p></div>`;
+  if (v.sealed) return `<div class="pl-box">${who}</div>`;
+  return `<div class="pl-box"><h2>${t('plH')}</h2><p class="pl-text">${t('plText')}</p>
+    <label class="pl-ck"><input type="checkbox" id="plRead"> ${t('plRead')}</label>
+    <label class="pl-ck"><input type="checkbox" id="plAgree"> ${t('plAgree')}</label>
+    <label class="pl-nm"><span>${t('plSign')}</span><input type="text" id="plName" maxlength="60" placeholder="${esc(v.myName || '')}" autocomplete="name"></label>
+    <button type="button" class="go pl-go" id="plGo" disabled>${t('plGo')}</button>${who}</div>`;
+}
+document.getElementById('pg').addEventListener('input', () => {
+  const g = document.getElementById('plGo'); if (!g) return;
+  g.disabled = !(document.getElementById('plRead').checked && document.getElementById('plAgree').checked && document.getElementById('plName').value.trim());
+});
+document.getElementById('pg').addEventListener('change', () => document.getElementById('pg').dispatchEvent(new Event('input')));
+document.getElementById('pg').addEventListener('click', async e => {
+  if (e.target.id !== 'plGo') return;
+  const name = document.getElementById('plName').value.trim();
+  if (!confirm(t('plConfirm', name))) return;
+  try { e.target.disabled = true; await voteSend({ op: 'pledge', read: true, agree: true, name }); toast(t('plDone')); await eReload(); }
+  catch (err) { e.target.disabled = false; alert(vErr(err.message)); }
+});
+window.addEventListener('hashchange', () => { if (route() === '' && document.body.classList.contains('pg-mode')) { renderPage(); return; } renderPage(); });
+
+/* ---------------- shortlist vote (round 1) and final vote (round 2) ---------------- */
+let VDRAFT = {}, keepY = 0;
+const restoreY = () => window.scrollTo(0, keepY);
+document.addEventListener('pointerdown', () => { keepY = window.scrollY; }, true);   // unsaved choices: { 'r1:3': [k…], 'r2:3': { ranks:[], yn, reason } }
+const vtitle = f => filmTitles([{ film_jp: f.title, film_orig: f.orig || '', form: true }]);
+const vposter = f => { const p = posterFor([{ film_jp: f.title }]); return p ? `<img class="v-p" src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="v-p none">🎬</span>'; };
+const vfilm = f => { const tl = vtitle(f); return `<span class="v-t"><b>${esc(tl.jp)}</b>${tl.orig ? `<i>${esc(tl.orig)}</i>` : ''}</span>`; };
+function voteTodo() {   // awards this juror has not voted on in the open round
+  const v = DATA && DATA.vote; if (!v || !v.iAmVoter) return 0;
+  if (v.r1.phase === 'open') return CATS.filter((_, i) => (v.r1.cands[i + 1] || []).length && !v.r1.mine[i + 1]).length;
+  if (v.r2.phase === 'open' && v.r2.short) return CATS.filter((_, i) => (v.r2.short[i + 1] || []).length && !v.r2.mine[i + 1]).length;
+  return 0;
+}
+function voteRules() {
+  const v = (DATA && DATA.vote) || {}, r1 = v.r1 || {}, r2 = v.r2 || {};
+  return tt(T.vRules(jst(r1.start), jst(r1.end), jst(r2.start), jst(r2.end)));
+}
+function renderVote() {
+  const box = document.getElementById('vote'), d = DATA, v = d && d.vote;
+  if (!v || v.error) { box.innerHTML = `<div class="empty">${esc(t('vLoadErr'))}</div>`; return; }
+  const ph = { before: t('vBefore'), open: t('vOpen'), deciding: t('vDeciding'), closed: t('vClosed') };
+  const head = (n, r) => `<div class="v-round"><h3>${t('vR' + n)}</h3><span class="v-ph ph-${r.phase}">${ph[r.phase]}</span><span class="v-when">${esc(jst(r.start))} – ${esc(jst(r.end))}</span></div>`;
+  let h = `<details class="v-rules" ${v.r1.phase === 'before' ? 'open' : ''}><summary>📜 ${t('vRulesH')}</summary>${voteRules()}</details>`;
+  if (v.iAmObserver) h += `<p class="fl-note">${t('vObserver')}</p>`;
+  else if (!v.iAmVoter) h += `<p class="fl-note">${t('vNotJuror')}</p>`;
+  // ---- round 2 first once it has started
+  const r2first = v.r2.phase !== 'before';
+  const part1 = head(1, v.r1) + (v.r1.phase === 'before' ? `<p class="fl-note">${t('vSoon', jst(v.r1.start))}</p>` + r1Preview(v)
+    : v.r1.phase === 'open' ? r1Ballot(v) : r1Result(v));
+  const part2 = head(2, v.r2) + (v.r2.phase === 'before' ? `<p class="fl-note">${t('vSoon2', jst(v.r2.start))}</p>` : v.r2.phase === 'open' ? r2Ballot(v) : r2Result(v));
+  h += r2first ? part2 + part1 : part1 + part2;
+  box.innerHTML = h;
+}
+const vcard = (c, meta, body, attrs = '') => `<div class="v-cat" ${attrs}><div class="v-l"><div class="v-no">${cno(c)}</div><div class="v-nm">${esc(catName(c))}</div>${meta ? `<div class="v-meta">${meta}</div>` : ''}</div><div class="v-r">${body}</div></div>`;
+function r1Preview(v) {
+  return `<div class="pg-note">${t('vSoon', jst(v.r1.start))}</div><div class="v-cats">` + CATS.map((_, i) => { const c = i + 1, fs = v.r1.cands[c] || [];
+    return vcard(c, t('vCands', fs.length), `<div class="v-list">${fs.map(f => `<div class="v-f">${vposter(f)}${vfilm(f)}</div>`).join('') || `<p class="fl-note">${t('vNoCands')}</p>`}</div>`); }).join('') + '</div>';
+}
+function r1State(v, c) {   // { picks:[k], seen:[k] } – the draft if there is one, else the saved ballot
+  const key = 'r1:' + c, m = v.r1.mine[c] || {};
+  return VDRAFT[key] || { picks: (m.picks || []).slice(), seen: (m.seen || []).slice() };
+}
+function r1Ballot(v) {
+  const can = v.iAmVoter && v.pledge && v.pledge.signed;
+  return `<div class="v-cats">` + CATS.map((_, i) => {
+    const c = i + 1, fs = v.r1.cands[c] || [], mine = v.r1.mine[c], st = r1State(v, c), dirty = !!VDRAFT['r1:' + c];
+    if (!fs.length) return vcard(c, '', `<p class="fl-note">${t('vNoCands')}</p>`);
+    const opt = (f, val, label) => { const on = val === 'yes' ? st.picks.includes(f.k) : val === 'seen' ? st.seen.includes(f.k) : !st.picks.includes(f.k) && !st.seen.includes(f.k);
+      const off = !can || (val === 'yes' && !on && st.picks.length >= v.maxPicks);
+      return `<button type="button" class="v-o o-${val} ${on ? 'on' : ''}" data-r1="${c}" data-k="${esc(f.k)}" data-val="${val}" ${off ? 'disabled' : ''} aria-pressed="${on}">${label}</button>`; };
+    const rows = fs.map(f => `<div class="v-row ${st.picks.includes(f.k) ? 'yes' : st.seen.includes(f.k) ? 'seen' : ''}">${vposter(f)}${vfilm(f)}<div class="v-seg">${opt(f, 'yes', t('vOptYes'))}${opt(f, 'seen', t('vOptSeen'))}${opt(f, 'no', t('vOptUnseen'))}</div></div>`).join('');
+    const act = can ? `<div class="v-act"><span class="v-st ${mine && !dirty ? 'ok' : dirty ? 'dirty' : ''}">${mine && !dirty ? '✓ ' + t('vSaved', mine.picks.length ? t('vNFilms', mine.picks.length) : t('vNone')) : dirty ? t('vUnsaved') : t('vNotYet')}</span>
+        <button type="button" class="go" data-vsave="r1" data-cat="${c}">${t('vSave')}</button></div>` : '';
+    return vcard(c, `<span>${t('vPicked', st.picks.length, v.maxPicks)}</span><span>${t('vVoted', v.r1.counted[c] || 0, v.voterCount)}</span>`, `<div class="v-rows">${rows}</div>${act}`, `data-cat="${c}"`);
+  }).join('') + '</div>';
+}
+function r1Result(v) {
+  const res = v.r1.result || {};
+  return `<div class="v-cats">` + CATS.map((_, i) => {
+    const c = i + 1, r = res[c]; if (!r) return '';
+    const inS = k => r.shortlist.some(f => f.k === k);
+    let h = '';
+    h += r.shortlist.length ? `<p class="v-short">${t('vShort')}：${r.shortlist.map(f => `<b>${esc(vtitle(f).jp)}</b>`).join('・')}</p>` : `<p class="v-short vac">${r.voters ? t('vVacant') : t('vNoVoters')}</p>`;
+    h += `<div class="v-bars">${r.films.filter(f => f.seen).map(f => `<div class="v-bar ${inS(f.k) ? 'in' : ''}"><span>${esc(vtitle(f).jp)}</span><i style="width:${f.seen ? Math.round(f.votes / f.seen * 100) : 0}%"></i><b>${f.votes}/${f.seen}</b></div>`).join('')}</div><p class="fl-note">${t('vBarNote', r.minSeen)}</p>`;
+    if (r.tie) h += tieBox(1, c, r.tie, t('vTie1', r.tie.slots));
+    const who = (v.r1.all || []).filter(b => b.cat === c);
+    if (who.length) h += `<details class="v-who"><summary>${t('vBallots', who.length)}</summary>${who.map(b => `<div><b>${esc(b.name)}</b>：${b.picks.length ? b.picks.map(k => esc(vtitle((v.r1.cands[c] || []).find(f => f.k === k) || { title: k }).jp)).join('・') : t('vNone')}${b.seen && b.seen.length ? `<span class="v-seen">（${t('vOptSeen')}：${b.seen.map(k => esc(vtitle((v.r1.cands[c] || []).find(f => f.k === k) || { title: k }).jp)).join('・')}）</span>` : ''}</div>`).join('')}</details>`;
+    return vcard(c, t('vVoters', r.voters), h);
+  }).join('') + '</div>';
+}
+function tieBox(round, c, tie, label) {
+  if (tie.decided) return `<div class="v-tie done">⚖ ${label} → <b>${tie.decided.map(k => esc(vtitle(tie.films.find(f => f.k === k) || { title: k }).jp)).join('・')}</b>（${esc(tie.by || '')}：${linkify(tie.note || '')}）</div>`;
+  let h = `<div class="v-tie">⚖ ${label}<div class="el-who">${t('eWhoDecide')}: ${tie.deciderNames && tie.deciderNames.length ? tie.deciderNames.map(esc).join('・') : t('eNobody')}</div>`;
+  if (tie.iDecide) h += `<div class="v-tief" data-round="${round}" data-cat="${c}">${tie.films.map(f => `<label><input type="${round === 1 && tie.slots > 1 ? 'checkbox' : 'radio'}" name="tie${round}-${c}" value="${esc(f.k)}"> ${esc(vtitle(f).jp)}</label>`).join('')}
+    <textarea maxlength="400" placeholder="${esc(t('eNoteDecide'))}"></textarea><button type="button" class="go" data-vtie="1">${t('vDecide')}</button></div>`;
+  return h + '</div>';
+}
+function r2State(v, c) {
+  const m = v.r2.mine[c] || {};
+  return VDRAFT['r2:' + c] || { ranks: (m.ranks || []).slice(), unseen: (m.unseen || []).slice(), yn: m.yn, reason: m.reason || '' };
+}
+function r2Ballot(v) {
+  const can = v.iAmVoter && v.pledge && v.pledge.signed, S = v.r2.short || {};
+  return `<div class="v-cats">` + CATS.map((_, i) => {
+    const c = i + 1, fs = S[c] || [], mine = v.r2.mine[c], dirty = !!VDRAFT['r2:' + c];
+    if (!fs.length) return vcard(c, '', `<p class="v-short vac">${t('vVacant')}</p>`);
+    const dr = r2State(v, c);
+    let h;
+    if (fs.length === 1) {
+      h = `<div class="v-rows"><div class="v-row">${vposter(fs[0])}${vfilm(fs[0])}<div class="v-seg">${['yes', 'no', 'unseen'].map(y => `<button type="button" class="v-o o-${y === 'yes' ? 'yes' : y === 'no' ? 'seen' : 'no'} ${dr.yn === y ? 'on' : ''}" data-r2yn="${c}" data-val="${y}" ${can ? '' : 'disabled'}>${t(y === 'yes' ? 'vAgree' : y === 'no' ? 'vDisagree' : 'vOptUnseen')}</button>`).join('')}</div></div></div>`;
+      h += dr.yn !== 'unseen' ? `<textarea class="v-reason" data-r2reason="${c}" maxlength="600" placeholder="${esc(t('vReasonNo'))}" ${can ? '' : 'disabled'}>${esc(dr.reason || '')}</textarea>` : '';
+    } else {
+      const seen = fs.filter(f => !dr.unseen.includes(f.k)), n = Math.min(3, seen.length), pts = fs.length >= 3 ? [3, 2, 1] : [2, 1];
+      h = `<div class="v-rows">${fs.map(f => `<div class="v-row ${dr.unseen.includes(f.k) ? 'off' : ''}">${vposter(f)}${vfilm(f)}<label class="v-uns"><input type="checkbox" data-r2un="${c}" value="${esc(f.k)}" ${dr.unseen.includes(f.k) ? 'checked' : ''} ${can ? '' : 'disabled'}> ${t('vOptUnseen')}</label></div>`).join('')}</div>`;
+      h += n ? `<div class="v-ranks">${Array.from({ length: n }, (_, r) => `<label><span>${t('vRank', r + 1, pts[r])}</span><select data-r2rank="${c}" data-r="${r}" ${can ? '' : 'disabled'}><option value="">—</option>${seen.map(f => `<option value="${esc(f.k)}" ${dr.ranks[r] === f.k ? 'selected' : ''}>${esc(vtitle(f).jp)}</option>`).join('')}</select></label>`).join('')}</div>
+        <textarea class="v-reason" data-r2reason="${c}" maxlength="600" placeholder="${esc(t('vReason1'))}" ${can ? '' : 'disabled'}>${esc(dr.reason || '')}</textarea>` : `<p class="fl-note">${t('vAllUnseen')}</p>`;
+    }
+    if (can) h += `<div class="v-act"><span class="v-st ${mine && !dirty ? 'ok' : dirty ? 'dirty' : ''}">${mine && !dirty ? '✓ ' + t('vSaved2') : dirty ? t('vUnsaved') : t('vNotYet')}</span><button type="button" class="go" data-vsave="r2" data-cat="${c}">${t('vSave')}</button></div>`;
+    return vcard(c, `<span>${t('vNominees', fs.length)}</span><span>${t('vVoted', v.r2.counted[c] || 0, v.voterCount)}</span>`, h, `data-cat="${c}"`);
+  }).join('') + '</div>';
+}
+function r2Result(v) {
+  const res = v.r2.result || {}, S = v.r2.short || {};
+  return `<div class="v-cats">` + CATS.map((_, i) => {
+    const c = i + 1, r = res[c]; if (!r) return '';
+    const name = k => esc(vtitle((S[c] || []).find(f => f.k === k) || { title: k }).jp);
+    let h = '';
+    h += r.winner ? `<p class="v-win">🏆 <b>${esc(vtitle(r.winner).jp)}</b></p>` : `<p class="v-short vac">${r.tie && !r.tie.decided ? t('vTieWait') : t('vVacant')}</p>`;
+    if (r.size === 1) h += `<p class="fl-note">${t('vYN', r.yes, r.no, r.need)}</p>`;
+    else if (r.films) h += `<div class="v-bars">${r.films.map(f => `<div class="v-bar ${r.winner && r.winner.k === f.k ? 'in' : ''}"><span>${esc(vtitle(f).jp)}</span><i style="width:${Math.round(f.score / Math.max(1, r.films[0].score) * 100)}%"></i><b>${f.score}${t('vPts')}</b></div>`).join('')}</div>`;
+    if (r.tie) h += tieBox(2, c, r.tie, t('vTie2'));
+    const who = (v.r2.all || []).filter(b => b.cat === c);
+    if (who.length) h += `<details class="v-who" open><summary>${t('vBallots', who.length)}</summary>${who.map(b => `<div><b>${esc(b.name)}</b>：${b.yn ? t(b.yn === 'yes' ? 'vAgree' : b.yn === 'no' ? 'vDisagree' : 'vOptUnseen') : b.ranks.length ? b.ranks.map((k, j) => `${j + 1}. ${name(k)}`).join('　') : t('vAbstain')}${b.unseen && b.unseen.length ? `<span class="v-seen">（${t('vOptUnseen')}：${b.unseen.map(name).join('・')}）</span>` : ''}${b.reason ? `<div class="v-rs">${linkify(b.reason)}</div>` : ''}</div>`).join('')}</details>`;
+    return vcard(c, t('vVoters', r.voters), h);
+  }).join('') + '</div>';
+}
+async function voteSend(body) {
+  const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'vote', ...body }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'http'); return j;
+}
+const vErr = code => t('vErr_' + code) !== 'vErr_' + code ? t('vErr_' + code) : t('vErrX');
+document.getElementById('pg').addEventListener('change', e => {
+  const tg = e.target, v = DATA.vote; if (!v) return;
+  const c = +(tg.dataset.r2rank || tg.dataset.r2un || 0); if (!c) return;
+  const cur = r2State(v, c);
+  if (tg.dataset.r2rank) { const r = +tg.dataset.r; cur.ranks[r] = tg.value; cur.ranks = cur.ranks.map((k, j) => j !== r && k === tg.value ? '' : k); }
+  if (tg.dataset.r2un) { cur.unseen = tg.checked ? [...new Set(cur.unseen.concat(tg.value))] : cur.unseen.filter(k => k !== tg.value); cur.ranks = cur.ranks.filter(k => k && !cur.unseen.includes(k)); }
+  VDRAFT['r2:' + c] = cur; renderPage(); restoreY();
+});
+document.getElementById('pg').addEventListener('click', e => {
+  const o = e.target.closest('[data-r1],[data-r2yn]'); if (!o || o.disabled) return;
+  const v = DATA.vote;
+  if (o.dataset.r1) { const c = +o.dataset.r1, k = o.dataset.k, st = r1State(v, c);
+    st.picks = st.picks.filter(x => x !== k); st.seen = st.seen.filter(x => x !== k);
+    if (o.dataset.val === 'yes' && st.picks.length < v.maxPicks) st.picks.push(k); else if (o.dataset.val === 'seen') st.seen.push(k);
+    VDRAFT['r1:' + c] = st; }
+  else { const c = +o.dataset.r2yn, cur = r2State(v, c); cur.yn = o.dataset.val; VDRAFT['r2:' + c] = cur; }
+  renderPage(); restoreY();
+});
+document.getElementById('pg').addEventListener('input', e => {
+  const c = +(e.target.dataset.r2reason || 0); if (!c) return;
+  const cur = r2State(DATA.vote, c); cur.reason = e.target.value; VDRAFT['r2:' + c] = cur;
+  const st = e.target.closest('.v-cat').querySelector('.v-st'); if (st) { st.className = 'v-st dirty'; st.textContent = t('vUnsaved'); }
+});
+document.getElementById('pg').addEventListener('click', async e => {
+  const b = e.target.closest('[data-vsave],[data-vtie]'); if (!b) return;
+  keepY = window.scrollY;
+  const v = DATA.vote;
+  try {
+    b.disabled = true;
+    if (b.dataset.vsave === 'r1') { const c = +b.dataset.cat, st = r1State(v, c);
+      await voteSend({ op: 'r1', cat: c, picks: st.picks, seen: st.seen }); delete VDRAFT['r1:' + c]; }
+    else if (b.dataset.vsave === 'r2') { const c = +b.dataset.cat, dr = r2State(v, c), fs = v.r2.short[c] || [];
+      if (fs.length === 1) { if (!dr.yn) throw new Error('need_yn'); if (dr.yn === 'no' && !(dr.reason || '').trim()) throw new Error('need_reason'); }
+      else { const n = Math.min(3, fs.length - dr.unseen.length); if (dr.ranks.filter(Boolean).length !== n) throw new Error('bad_ranks'); if (n && !(dr.reason || '').trim()) throw new Error('need_reason'); }
+      await voteSend({ op: 'r2', cat: c, ranks: dr.ranks.filter(Boolean), unseen: dr.unseen, yn: dr.yn, reason: dr.reason || '' }); delete VDRAFT['r2:' + c]; }
+    else { const f = b.closest('.v-tief'), pick = [...f.querySelectorAll('input:checked')].map(x => x.value), note = f.querySelector('textarea').value.trim();
+      if (!note) throw new Error('need_note');
+      if (!confirm(t('vDecide') + '?')) { b.disabled = false; return; }
+      await voteSend({ op: 'tie', round: +f.dataset.round, cat: +f.dataset.cat, pick, note }); }
+    toast(t('vDone')); await eReload(); restoreY();
+  } catch (err) { b.disabled = false; alert(vErr(err.message)); }
+});
 
 /* ---------------- notifications: what is waiting for this juror ---------------- */
 function todos() {
@@ -1165,7 +1579,7 @@ function renderCatsTab() {
       if (!fs.length && !ps.length) return `<tr>${head}<td colspan="2" class="pending">${t('noneCat')}</td></tr>`;
       return fs.map((list, j) => { const tl = filmTitles(list);
         return `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(tl.jp)}</div>${tl.orig ? `<div class="t-orig">${esc(tl.orig)}</div>` : ''}${list.length > 1 ? `<div class="cat-n">${t('nNoms', list.length)}</div>` : ''}</td>
-          <td>${list.map(n => `<div class="cat-by">${tag(n)}<div class="reason">${linkify(n.reason) || `<span class="pending">${t('noReason')}</span>`}</div></div>`).join('')}</td></tr>`; }).join('') +
+          <td>${list.map(n => `<div class="cat-by">${DATA.guest ? '' : tag(n)}<div class="reason">${linkify(n.reason) || `<span class="pending">${t('noReason')}</span>`}</div></div>`).join('')}</td></tr>`; }).join('') +
         ps.map((p, j) => `<tr>${!fs.length && j === 0 ? head : ''}<td class="pending">${esc(p.nominator)}（${esc(p.submitted)}）</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
     }).join('') + '</tbody></table>';
 
@@ -1200,7 +1614,7 @@ function renderFilmsTab(films) {
     return `<div class="fc">${p ? `<img class="fc-p" src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;fc-p none&quot;>🎬</div>'">` : '<div class="fc-p none">🎬</div>'}
       <div class="fc-i"><div class="t-jp">${esc(tl.jp)}</div>${tl.orig ? `<div class="t-orig">${esc(tl.orig)}</div>` : ''}${meta ? `<div class="fc-m">${meta}</div>` : ''}
         <div class="fc-c">${byCat.map(c => `<span>${cno(c)} ${esc(catName(c))}</span>`).join('')}</div></div>
-      <div class="fc-n"><div class="fc-cnt">${list.length}</div>${byWho(list).map(nomTag).join('')}</div></div>`;
+      <div class="fc-n"><div class="fc-cnt">${list.length}</div>${DATA && DATA.guest ? '' : byWho(list).map(nomTag).join('')}</div></div>`;
   }).join('') + '</div>' : `<div class="empty">${t('noRecs')}</div>`;
 }
 
@@ -1360,7 +1774,7 @@ document.addEventListener('click', async e => {
 
 /* ---------------- deadline ---------------- */
 let skew = 0;
-const isOpen = () => DATA && (Date.now() + skew) <= Date.parse(DATA.deadline);
+const isOpen = () => DATA && !DATA.guest && (Date.now() + skew) <= Date.parse(DATA.deadline);   // guest jurors do not nominate
 function deadlineBar() {
   const ms = Date.parse(DATA.deadline) - (Date.now() + skew);
   const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);

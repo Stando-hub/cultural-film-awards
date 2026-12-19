@@ -1,4 +1,5 @@
 import { rebuildNow } from '../_lib/publish.js';
+import { voteView, voteAction } from '../_lib/vote.js';
 // Jury records API. Runs only on Cloudflare Pages, behind Cloudflare Access (/jury).
 // It also verifies the Access token itself, so the data is never served without a valid login.
 // The records live in the private D1 database bound as DB — never in this public repository.
@@ -51,6 +52,19 @@ function safeEqual(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
+}
+
+// guest jurors (invited for this edition): they vote, but do not see who nominated what, the letters,
+// the eligibility deliberations or submission status, and they cannot nominate
+async function isGuestJuror(env, email) {
+  try { const r = await env.DB.prepare('SELECT role FROM juror_roles WHERE email = ?').bind(email).first(); return !!(r && String(r.role || '').split(',').includes('guest_juror')); } catch (e) { return false; }
+}
+function guestView(o) {
+  return { ...o, guest: true, letters: [], pending: [], votes: [], letterOnly: [], linkedLetter: {}, draft: null,
+    nominations: (o.nominations || []).map(({ nominator, affiliation, letter_id, ...n }) => ({ ...n, nominator: '', letter_id: 0 })),
+    entries: (o.entries || []).map(({ email, name, ...e }) => ({ ...e, email: '', name: '' })),
+    jurors: (o.jurors || []).map(j => ({ name: j.name, role: j.role, role2: j.role2, registered_at: j.registered_at })),
+    elig: [], eligLog: [] };
 }
 
 export async function auth(request, env) {
@@ -122,9 +136,10 @@ export async function onRequestGet({ request, env }) {
     }
   } catch (e) {}
   const letterOnly = [...letterBy.entries()].filter(([k]) => !matched.has(k)).map(([, g]) => ({ name: g.nominator, films: g.films, last: g.last }));
-  return json({ user, admin: isAdmin, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
+  const out = { user, admin: isAdmin, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null,
-    ...ev, eligLog, check, checkStale, period: PERIOD, generated: new Date().toISOString() });
+    ...ev, eligLog, check, checkStale, period: PERIOD, vote: await voteView(env, user, env.JURY_ADMIN).catch(e => ({ error: String(e && e.message || e) })), generated: new Date().toISOString() };
+  return json((await isGuestJuror(env, user)) && !isAdmin ? guestView(out) : out);
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -142,6 +157,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
 
   // Self-registration with the jury passcode
+  const guest = body.action !== 'join' && await isGuestJuror(env, user);
+  if (guest && !['name', 'vote'].includes(body.action)) return json({ error: 'guest' }, 403);
   if (body.action === 'join') {
     if (await isJuror(env, user)) return json({ ok: true, already: true });
     if (!clean(body.name, 60)) return json({ error: 'name_required' }, 400);
@@ -149,12 +166,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const fails = t ? t.n : 0;
     if (fails >= MAX_JOIN_TRIES) return json({ error: 'locked', tries_left: 0 }, 429);
     const now = new Date().toISOString();
-    const good = !!env.JURY_PASSCODE && safeEqual(body.passcode, env.JURY_PASSCODE);
+    // two codes: the committee's (JURY_PASSCODE) and the one for invited guest jurors (JURY_GUEST_PASSCODE)
+    const isGuestCode = !!env.JURY_GUEST_PASSCODE && safeEqual(body.passcode, env.JURY_GUEST_PASSCODE);
+    const good = isGuestCode || (!!env.JURY_PASSCODE && safeEqual(body.passcode, env.JURY_PASSCODE));
     await env.DB.prepare('INSERT INTO join_attempts (email, ok, at) VALUES (?, ?, ?)').bind(user, good ? 1 : 0, now).run();
     if (!good) return json({ error: 'wrong_passcode', tries_left: Math.max(0, MAX_JOIN_TRIES - fails - 1) }, 403);
     const name = clean(body.name, 60) || null;
     await env.DB.batch([
-      env.DB.prepare('INSERT OR IGNORE INTO jurors (email, name, registered_at, via) VALUES (?, ?, ?, ?)').bind(user, name, now, 'passcode'),
+      env.DB.prepare('INSERT OR IGNORE INTO jurors (email, name, registered_at, via) VALUES (?, ?, ?, ?)').bind(user, name, now, isGuestCode ? 'guest' : 'passcode'),
+      // a guest code makes the juror a guest juror straight away (the chair does not need to tick anything)
+      ...(isGuestCode ? [env.DB.prepare('CREATE TABLE IF NOT EXISTS juror_roles (email TEXT PRIMARY KEY, role TEXT, role2 TEXT, updated_at TEXT)'),
+        env.DB.prepare("INSERT INTO juror_roles (email, role, role2, updated_at) VALUES (?, 'guest_juror', NULL, ?) ON CONFLICT(email) DO UPDATE SET role = 'guest_juror', updated_at = excluded.updated_at").bind(user, now)] : []),
       ...(name ? [env.DB.prepare('INSERT INTO judges (email, name, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at').bind(user, name, now)] : []),
     ]);
     return json({ ok: true });
@@ -194,6 +216,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
 
   // eligibility check (open after the nomination deadline too)
+  if (body.action === 'vote') {
+    const r = await voteAction(env, user, env.JURY_ADMIN, body);
+    return json(r, r.error ? 400 : 200);
+  }
   if (body.action === 'elig') {
     const r = await eligAction(env, user, env.JURY_ADMIN, body);
     if (r.error) return json(r, 400);
@@ -221,6 +247,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 export async function onRequestDelete({ request, env, waitUntil }) {
   const user = await auth(request, env);
   if (!user) return json({ error: 'unauthorized' }, 401);
+  if (await isGuestJuror(env, user)) return json({ error: 'guest' }, 403);
   if (!sameOrigin(request)) return json({ error: 'bad origin' }, 403);
   if (!(await isJuror(env, user))) return json({ error: 'not_registered' }, 403);
   if (!nominationsOpen()) return json({ error: 'closed' }, 403);

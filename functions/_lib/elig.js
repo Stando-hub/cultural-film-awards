@@ -13,7 +13,7 @@ export const PERIOD = { from: '2025-12-01', to: '2026-11-30' };
 export const VOTE_END = '2026-12-26T20:59:59+09:00';   // three hours before the record closes
 export const LOCK = '2026-12-26T23:59:59+09:00';
 
-const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
+export const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
 const nameKey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・·.\-_]/g, '');
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -40,7 +40,7 @@ export async function disqualified(env) {
 }
 
 // everyone who nominated this film (jury form + recommendation letters), with their juror email when they are registered
-async function nominatorsOf(env, k, jurors) {
+export async function nominatorsOf(env, k, jurors) {
   const out = [];
   const add = (name, email) => { if (!out.some(o => (email && o.email === email) || (!email && o.name === name))) out.push({ name, email: email || null }); };
   const ents = (await env.DB.prepare('SELECT e.email, COALESCE(NULLIF(e.name, \'\'), j.name, e.email) AS name, e.film FROM entries e LEFT JOIN judges j ON j.email = e.email WHERE e.deleted_at IS NULL').all()).results || [];
@@ -57,16 +57,19 @@ async function nominatorsOf(env, k, jurors) {
 
 // titles the chair can tick for each juror (several allowed); stored comma-separated in juror_roles.role
 // role = duty in this year's jury (temporary; sets what the system allows), role2 = title in the 文化評価委員会 (shown, and counts for advisors)
-export const ROLES = ['supreme_advisor', 'president', 'juror', 'secretariat_head', 'secretariat_acting', 'observer'];
+export const ROLES = ['supreme_advisor', 'president', 'juror', 'guest_juror', 'secretariat_head', 'secretariat_acting', 'observer'];
 export const TITLES = ['representative', 'supreme_advisor', 'standing_advisor', 'secretary_general', 'ethics_chair', 'secretariat_head'];
 const rolesOf = j => String((j && j.role) || '').split(',').filter(Boolean);
 const titlesOf = j => String((j && j.role2) || '').split(',').filter(Boolean);
-const isObserver = j => rolesOf(j).includes('observer');
-async function jurorList(env) {
+export const isObserver = j => rolesOf(j).includes('observer');
+export const isGuest = j => rolesOf(j).includes('guest_juror');
+// the eligibility check is the committee's own business: observers and guest jurors take no part and are not counted
+const outOfElig = j => isObserver(j) || isGuest(j);
+export async function jurorList(env) {
   return (await env.DB.prepare('SELECT j.email, COALESCE(g.name, j.name) AS name, r.role, r.role2 FROM jurors j LEFT JOIN judges g ON g.email = j.email LEFT JOIN juror_roles r ON r.email = j.email').all()).results || [];
 }
 // advisors: the jury's 最高顧問, and anyone who is 最高顧問 or 常任顧問 of the committee
-const isAdvisor = j => rolesOf(j).includes('supreme_advisor') || titlesOf(j).some(r => r === 'supreme_advisor' || r === 'standing_advisor');
+export const isAdvisor = j => rolesOf(j).includes('supreme_advisor') || titlesOf(j).some(r => r === 'supreme_advisor' || r === 'standing_advisor');
 export async function getAdvisors(env) {
   try { return (await jurorList(env)).filter(isAdvisor).map(j => j.email); } catch (e) { return []; }
 }
@@ -90,7 +93,7 @@ export async function setRole(env, user, admin, body) {
 async function stateOf(env, row, jurors, admin, advisors) {
   const noms = await nominatorsOf(env, row.k, jurors);
   const nomEmails = new Set(noms.map(n => n.email).filter(Boolean));
-  const voters = jurors.filter(j => !nomEmails.has(j.email) && !isObserver(j));
+  const voters = jurors.filter(j => !nomEmails.has(j.email) && !outOfElig(j));
   const votes = ((await env.DB.prepare('SELECT email, name, vote, note, at FROM elig_votes WHERE k = ? ORDER BY at').bind(row.k).all()).results || [])
     .filter(v => !nomEmails.has(v.email) && voters.some(j => j.email === v.email));
   const yes = votes.filter(v => v.vote === 'yes').length, no = votes.filter(v => v.vote === 'no').length;
@@ -114,7 +117,7 @@ export async function eligView(env, user, admin) {
       second_name: r.second_name, decided_at: r.decided_at, mine: r.proposed_by === user };
     if (r.status === 'confirm') {
       // any registered juror other than the proposer (and not an observer) may confirm
-      const can = jurors.filter(j => j.email !== r.proposed_by && !isObserver(j));
+      const can = jurors.filter(j => j.email !== r.proposed_by && !outOfElig(j));
       out.push({ ...base, canConfirm: can.map(j => j.name || j.email), iCanConfirm: can.some(j => j.email === user) && !locked });
       continue;
     }
@@ -122,7 +125,7 @@ export async function eligView(env, user, admin) {
     const s = await stateOf(env, r, jurors, admin, advisors);
     const mv = s.votes.find(v => v.email === user);
     const voted = new Set(s.votes.map(v => v.email));
-    const waiting = jurors.filter(j => !s.nomEmails.has(j.email) && !isObserver(j) && !voted.has(j.email));
+    const waiting = jurors.filter(j => !s.nomEmails.has(j.email) && !outOfElig(j) && !voted.has(j.email));
     const nameOf = e => { const j = jurors.find(x => x.email === e); return (j && j.name) || e; };
     out.push({ ...base, noms: s.noms.map(n => n.name), iAmNominator: s.nomEmails.has(user), myVote: mv ? mv.vote : null,
       votes: s.votes.map(v => ({ name: v.name, vote: v.vote, note: v.note, at: v.at, proposer: v.email === r.proposed_by })),
@@ -132,7 +135,7 @@ export async function eligView(env, user, admin) {
   }
   const advisorNames = jurors.filter(isAdvisor).map(j => j.name || j.email);
   const me = jurors.find(j => j.email === user);
-  return { elig: out, voteEnd: VOTE_END, lock: LOCK, votingOpen, locked, advisorNames, iAmObserver: !!(me && isObserver(me)) };
+  return { elig: out, voteEnd: VOTE_END, lock: LOCK, votingOpen, locked, advisorNames, iAmObserver: !!(me && outOfElig(me)) };
 }
 
 // body: { action: 'elig', op, title, kind?, release?, note?, vote?, email? }
@@ -154,7 +157,7 @@ export async function eligAction(env, user, admin, body) {
     .bind(k, title, action, user, myName, n || null, now);
   const votingOpen = t <= Date.parse(VOTE_END);
 
-  if (['propose', 'vote', 'confirm', 'reject'].includes(op) && me && isObserver(me)) return { error: 'is_observer' };
+  if (['propose', 'vote', 'confirm', 'reject'].includes(op) && me && outOfElig(me)) return { error: 'is_observer' };
   if (op === 'propose') {
     if (row && ['voting', 'confirm', 'disqualified'].includes(row.status)) return { error: 'exists' };
     const kind = body.kind === 'other' ? 'other' : 'date';
