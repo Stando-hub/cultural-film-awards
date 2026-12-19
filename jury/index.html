@@ -539,6 +539,9 @@
     #pg .v-row { grid-template-columns: 34px minmax(0, 1fr); } #pg .v-row .v-seg, #pg .v-row .v-uns { grid-column: 1 / -1; }
     .v-seg { width: 100%; } .v-o { min-width: 0; padding: 8px 4px; }
   }
+  .pg-end { text-align: center; color: #a88a5a; letter-spacing: 6px; font-size: 13px; margin: 22px 0 0; }
+  .pl-box.locked .pl-ck, .pl-box.locked .pl-nm { opacity: .4; }
+  .pl-lock { text-align: center; font-size: 13px; color: #b5562f; background: #fbf4ef; border: 1px dashed #e2bfae; padding: 8px; margin: 0 0 10px; }
 </style>
 </head>
 <body>
@@ -641,6 +644,8 @@ const T = {
   pgToVote: L('投票ページへ', '前往投票', '前往投票', 'Go to the vote'),
   plH: L('審査員の誓約', '評審誓約', '评审誓约', 'Juror’s Pledge'),
   plText: L('私は第二回文化映像賞の審査員として、上記の規程を熟読し理解しました。すべての作品を公正、独立、誠実な姿勢で審査し、個人的な利害や関係に左右されることなく、自らの票に責任を持つことを誓います。', '本人作為第二屆文化影像獎評審，已詳細閱讀並理解上述規章。本人承諾以公正、獨立、誠實的態度審查每一部作品，不受個人利害與關係影響，並為自己的每一票負責。', '本人作为第二届文化影像奖评审，已详细阅读并理解上述规章。本人承诺以公正、独立、诚实的态度审查每一部作品，不受个人利害与关系影响，并为自己的每一票负责。', 'As a juror of the 2nd Cultural Film Awards, I have read and understood the rules above. I pledge to judge every film fairly, independently and honestly, free from personal interest or connection, and to take responsibility for every vote I cast.'),
+  plLocked: L('規程を最後まで読むと、署名できるようになります。', '請先把規章讀到最後一條，才能簽署。', '请先把规章读到最后一条，才能签署。', 'Read the rules to the end to unlock the signature.'),
+  pgEnd: L('以上', '以上', '以上', 'End of the rules'),
   plRead: L('上記の規程をすべて読み、理解しました。', '我已詳細閱讀並理解上述規章。', '我已详细阅读并理解上述规章。', 'I have read and understood all of the rules above.'),
   plAgree: L('上記の誓約に従い、公正に審査します。', '我願遵守上述誓約，公正地進行評審。', '我愿遵守上述誓约，公正地进行评审。', 'I will keep this pledge and judge fairly.'),
   plSign: L('署名（お名前）', '署名（姓名）', '署名（姓名）', 'Signature (your name)'),
@@ -1329,8 +1334,9 @@ function renderPage() {
   const crest = `<div class="pg-crest"><img src="/images/logo-dark.svg" alt="" onerror="this.remove()"><div class="pg-org">${t('pgOrg')}</div></div>`;
   if (r === 'rules') {
     pg.innerHTML = `<div class="pg-paper">${back}${crest}<h1 class="pg-h">${t('pgRulesH')}</h1><p class="pg-sub">${t('pgRulesSub')}</p>
-      <div class="pg-doc">${tt(T.rulesDoc(jst((v.r1 || {}).start), jst((v.r1 || {}).end), jst((v.r2 || {}).start), jst((v.r2 || {}).end)))}</div>
+      <div class="pg-doc">${tt(T.rulesDoc(jst((v.r1 || {}).start), jst((v.r1 || {}).end), jst((v.r2 || {}).start), jst((v.r2 || {}).end)))}<div id="pgEnd" class="pg-end">— ${t('pgEnd')} —</div></div>
       ${pledgeBox(v)}</div>`;
+    if (!(v.pledge && v.pledge.signed)) setTimeout(watchReading, 50);
   } else {
     const ph = { before: t('vBefore'), open: t('vOpen'), deciding: t('vDeciding'), closed: t('vClosed') };
     const step = (n, rr) => `<div class="pg-step ${rr.phase === 'open' ? 'now' : ''}"><div class="pg-sl">${t('vR' + n + 's')}</div><div class="pg-sv"><b>${ph[rr.phase]}</b><span>${esc(jst(rr.start))} – ${esc(jst(rr.end))}</span></div></div>`;
@@ -1350,6 +1356,17 @@ function renderPage() {
   if (renderPage.last !== r) window.scrollTo(0, 0);
   renderPage.last = r;
 }
+let READ_ALL = false;   // has this reader scrolled to the last article of the rules?
+function watchReading() {
+  const end = document.getElementById('pgEnd'); if (!end || READ_ALL || !('IntersectionObserver' in window)) { if (end && !('IntersectionObserver' in window)) unlockPledge(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); unlockPledge(); } }, { threshold: 1 });
+  io.observe(end);
+}
+function unlockPledge() {
+  READ_ALL = true; const b = document.getElementById('plBox'); if (!b) return;
+  b.classList.remove('locked'); b.querySelector('.pl-lock').hidden = true;
+  b.querySelectorAll('input').forEach(x => x.disabled = false);
+}
 function pledgeBox(v) {
   if (!v.iAmVoter && !v.iAmObserver) return '';
   const list = (v.pledged || []);
@@ -1358,10 +1375,12 @@ function pledgeBox(v) {
       <div class="pl-sig"><span class="pl-stamp">${t('plStamp')}</span><div><div class="pl-name">${esc(v.pledge.name)}</div><div class="pl-at">${esc(jst(v.pledge.at))}</div></div></div>${who}
       <p class="pg-cta"><a class="go" href="#vote">🗳 ${t('pgToVote')}</a></p></div>`;
   if (v.sealed) return `<div class="pl-box">${who}</div>`;
-  return `<div class="pl-box"><h2>${t('plH')}</h2><p class="pl-text">${t('plText')}</p>
-    <label class="pl-ck"><input type="checkbox" id="plRead"> ${t('plRead')}</label>
-    <label class="pl-ck"><input type="checkbox" id="plAgree"> ${t('plAgree')}</label>
-    <label class="pl-nm"><span>${t('plSign')}</span><input type="text" id="plName" maxlength="60" placeholder="${esc(v.myName || '')}" autocomplete="name"></label>
+  const read = !!READ_ALL;
+  return `<div class="pl-box ${read ? '' : 'locked'}" id="plBox"><h2>${t('plH')}</h2><p class="pl-text">${t('plText')}</p>
+    <div class="pl-lock" ${read ? 'hidden' : ''}>🔒 ${t('plLocked')}</div>
+    <label class="pl-ck"><input type="checkbox" id="plRead" ${read ? '' : 'disabled'}> ${t('plRead')}</label>
+    <label class="pl-ck"><input type="checkbox" id="plAgree" ${read ? '' : 'disabled'}> ${t('plAgree')}</label>
+    <label class="pl-nm"><span>${t('plSign')}</span><input type="text" id="plName" maxlength="60" placeholder="${esc(v.myName || '')}" autocomplete="name" ${read ? '' : 'disabled'}></label>
     <button type="button" class="go pl-go" id="plGo" disabled>${t('plGo')}</button>${who}</div>`;
 }
 document.getElementById('pg').addEventListener('input', () => {
