@@ -1,6 +1,6 @@
 // Public feed of films nominated by the jury (film details only — no names, emails or reasons).
 // ?fill=… runs one step of the automatic detail look-up (poster, director names, countries) and hands on to the next.
-import { buildPublic, fillStep, kick, rebuildNow } from '../_lib/publish.js';
+import { buildPublic, fillStep, catchUp, rebuildNow } from '../_lib/publish.js';
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60' };
 export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
@@ -22,11 +22,11 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (last && last > (cached.updated || '')) {
     try {
       const out = await rebuildNow(env, null);
-      waitUntil(kick(env, url.origin, out.items).catch(() => {}));
+      waitUntil(catchUp(env, url.origin, out.items).catch(() => {}));
       return new Response(JSON.stringify(out), { headers: { ...headers, 'Cache-Control': 'no-store' } });
     } catch (err) { /* fall back to the saved list; the next visit tries again */ }
   }
-  // otherwise restart the look-up if something is still waiting
-  waitUntil(kick(env, url.origin, cached.items).catch(() => {}));
+  // otherwise translate / look up whatever is still waiting
+  waitUntil(catchUp(env, url.origin, cached.items).catch(() => {}));
   return new Response(row.json, { headers });
 }

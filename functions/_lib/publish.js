@@ -13,8 +13,29 @@ export async function buildPublic(env, origin) {
 // rebuild the public list right here (a Function cannot reliably call its own site, so this does not go through /api/nominations?fill)
 export async function rebuildNow(env, origin) {
   const out = await build(env);
-  if (origin) await kick(env, origin, out.items);
+  if (origin) await catchUp(env, origin, out.items);
   return out;
+}
+
+// translate a few waiting reasons and look up one film right here (no call to our own site), then rebuild if anything changed
+export async function catchUp(env, origin, items) {
+  let changed = false;
+  try {
+    await ensureTable(env);
+    const map = await trMap(env);
+    if (origin && await seedHand(env, origin, items, map)) changed = true;
+    for (let i = 0; i < 4; i++) {
+      const t = nextUntranslated(items, map); if (!t) break;
+      const r = await translateOne(env, t);
+      map.set(t, { ja: t, json: r ? JSON.stringify(r) : (map.get(t) || {}).json, ok: r ? 1 : ((map.get(t) || {}).ok || 0), checked_at: new Date().toISOString() });
+      if (r) changed = true;
+    }
+    const it = await nextPending(env, items);
+    if (it) { await enrichOne(env, it); changed = true; }
+    if (changed) items = (await build(env)).items;
+    if (origin) await kick(env, origin, items);   // anything still left: try the step-by-step look-up too
+  } catch (e) {}
+  return changed;
 }
 
 // start the automatic look-up of the next film that still needs details (runs as a separate request each time)
