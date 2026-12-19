@@ -117,6 +117,8 @@ export async function tallyR1(env, cands, jurors, ph, nameOf) {
 // round 2 result for each award
 export async function tallyR2(env, short, jurors, ph, nameOf) {
   const bs = await ballots(env, 2), vs = new Set(voters(jurors).map(j => j.email));
+  const guests = new Set(jurors.filter(j => isGuest(j) && !isObserver(j)).map(j => j.email));
+  const minPair = bs.some(b => guests.has(b.email)) ? MIN_SEEN_GUEST : MIN_SEEN;   // jurors needed to decide one head-to-head
   const out = {};
   for (let c = 1; c <= CATS; c++) {
     const list = short[c] || [], size = list.length, mine = bs.filter(b => b.cat_no === c && vs.has(b.email));
@@ -124,23 +126,33 @@ export async function tallyR2(env, short, jurors, ph, nameOf) {
     if (!size) { out[c] = { size, voters: 0, vacant: true }; continue; }
     if (size === 1) {
       const cast = mine.filter(b => b.b.yn === 'yes' || b.b.yn === 'no'), yes = cast.filter(b => b.b.yn === 'yes').length, n = cast.length;
-      out[c] = { size, voters: mine.length, yes, no: n - yes, need: Math.floor(n / 2) + 1, winner: n && yes > n / 2 ? list[0] : null, vacant: !(n && yes > n / 2) };
+      const ok = n >= minPair && yes > n / 2;
+      out[c] = { size, voters: mine.length, yes, no: n - yes, need: Math.floor(n / 2) + 1, minCast: minPair, winner: ok ? list[0] : null, vacant: !ok };
       continue;
     }
-    const pts = size >= 3 ? [3, 2, 1] : [2, 1];
-    const films = list.map(f => {
-      let score = 0, firsts = 0;
-      for (const b of mine) { const i = (b.b.ranks || []).indexOf(f.k); if (i >= 0) { score += pts[i] || 0; if (i === 0) firsts++; } }
-      return { ...f, score, firsts, seen: mine.filter(b => !(b.b.unseen || []).includes(f.k)).length };
-    }).sort((a, b) => b.score - a.score || b.firsts - a.firsts);
-    const top = films[0], level = films.filter(f => f.score === top.score && f.firsts === top.firsts);
-    let winner = mine.length && top.score ? top : null, tie = null;
+    // head-to-head: every pair of nominees is compared using only the jurors who saw both.
+    // A juror's ranked films come first in their order; films they saw but did not rank share the place after them.
+    const pos = (bb, k) => (bb.unseen || []).includes(k) ? null : ((bb.ranks || []).indexOf(k) >= 0 ? (bb.ranks || []).indexOf(k) : 99);
+    const films = list.map(f => ({ ...f, wins: 0, losses: 0, draws: 0, margin: 0, firsts: mine.filter(x => (x.b.ranks || [])[0] === f.k).length, seen: mine.filter(x => pos(x.b, f.k) !== null).length }));
+    const matches = [];
+    for (let i = 0; i < films.length; i++) for (let j = i + 1; j < films.length; j++) {
+      const A = films[i], B = films[j]; let av = 0, bv = 0, n = 0;
+      for (const x of mine) { const pa = pos(x.b, A.k), pb = pos(x.b, B.k); if (pa === null || pb === null) continue; n++; if (pa < pb) av++; else if (pb < pa) bv++; }
+      const valid = n >= minPair, m = { a: A.k, b: B.k, av, bv, n, valid, win: valid && av !== bv ? (av > bv ? A.k : B.k) : null };
+      matches.push(m);
+      if (m.win === A.k) { A.wins++; B.losses++; } else if (m.win === B.k) { B.wins++; A.losses++; } else { A.draws++; B.draws++; }
+      if (valid) { A.margin += av - bv; B.margin += bv - av; }
+    }
+    films.sort((x, y) => y.wins - x.wins || y.margin - x.margin);
+    const top = films[0], level = films.filter(f => f.wins === top.wins && f.margin === top.margin);
+    const anyValid = matches.some(m => m.valid);
+    let winner = mine.length && anyValid ? top : null, tie = null;
     if (winner && level.length > 1) {
       const r = await settle(env, 2, c, level, 1, nameOf);
       tie = r.state; tie.unresolved = !!r.unresolved;
       winner = r.unresolved ? null : level.find(f => f.k === r.pick[0]) || null;
     }
-    out[c] = { size, voters: mine.length, films, winner, tie, vacant: !mine.length || !top.score };
+    out[c] = { size, voters: mine.length, films, matches, minPair, winner, tie, vacant: !mine.length || !anyValid };
   }
   return out;
 }
