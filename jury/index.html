@@ -388,6 +388,20 @@
   .cat-by + .cat-by { border-top: 1px dotted #d9d2c4; margin-top: 8px; padding-top: 8px; }
   .cat-by .reason { margin-top: 4px; }
   .cat-n { font-size: 11.5px; color: #b5562f; margin-top: 4px; }
+  /* all films: one compact line each */
+  .ea { border: 1.5px solid var(--ink); background: #fff; font-size: 13px; }
+  .ea-r { display: grid; grid-template-columns: minmax(0, 1fr) 92px 64px; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #ece6da; }
+  .ea-r:last-child { border-bottom: 0; }
+  .ea-h { background: #f4f1ea; font-size: 11px; letter-spacing: 1px; color: var(--mute); padding: 6px 12px; position: sticky; top: 52px; z-index: 2; }
+  .ea-h span:nth-child(n+2) { text-align: center; white-space: nowrap; font-size: 10.5px; letter-spacing: 0; }
+  .ea-f { min-width: 0; line-height: 1.35; } .ea-f .t-jp { font-weight: 600; font-size: 13.5px; display: block; }
+  .ea-f .t-orig { display: block; font-size: 12px; color: #8a8478; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ea-f small { display: block; font-size: 11.5px; color: #6a665e; margin-top: 1px; }
+  .ea-d { text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; } .ea-d .nf { color: #b5562f; font-size: 11.5px; } .ea-d .el-st { margin-top: 3px; font-size: 10.5px; }
+  .ea-a { text-align: center; }
+  .ea-b { width: 34px; height: 30px; border: 1px solid #d8b1a6; background: #fff; color: #8a3a2a; font-size: 14px; cursor: pointer; }
+  .ea-b:hover { background: #fbf1ec; }
+  @media (max-width: 700px) { .ea-r { grid-template-columns: minmax(0, 1fr) 78px 56px; gap: 6px; padding: 8px 10px; } .ea-h { top: 46px; } }
 </style>
 </head>
 <body>
@@ -460,6 +474,7 @@ const T = {
     '<ul><li><b>按作品</b>：每部作品的推荐人与推荐数</li><li><b>按奖项</b>：每个奖项的作品与推荐理由</li><li><b>推荐书</b>：每位评审的推荐（推荐书与网页推荐合并显示）</li><li><b>最终投票</b>：最终投票记录</li><li><b>评审名单</b>：评审名单与提交状况</li><li><b>资格确认</b>：取消资格的提议、确认与投票</li></ul>',
     '<ul><li><b>By film</b>: who nominated each film, and how many times</li><li><b>By award</b>: the films and reasons for each award</li><li><b>Letters</b>: each juror’s nominations, letters and web together</li><li><b>Final votes</b>: the final vote record</li><li><b>Jurors</b>: the jury list and who has submitted</li><li><b>Eligibility</b>: proposals, confirmations and votes on eligibility</li></ul>'),
   nNoms: L(n => `推薦 ${n} 件`, n => `${n} 位推薦`, n => `${n} 位推荐`, n => `${n} nominations`),
+  eShortProp: L('対象外提案', '提議取消', '提议取消', 'Rule out'),
   recTools: L('書き出し', '匯出', '导出', 'Export'),
   nFilmsBy: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n} film${n === 1 ? '' : 's'}`),
   viaLetter: L('推薦書', '推薦書', '推荐书', 'Letter'), viaWeb: L('Web', '網頁', '网页', 'Web'),
@@ -1107,7 +1122,8 @@ function eligFilms() {
     const keys = [...new Set(list.map(n => ekey(n.film_jp)))];
     let rel = null; for (const k of keys) if (chk[k]) { rel = chk[k]; break; }
     const row = rows.find(r => keys.some(k => esame(r.k, k))) || null;
-    return { title: f.film_jp, orig: f.film_orig || '', cats: [...new Set(list.map(n => n.cat_no))].sort(), nominators: [...new Set(list.map(n => n.nominator))], rel, row };
+    const tl = filmTitles(list);
+    return { title: f.film_jp, disp: tl.jp, orig: tl.orig, cats: [...new Set(list.map(n => n.cat_no))].sort(), nominators: [...new Set(list.map(n => n.nominator))], rel, row };
   });
 }
 function eStatusTag(st) { return `<span class="el-st s-${st}">${esc(t('eS_' + st))}</span>`; }
@@ -1178,9 +1194,10 @@ function renderElig() {
     sec(t('eOpen'), voting, 'prop') +
     sec(t('eFlag'), flagged, 'flag', `<p class="fl-note">${t('eFlagSub')}</p>`) +
     sec(t('eDone2'), done, 'kept') +
-    `<h3 class="el-h">${t('eAll')} <span class="n">${films.length}</span></h3><table class="el-all"><thead><tr><th>${t('hFilm')}</th><th>${t('eNoms')}</th><th>${t('eRel')}</th><th>${t('eStatus')}</th><th></th></tr></thead><tbody>` +
-    films.map(e => `<tr data-title="${esc(e.title)}"><td><div class="t-jp">${esc(e.title)}</div><div class="t-orig">${esc(e.orig)}</div></td><td style="font-size:12px">${e.nominators.map(esc).join('<br>')}</td><td>${e.rel ? esc(e.rel) : `<b>${t('eNotFound')}</b>`}</td>
-      <td>${e.row ? eStatusTag(e.row.status) : (!e.rel ? eStatusTag('flag') : '')}</td><td>${!d.iAmObserver && (!e.row || e.row.status === 'ok') ? `<button type="button" class="mini warn" data-eop="propose" data-jump="1">${t('ePropose')}</button>` : ''}</td></tr>`).join('') + '</tbody></table>' +
+    `<h3 class="el-h">${t('eAll')} <span class="n">${films.length}</span></h3><div class="ea"><div class="ea-r ea-h"><span>${t('hFilm')} · ${t('eNoms')}</span><span>${t('eRel')}</span><span>${t('eShortProp')}</span></div>` +
+    films.map(e => `<div class="ea-r" data-title="${esc(e.title)}"><div class="ea-f"><b class="t-jp">${esc(e.disp || e.title)}</b>${e.orig ? `<i class="t-orig">${esc(e.orig)}</i>` : ''}<small>${e.nominators.map(esc).join('・')}</small></div>
+      <div class="ea-d">${e.rel ? esc(e.rel.replace(/-/g, '/')) : `<b class="nf">${t('eNotFound')}</b>`}${e.row && e.row.status !== 'ok' ? `<br>${eStatusTag(e.row.status)}` : ''}</div>
+      <div class="ea-a">${!d.iAmObserver && !locked && (!e.row || e.row.status === 'ok') ? `<button type="button" class="ea-b" data-eop="propose" data-jump="1" title="${esc(t('ePropose'))}" aria-label="${esc(t('ePropose'))}">⚑</button>` : ''}</div></div>`).join('') + '</div>' +
     `<h3 class="el-h">${t('eLog')} <span class="n">${log.length}</span></h3>` + (log.length ? `<table class="el-log"><thead><tr><th>${t('hDate')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th></th><th>${t('hComment')}</th></tr></thead><tbody>` +
       log.map(x => `<tr><td style="white-space:nowrap">${esc(jst(x.at))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(T['eA_' + x.action] ? t('eA_' + x.action) : x.action)}</td><td class="reason">${linkify(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
   if (EFORM) { const ta = box.querySelector('.el-form textarea'); if (ta) ta.focus(); }
@@ -1418,7 +1435,7 @@ function applyFilms(d) {
   FL.films.forEach((f, i) => { f.i = i; f.zh = (d.zh || {})[f.t] || null; f.o = (d.orig || {})[f.id] || (f.zh && f.zh[3]) || ''; if (f.o && norm(f.o) === norm(f.t)) f.o = ''; });
   FL.zhPending = d.zhPending;
   fillDatalist(); buildListUI();
-  if (DATA) { renderFilmsTab(); renderCatsTab(); }
+  if (DATA) { renderFilmsTab(); renderCatsTab(); if (!EFORM) renderElig(); }
 }
 function fillDatalist() {
   const dl = document.getElementById('cfaFilms') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'cfaFilms' }));
