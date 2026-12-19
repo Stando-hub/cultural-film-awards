@@ -111,13 +111,20 @@ export async function onRequestGet({ request, env }) {
   const [ev, eligLog, pub] = await Promise.all([
     eligView(env, user, env.JURY_ADMIN),
     all('SELECT k, title, action, who_name, note, at FROM elig_log ORDER BY id DESC LIMIT 400'),
-    env.DB.prepare('SELECT json FROM pub_cache WHERE id = 1').first().catch(() => null),
+    env.DB.prepare('SELECT json, updated_at FROM pub_cache WHERE id = 1').first().catch(() => null),
   ]);
-  let check = {}; try { check = (JSON.parse(pub.json).check) || {}; } catch (e) {}
+  let check = {}, checkStale = false; try { check = (JSON.parse(pub.json).check) || {}; } catch (e) {}
+  // the release-date check is part of the public list; if a nomination came in after it was built, rebuild it first
+  try {
+    const m = await env.DB.prepare('SELECT MAX(MAX(created_at), COALESCE(MAX(deleted_at), \'\')) AS t FROM entries').first();
+    if (m && m.t && (!pub || m.t > (pub.updated_at || ''))) {
+      try { const out = await rebuildNow(env, null); check = out.check || check; } catch (e) { checkStale = true; }
+    }
+  } catch (e) {}
   const letterOnly = [...letterBy.entries()].filter(([k]) => !matched.has(k)).map(([, g]) => ({ name: g.nominator, films: g.films, last: g.last }));
   return json({ user, admin: isAdmin, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null,
-    ...ev, eligLog, check, period: PERIOD, generated: new Date().toISOString() });
+    ...ev, eligLog, check, checkStale, period: PERIOD, generated: new Date().toISOString() });
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);

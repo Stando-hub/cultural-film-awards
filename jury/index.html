@@ -439,6 +439,7 @@
     .jt td:nth-child(n+5) { grid-column: 1; }
     .jt td:nth-child(5) { margin-top: 4px; }
   }
+  .nf-wait { color: #8a8478; font-size: 11.5px; }
 </style>
 </head>
 <body>
@@ -516,6 +517,7 @@ const T = {
     '<ul><li><b>按作品</b>：每部作品的推荐人与推荐数</li><li><b>按奖项</b>：每个奖项的作品与推荐理由</li><li><b>推荐书</b>：每位评审的推荐（推荐书与网页推荐合并显示）</li><li><b>最终投票</b>：最终投票记录</li><li><b>评审名单</b>：评审名单与提交状况</li><li><b>资格确认</b>：取消资格的提议、确认与投票</li></ul>',
     '<ul><li><b>By film</b>: who nominated each film, and how many times</li><li><b>By award</b>: the films and reasons for each award</li><li><b>Letters</b>: each juror’s nominations, letters and web together</li><li><b>Final votes</b>: the final vote record</li><li><b>Jurors</b>: the jury list and who has submitted</li><li><b>Eligibility</b>: proposals, confirmations and votes on eligibility</li></ul>'),
   nNoms: L(n => `推薦 ${n} 件`, n => `${n} 位推薦`, n => `${n} 位推荐`, n => `${n} nominations`),
+  eChecking: L('確認中…', '核對中…', '核对中…', 'Checking…'),
   eShortProp: L('対象外提案', '提議取消', '提议取消', 'Rule out'),
   ogH: L('第二回 評審会 組織', '第二屆 評審會 組織', '第二届 评审会 组织', '2nd Jury — Organisation'),
   ogEmpty: L('まだ職務が設定されていません。下の名簿で職務を選ぶと、ここに表示されます。', '尚未設定職務。在下方名單選擇職務後，會顯示在這裡。', '尚未设定职务。在下方名单选择职务后，会显示在这里。', 'No duties set yet. Choose duties in the list below and they will appear here.'),
@@ -1277,7 +1279,7 @@ function renderElig() {
     return btn('propose', t('ePropose'), 'warn') + (!e.rel && !(r && r.status === 'ok') ? btn('ok', t('eFine'), 'ok') : '');
   };
   const voting = films.filter(e => e.row && ['voting', 'confirm'].includes(e.row.status));
-  const flagged = films.filter(e => !e.rel && !e.row);
+  const flagged = d.checkStale ? [] : films.filter(e => !e.rel && !e.row);
   const done = films.filter(e => e.row && ['disqualified', 'kept'].includes(e.row.status));
   const sec = (title, list, cls, extra) => `<h3 class="el-h">${title} <span class="n">${list.length}</span></h3>${extra || ''}` +
     (list.length ? list.map(e => eRow(e, e.row && e.row.status === 'disqualified' ? 'dq' : cls, actsFor(e), e.row && e.row.status !== 'ok' ? eWhy(e.row) : '')).join('') : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
@@ -1290,7 +1292,7 @@ function renderElig() {
     sec(t('eDone2'), done, 'kept') +
     `<h3 class="el-h">${t('eAll')} <span class="n">${films.length}</span></h3><div class="ea"><div class="ea-r ea-h"><span>${t('hFilm')} · ${t('eNoms')}</span><span>${t('eRel')}</span><span>${t('eShortProp')}</span></div>` +
     films.map(e => `<div class="ea-r" data-title="${esc(e.title)}"><div class="ea-f"><b class="t-jp">${esc(e.disp || e.title)}</b>${e.orig ? `<i class="t-orig">${esc(e.orig)}</i>` : ''}<small>${e.nominators.map(esc).join('・')}</small></div>
-      <div class="ea-d">${e.rel ? esc(e.rel.replace(/-/g, '/')) : `<b class="nf">${t('eNotFound')}</b>`}${e.row && e.row.status !== 'ok' ? `<br>${eStatusTag(e.row.status)}` : ''}</div>
+      <div class="ea-d">${e.rel ? esc(e.rel.replace(/-/g, '/')) : d.checkStale ? `<span class="nf-wait">${t('eChecking')}</span>` : `<b class="nf">${t('eNotFound')}</b>`}${e.row && e.row.status !== 'ok' ? `<br>${eStatusTag(e.row.status)}` : ''}</div>
       <div class="ea-a">${!d.iAmObserver && !locked && (!e.row || e.row.status === 'ok') ? `<button type="button" class="ea-b" data-eop="propose" data-jump="1" title="${esc(t('ePropose'))}" aria-label="${esc(t('ePropose'))}">⚑</button>` : ''}</div></div>`).join('') + '</div>' +
     `<h3 class="el-h">${t('eLog')} <span class="n">${log.length}</span></h3>` + (log.length ? `<table class="el-log"><thead><tr><th>${t('hDate')}</th><th>${t('hFilm')}</th><th>${t('hJuror')}</th><th></th><th>${t('hComment')}</th></tr></thead><tbody>` +
       log.map(x => `<tr><td style="white-space:nowrap">${esc(jst(x.at))}</td><td>${esc(x.title)}</td><td>${esc(x.who_name)}</td><td>${esc(T['eA_' + x.action] ? t('eA_' + x.action) : x.action)}</td><td class="reason">${linkify(x.note || '')}</td></tr>`).join('') + '</tbody></table>' : `<div class="empty" style="padding:14px">${t('eNone')}</div>`);
