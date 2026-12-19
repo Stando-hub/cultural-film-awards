@@ -418,14 +418,15 @@ html[lang="zh-Hans"] body { font-family: 'Helvetica Neue', Arial, 'PingFang SC',
 }
 .lang-switch.open .lang-menu { display: block; }
 .lang-menu button {
-  display: flex; justify-content: space-between; align-items: baseline;
+  display: flex; justify-content: flex-start; align-items: baseline;
   width: 100%; background: none; border: 0; cursor: pointer;
   color: #d6dbe3; text-align: left; padding: 9px 18px; font-size: 14px; letter-spacing: 1px;
 }
-.lang-menu button small { color: #7d8594; font-size: 11px; margin-left: 12px; }
+.lang-menu button small { color: #7d8594; font-size: 11px; margin-left: auto; padding-left: 12px; }
+.lang-menu button::before { content: ""; display: inline-block; width: 16px; flex: none; }
 .lang-menu button:hover { background: rgba(255,255,255,0.06); color: #fff; }
 .lang-menu button[aria-current="true"] { color: #fff; }
-.lang-menu button[aria-current="true"]::before { content: "•"; margin-right: 8px; }
+.lang-menu button[aria-current="true"]::before { content: "•"; }
 
 /* ---------- banner text ---------- */
 .hero-title { margin: 0 0 6px; line-height: 1.2; }
