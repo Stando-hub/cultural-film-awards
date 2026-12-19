@@ -24,15 +24,15 @@ export async function catchUp(env, origin, items) {
     await ensureTable(env);
     const map = await trMap(env);
     if (origin && await seedHand(env, origin, items, map)) changed = true;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       const t = nextUntranslated(items, map); if (!t) break;
       const r = await translateOne(env, t);
       map.set(t, { ja: t, json: r ? JSON.stringify(r) : (map.get(t) || {}).json, ok: r ? 1 : ((map.get(t) || {}).ok || 0), checked_at: new Date().toISOString() });
       if (r) changed = true;
     }
+    if (changed) items = (await build(env)).items;           // publish the translations straight away
     const it = await nextPending(env, items);
-    if (it) { await enrichOne(env, it); changed = true; }
-    if (changed) items = (await build(env)).items;
+    if (it) { await enrichOne(env, it); items = (await build(env)).items; changed = true; }
     if (origin) await kick(env, origin, items);   // anything still left: try the step-by-step look-up too
   } catch (e) {}
   return changed;
