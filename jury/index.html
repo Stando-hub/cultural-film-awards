@@ -473,7 +473,11 @@
   body.pg-mode main > .toprow, body.pg-mode main > #h1, body.pg-mode #app > :not(#pg) { display: none !important; }
   .pg-paper { max-width: 760px; margin: 0 auto; background: #fdfbf6; border: 1px solid #cdbf9f; outline: 1px solid #cdbf9f; outline-offset: 5px; padding: 30px 40px 36px; position: relative; }
   .pg-paper.wide { max-width: 980px; }
-  .pg-back { position: absolute; left: 16px; top: 12px; font-size: 12px; color: #7a6448; text-decoration: none; }
+  .pg-back { position: relative; display: inline-block; margin: -8px 0 14px -6px; font-size: 13px; font-weight: 700; color: #123c40; background: linear-gradient(180deg, rgba(217,238,238,.92), rgba(141,188,192,.85)); border: 1px solid rgba(95,150,156,.7); backdrop-filter: blur(2px); text-decoration: none; padding: 6px 12px 6px 10px; border-radius: 999px; box-shadow: 0 0 0 0 rgba(120,180,186,.6); animation: backPulse 1.8s ease-in-out infinite; z-index: 5; }
+  .pg-back:hover { background: linear-gradient(180deg, #d9eeee, #8dbcc0); }
+  @keyframes backPulse { 0% { box-shadow: 0 0 0 0 rgba(120,180,186,.7); } 70% { box-shadow: 0 0 0 10px rgba(120,180,186,0); } 100% { box-shadow: 0 0 0 0 rgba(120,180,186,0); } }
+  @media (prefers-reduced-motion: reduce) { .pg-back { animation: none; } }
+  .pg-foot { text-align: center; margin-top: 28px; } .pg-foot .pg-back { margin: 0; }
   .pg-crest { text-align: center; margin: 14px 0 6px; } .pg-crest img { height: 44px; opacity: .85; }
   .pg-org { font-size: 11.5px; letter-spacing: 4px; color: #8a6a3e; margin-top: 6px; }
   .pg-h { text-align: center; font-family: var(--jp); font-size: 28px; letter-spacing: 8px; margin: 10px 0 4px; font-weight: 700; color: #2b2116; }
@@ -1376,7 +1380,7 @@ function renderPage() {
   if (r === 'rules') {
     pg.innerHTML = `<div class="pg-paper">${back}${crest}<h1 class="pg-h">${t('pgRulesH')}</h1><p class="pg-sub">${t('pgRulesSub')}</p>
       <div class="pg-doc">${tt(T.rulesDoc(jst((v.r1 || {}).start), jst((v.r1 || {}).end), jst((v.r2 || {}).start), jst((v.r2 || {}).end)))}<div id="pgEnd" class="pg-end">— ${t('pgEnd')} —</div></div>
-      ${pledgeBox(v)}</div>`;
+      ${pledgeBox(v)}<div class="pg-foot">${back}</div></div>`;
     if (!(v.pledge && v.pledge.signed)) setTimeout(watchReading, 50);
   } else {
     const ph = { before: t('vBefore'), open: t('vOpen'), tie: t('vTieDay'), closed: t('vClosed') };
@@ -1391,7 +1395,7 @@ function renderPage() {
     const r2first = v.r2.phase !== 'before';
     const p1 = `<h2 class="pg-rh">${t('vR1')}</h2>` + (v.r1.phase === 'before' ? r1Preview(v) : v.r1.phase === 'open' ? r1Ballot(v) : r1Result(v));
     const p2 = `<h2 class="pg-rh">${t('vR2')}</h2>` + (v.r2.phase === 'before' ? `<div class="pg-note">${t('vSoon2', jst(v.r2.start))}</div>` : v.r2.phase === 'open' ? r2Ballot(v) : r2Result(v));
-    h += (r2first ? p2 + p1 : p1 + p2) + '</div>';
+    h += (r2first ? p2 + p1 : p1 + p2) + `<div class="pg-foot">${back}</div></div>`;
     pg.innerHTML = h;
   }
   if (renderPage.last !== r) window.scrollTo(0, 0);

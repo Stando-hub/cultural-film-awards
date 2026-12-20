@@ -230,6 +230,14 @@
     color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: .9px rgba(17,17,17,.85);
     background: repeating-linear-gradient(-32deg, rgba(17,17,17,.45) 0 1px, transparent 1px 4px); -webkit-background-clip: text; background-clip: text; font-variant-numeric: lining-nums; }
   @media (max-width: 760px) { .card + .card::before { left: 30%; right: 30%; top: 0; bottom: auto; border-left: 0; border-top: 1px solid #dcd6ca; } }
+  /* the live nominations card: a blinking lamp and a soft pulse so people find the list */
+  a.card--live { animation: liveGlow 2.6s ease-in-out infinite; }
+  @keyframes liveGlow { 0%, 100% { background-color: rgba(141,188,192,0); } 50% { background-color: rgba(141,188,192,.16); } }
+  a.card--live .lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 0, #d9eeee 30%, #8dbcc0 75%, #6fa3a8 100%); margin-right: 9px; vertical-align: 1px; animation: lamp 1.3s ease-in-out infinite; }
+  @keyframes lamp { 0% { box-shadow: 0 0 0 0 rgba(120,180,186,.75), 0 0 6px rgba(141,188,192,.9); opacity: 1; } 60% { box-shadow: 0 0 0 10px rgba(120,180,186,0), 0 0 2px rgba(141,188,192,.3); opacity: .5; } 100% { box-shadow: 0 0 0 0 rgba(120,180,186,0), 0 0 6px rgba(141,188,192,.9); opacity: 1; } }
+  a.card--live .live-go { display: block; margin-top: 10px; font-size: 12px; letter-spacing: 2px; color: #3f7f85; font-weight: 600; animation: goNudge 1.6s ease-in-out infinite; }
+  @keyframes goNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { a.card--live, a.card--live .lamp, a.card--live .live-go { animation: none; } }
   /* v14: archive — light tan band, ornate chest, paper rising out of it; light footer */
   .archive-band { --brown: #4a3622; background: #e9e1d2; color: var(--brown); padding: 14px 22px 14px; position: relative; z-index: 5; overflow: visible; border-top: 1px solid rgba(74,54,34,.18);
     background-image: repeating-linear-gradient(-32deg, rgba(74,54,34,.035) 0 1px, transparent 1px 7px); }
@@ -409,7 +417,8 @@
   <div class="cards">
     <a class="card card--live" href="2026/submissions.html">
       <h3><span data-l="ja">選考応募作品</span><span data-l="en">Official Selection Submissions</span><span data-l="zh-Hant">提名影片</span><span data-l="zh-Hans">提名影片</span></h3>
-      <div class="status status--live"><span data-l="ja">公開中 · <span class="live-n">6</span>作品</span><span data-l="en">Now open · <span class="live-n">6</span> films</span><span data-l="zh-Hant">已公開 · <span class="live-n">6</span>部</span><span data-l="zh-Hans">已公开 · <span class="live-n">6</span>部</span></div>
+      <div class="status status--live"><i class="lamp"></i><span data-l="ja">公開中 · <span class="live-n">6</span>作品</span><span data-l="en">Now open · <span class="live-n">6</span> films</span><span data-l="zh-Hant">已公開 · <span class="live-n">6</span>部</span><span data-l="zh-Hans">已公开 · <span class="live-n">6</span>部</span></div>
+      <span class="live-go"><span data-l="ja">▶ 推薦作品の一覧はこちら</span><span data-l="en">▶ See all nominated films</span><span data-l="zh-Hant">▶ 點此查看提名名單</span><span data-l="zh-Hans">▶ 点此查看提名名单</span></span>
     </a>
     <div class="card">
       <h3><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></h3>
