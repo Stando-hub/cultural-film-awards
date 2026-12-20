@@ -557,6 +557,7 @@
   .v-m { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px 10px; align-items: baseline; font-size: 13px; padding: 4px 0; border-bottom: 1px dotted #eadfca; }
   .v-m span:first-child { text-align: right; } .v-m span.w { font-weight: 700; color: #b5562f; } .v-m b { font-variant-numeric: tabular-nums; }
   .v-m em { grid-column: 1 / -1; text-align: center; font-style: normal; font-size: 11px; color: #8a7a62; }
+  .v-nm .v-n { font-weight: 500; color: #8a7a62; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -721,6 +722,7 @@ const T = {
   vSoon2: L(a => `ノミネート投票の結果確定後、${a} に開始します。`, a => `入圍投票結果確定後，於 ${a} 開始。`, a => `入围投票结果确定后，于 ${a} 开始。`, a => `Opens ${a}, after the shortlist vote is final.`),
   vCands: L(n => `候補 ${n} 本`, n => `候選 ${n} 部`, n => `候选 ${n} 部`, n => `${n} candidates`),
   vNoCands: L('この部門には候補作がありません。', '此獎項沒有候選作品。', '此奖项没有候选作品。', 'No candidates in this award.'),
+  vCount: L(n => `（${n}本）`, n => `（${n}部）`, n => `（${n}部）`, n => ` (${n})`),
   vPicked: L((n, m) => `${n}/${m} 本選択`, (n, m) => `已選 ${n}/${m}`, (n, m) => `已选 ${n}/${m}`, (n, m) => `${n}/${m} picked`),
   vVoted: L((n, m) => `${n}/${m} 人が投票済み`, (n, m) => `${n}/${m} 位已投票`, (n, m) => `${n}/${m} 位已投票`, (n, m) => `${n}/${m} voted`),
   vSave: L('この部門の票を保存', '儲存此獎項的投票', '保存此奖项的投票', 'Save this award'),
@@ -1478,7 +1480,7 @@ function renderVote() {
   h += r2first ? part2 + part1 : part1 + part2;
   box.innerHTML = h;
 }
-const vcard = (c, meta, body, attrs = '') => `<div class="v-cat" ${attrs}><div class="v-l"><div class="v-no">${cno(c)}</div><div class="v-nm">${esc(catName(c))}</div>${meta ? `<div class="v-meta">${meta}</div>` : ''}</div><div class="v-r">${body}</div></div>`;
+const vcard = (c, meta, body, attrs = '', n = 0) => `<div class="v-cat" ${attrs}><div class="v-l"><div class="v-no">${cno(c)}</div><div class="v-nm">${esc(catName(c))}${n ? `<span class="v-n">${t('vCount', n)}</span>` : ''}</div>${meta ? `<div class="v-meta">${meta}</div>` : ''}</div><div class="v-r">${body}</div></div>`;
 function r1Preview(v) {
   return `<div class="pg-note">${t('vSoon', jst(v.r1.start))}</div><div class="v-cats">` + CATS.map((_, i) => { const c = i + 1, fs = v.r1.cands[c] || [];
     return vcard(c, t('vCands', fs.length), `<div class="v-list">${fs.map(f => `<div class="v-f">${vposter(f)}${vfilm(f)}</div>`).join('') || `<p class="fl-note">${t('vNoCands')}</p>`}</div>`); }).join('') + '</div>';
@@ -1498,7 +1500,7 @@ function r1Ballot(v) {
     const rows = fs.map(f => `<div class="v-row ${st.picks.includes(f.k) ? 'yes' : st.seen.includes(f.k) ? 'seen' : ''}">${vposter(f)}${vfilm(f)}<div class="v-seg">${opt(f, 'yes', t('vOptYes'))}${opt(f, 'seen', t('vOptSeen'))}${opt(f, 'no', t('vOptUnseen'))}</div></div>`).join('');
     const act = can ? `<div class="v-act"><span class="v-st ${mine && !dirty ? 'ok' : dirty ? 'dirty' : ''}">${mine && !dirty ? '✓ ' + t('vSaved', mine.picks.length ? t('vNFilms', mine.picks.length) : t('vNone')) : dirty ? t('vUnsaved') : t('vNotYet')}</span>
         <button type="button" class="go" data-vsave="r1" data-cat="${c}">${t('vSave')}</button></div>` : '';
-    return vcard(c, `<span>${t('vPicked', st.picks.length, v.maxPicks)}</span><span>${t('vVoted', v.r1.counted[c] || 0, v.voterCount)}</span>`, `<div class="v-rows">${rows}</div>${act}`, `data-cat="${c}"`);
+    return vcard(c, `<span>${t('vPicked', st.picks.length, v.maxPicks)}</span><span>${t('vVoted', v.r1.counted[c] || 0, v.voterCount)}</span>`, `<div class="v-rows">${rows}</div>${act}`, `data-cat="${c}"`, fs.length);
   }).join('') + '</div>';
 }
 function r1Result(v) {
@@ -1571,7 +1573,7 @@ function r2Ballot(v) {
         <textarea class="v-reason" data-r2reason="${c}" maxlength="600" placeholder="${esc(t('vReason1'))}" ${can ? '' : 'disabled'}>${esc(dr.reason || '')}</textarea>` : `<p class="fl-note">${t('vAllUnseen')}</p>`;
     }
     if (can) h += `<div class="v-act"><span class="v-st ${mine && !dirty ? 'ok' : dirty ? 'dirty' : ''}">${mine && !dirty ? '✓ ' + t('vSaved2') : dirty ? t('vUnsaved') : t('vNotYet')}</span><button type="button" class="go" data-vsave="r2" data-cat="${c}">${t('vSave')}</button></div>`;
-    return vcard(c, `<span>${t('vNominees', fs.length)}</span><span>${t('vVoted', v.r2.counted[c] || 0, v.voterCount)}</span>`, h, `data-cat="${c}"`);
+    return vcard(c, `<span>${t('vVoted', v.r2.counted[c] || 0, v.voterCount)}</span>`, h, `data-cat="${c}"`, fs.length);
   }).join('') + '</div>';
 }
 function r2Result(v) {
