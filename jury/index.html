@@ -1249,9 +1249,12 @@ function updateCart() {
 /* ---------------- main render ---------------- */
 function groupFilms(list) {
   const groups = [];
+  // one film = same title, same original title, the same film in our film list, or one title starting with the other
+  const pre = (a, b) => Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a));
   list.forEach(n => {
-    const ks = [norm(n.film_jp), norm(n.film_orig)].filter(Boolean);
-    let g = groups.find(g => g.keys.some(k => ks.includes(k)));
+    const f = listFilm([n]), jp = norm(n.film_jp);
+    const ks = [jp, norm(n.film_orig), f ? 'fl:' + norm(f.t) : ''].filter(Boolean);
+    let g = groups.find(g => g.keys.some(k => ks.includes(k))) || (jp ? groups.find(g => g.keys.some(k => !k.startsWith('fl:') && pre(k, jp))) : null);
     if (!g) { g = { keys: [], items: [] }; groups.push(g); }
     ks.forEach(k => { if (!g.keys.includes(k)) g.keys.push(k); });
     g.items.push(n);
