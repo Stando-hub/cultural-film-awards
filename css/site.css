@@ -577,3 +577,11 @@ html[data-lang="en"] .nav-menu a { font-size: 15px; letter-spacing: 1px; }
 /* TMDB logo in its permitted solid black (TMDB allows white, black or its brand colours; shape and proportions unchanged) */
 .site-footer .tmdb-logo, .site-footer .tmdb-logo:hover { opacity: 1; }
 .site-footer .tmdb-logo img { filter: brightness(0); }
+
+/* footer: contact, TMDB notice, rights and independence notes */
+.site-footer .footer-contact { margin: 8px 0 0; font-size: 11px; letter-spacing: .5px; }
+.site-footer .footer-credit { margin: 8px auto 0; max-width: 640px; font-size: 10px; line-height: 1.55; }
+.site-footer .footer-credit p { margin: 2px 0 0; }
+.site-footer .footer-credit .tmdb-logo { margin: 0 0 4px; }
+.site-footer .footer-credit .tmdb-logo img { margin: 0 auto; }
+.site-footer .footer-credit a:not(.tmdb-logo), .site-footer .footer-contact a { margin: 0; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
