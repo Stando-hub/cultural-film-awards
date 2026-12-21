@@ -24,6 +24,8 @@
     var langBtn = t.closest('[data-set-lang]');
     if (langBtn) {
       setLang(langBtn.getAttribute('data-set-lang'));
+      // put the language in the address, so a shared link opens in the same language
+      try { var u = new URL(location.href); u.searchParams.set('lang', root.getAttribute('data-lang')); history.replaceState(history.state, '', u); } catch (e) {}
       closeMenus();
       var links = document.getElementById('navLinks');
       if (links) links.classList.remove('open');
@@ -64,4 +66,6 @@
   }
 
   setLang(root.getAttribute('data-lang'));
+  // a visitor who chose a language before gets it in the address too, ready to share
+  try { var u0 = new URL(location.href); if (!u0.searchParams.get('lang') && localStorage.getItem('cfa-lang')) { u0.searchParams.set('lang', root.getAttribute('data-lang')); history.replaceState(history.state, '', u0); } } catch (e) {}
 })();
