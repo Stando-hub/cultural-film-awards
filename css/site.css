@@ -585,3 +585,12 @@ html[data-lang="en"] .nav-menu a { font-size: 15px; letter-spacing: 1px; }
 .site-footer .footer-credit .tmdb-logo { margin: 0 0 4px; }
 .site-footer .footer-credit .tmdb-logo img { margin: 0 auto; }
 .site-footer .footer-credit a:not(.tmdb-logo), .site-footer .footer-contact a { margin: 0; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+/* footer v2: brand and jury login on one line; fine print smaller and lighter */
+.site-footer .footer-top { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.site-footer .footer-top .footer-brand, .site-footer .footer-top .footer-contact { margin: 0; }
+.site-footer .footer-top { gap: 4px 18px; }
+.site-footer .footer-jury { margin: 8px 0 0; }
+.site-footer .footer-jury a { padding: 3px 10px; font-size: 10.5px; letter-spacing: 1.5px; }
+.site-footer .footer-credit { margin: 10px auto 0; padding-top: 8px; border-top: 1px solid rgba(74,54,34,.12); max-width: 700px; font-size: 9.5px; line-height: 1.55; color: #8a7658; }
+.site-footer .footer-credit .tmdb-logo img { height: 9px; }
