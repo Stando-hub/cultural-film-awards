@@ -25,7 +25,12 @@
     if (langBtn) {
       setLang(langBtn.getAttribute('data-set-lang'));
       // put the language in the address, so a shared link opens in the same language
-      try { var u = new URL(location.href); u.searchParams.set('lang', root.getAttribute('data-lang')); history.replaceState(history.state, '', u); } catch (e) {}
+      // reload at the new address: some in-app browsers (LINE and others) share the address the page was opened with,
+      // so only a real address change makes a shared link open in the chosen language
+      try {
+        var u = new URL(location.href); u.searchParams.set('lang', root.getAttribute('data-lang'));
+        if (u.href !== location.href) { try { sessionStorage.setItem('cfa-y', String(window.scrollY)); } catch (e) {} location.replace(u.href); return; }
+      } catch (e) {}
       closeMenus();
       var links = document.getElementById('navLinks');
       if (links) links.classList.remove('open');
@@ -66,6 +71,7 @@
   }
 
   setLang(root.getAttribute('data-lang'));
+  try { var y = sessionStorage.getItem('cfa-y'); if (y !== null) { sessionStorage.removeItem('cfa-y'); window.addEventListener('load', function () { window.scrollTo(0, +y); }); } } catch (e) {}
   // a visitor who chose a language before gets it in the address too, ready to share
   try { var u0 = new URL(location.href); if (!u0.searchParams.get('lang') && localStorage.getItem('cfa-lang')) { u0.searchParams.set('lang', root.getAttribute('data-lang')); history.replaceState(history.state, '', u0); } } catch (e) {}
 })();
