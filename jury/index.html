@@ -2073,8 +2073,12 @@ function applyFilms(d) {
   const seen = new Set();
   FL.films = d.films.filter(f => { const k = f.id + ':' + f.k; return !seen.has(k) && seen.add(k); })
     .sort((a, b) => (a.m % 12) - (b.m % 12) || a.d - b.d || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
-  // Replace only the display image. Unmatched catalogue entries use the existing empty state.
-  FL.films.forEach(f => { f.p = window.cfaPoster?.(f.t, f.p) || ''; });
+  // Keep catalogue thumbnails exclusive to the private list and nomination search.
+  FL.films.forEach(f => {
+    const source = f.p;
+    f.p = window.cfaPoster?.(f.t, source) || '';
+    f.cataloguePoster = /^https:\/\/media\.eiga\.com\/images\/movie\//.test(source) ? source : f.p;
+  });
   FL.films.forEach((f, i) => { f.i = i; f.zh = (d.zh || {})[f.t] || null; f.o = (d.orig || {})[f.id] || (f.zh && f.zh[3]) || ''; if (f.o && norm(f.o) === norm(f.t)) f.o = ''; });
   FL.zhPending = d.zhPending;
   fillDatalist(); buildListUI();
@@ -2124,7 +2128,7 @@ function drawList() {
     const meta = `${f.re ? `<span class="tag re">${t('revival')}</span>` : ''}${f.k === 'stream' ? `<span class="tag st">${t('streamTag')}</span>` : ''}${f.g.map(x => `<span class="tag">${esc(gName(x))}</span>`).join('')}` +
       [`${f.m}/${f.d}`, f.c.map(cName).join('・'), f.y ? t('made', f.y) + (f.fj && f.re ? `（${t('firstJP', f.fj)}）` : '') : '', f.min ? t('min', f.min) : '', f.dir ? t('dirBy') + ' ' + f.dir : ''].filter(Boolean).map(esc).join(' · ');
     html += `<div class="fl-row${chips.length ? ' picked' : ''}">
-      ${f.p ? `<img class="fl-poster" src="${esc(f.p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;fl-poster none&quot;>🎬</div>'">` : '<div class="fl-poster none">🎬</div>'}
+      ${f.cataloguePoster ? `<img class="fl-poster" src="${esc(f.cataloguePoster)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;fl-poster none&quot;>🎬</div>'">` : '<div class="fl-poster none">🎬</div>'}
       <div><div class="fl-t"><a href="https://eiga.com/movie/${f.id}/" target="_blank" rel="noopener">${esc(f.t)}</a></div>${f.o ? `<div class="fl-orig">${esc(f.o)}</div>` : ''}${altTitles(f) ? `<div class="fl-alt">${altTitles(f)}</div>` : ''}<div class="fl-m">${meta}</div>
         ${chips.length ? `<div class="chips">${chips.map(cno).join('')}</div>` : ''}</div>
       ${open ? `<button type="button" class="pick${FL.open === f.i ? ' open' : ''}" data-i="${f.i}">${t('pickBtn')}</button>` : '<span></span>'}
@@ -2171,7 +2175,7 @@ function acOpen(inp) {
   const hi = t2 => { const i = t2.toLowerCase().indexOf(v.toLowerCase()); return i < 0 ? esc(t2) : esc(t2.slice(0, i)) + '<mark>' + esc(t2.slice(i, i + v.length)) + '</mark>' + esc(t2.slice(i + v.length)); };
   const box = document.createElement('div'); box.className = 'ac';
   box.innerHTML = list.map((f, i) => { const done = has(cat, f.t) || sentHas(cat, f.t);
-    return `<div class="opt${done ? ' done' : ''}" data-fi="${f.i}" data-i="${i}">${f.p ? `<img src="${esc(f.p)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;ph&quot;>🎬</span>'">` : '<span class="ph">🎬</span>'}
+    return `<div class="opt${done ? ' done' : ''}" data-fi="${f.i}" data-i="${i}">${f.cataloguePoster ? `<img src="${esc(f.cataloguePoster)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;ph&quot;>🎬</span>'">` : '<span class="ph">🎬</span>'}
       <div><b>${hi(f.t)}</b>${f.o ? `<span class="fl-orig">${esc(f.o)}</span>` : ''}${altTitles(f) ? `<span class="fl-alt">${altTitles(f)}</span>` : ''}<small>${esc(mLabel(f.m))} · ${esc(f.c.map(cName).join('・'))}${f.y ? ' · ' + esc(t('made', f.y)) : ''}${f.dir ? ' · ' + esc(t('dirBy') + ' ' + f.dir) : ''}${done ? ' · ✓ ' + t('already') : ''}</small></div></div>`; }).join('') +
     `<div class="foot">${list.length ? t('acFoot', esc(v)) : t('acNone', esc(v))}</div>`;
   inp.closest('.addrow').appendChild(box);
