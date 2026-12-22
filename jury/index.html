@@ -596,6 +596,7 @@
 <div class="hb" id="nt" hidden><div class="hb-card nt-card" role="dialog" aria-modal="true"><button type="button" class="hb-x" data-nt="x" aria-label="Close">×</button><div id="ntBody"></div></div></div>
 <div class="cart" id="cart" hidden></div>
 
+<script src="../js/posters.js?v=1"></script>
 <script>
 /* ---------------- language ---------------- */
 const LANGS = ['ja', 'zh-Hant', 'zh-Hans', 'en'];
@@ -1722,6 +1723,10 @@ function filmTitles(list) {
   return { jp: (f && f.t) || first.film_jp, orig: (f && f.o) || (list.find(n => n.film_orig) || {}).film_orig || '' };
 }
 function posterFor(list) {
+  for (const n of list) {
+    const poster = window.cfaPoster?.(n.film_jp);
+    if (poster) return poster;
+  }
   if (!FL.films.length) return '';
   const ks = list.map(n => norm(n.film_jp)).filter(Boolean);
   let f = FL.films.find(f => f.p && ks.includes(norm(f.t)));
@@ -2068,6 +2073,8 @@ function applyFilms(d) {
   const seen = new Set();
   FL.films = d.films.filter(f => { const k = f.id + ':' + f.k; return !seen.has(k) && seen.add(k); })
     .sort((a, b) => (a.m % 12) - (b.m % 12) || a.d - b.d || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+  // Replace only the display image. Unmatched catalogue entries use the existing empty state.
+  FL.films.forEach(f => { f.p = window.cfaPoster?.(f.t, f.p) || ''; });
   FL.films.forEach((f, i) => { f.i = i; f.zh = (d.zh || {})[f.t] || null; f.o = (d.orig || {})[f.id] || (f.zh && f.zh[3]) || ''; if (f.o && norm(f.o) === norm(f.t)) f.o = ''; });
   FL.zhPending = d.zhPending;
   fillDatalist(); buildListUI();

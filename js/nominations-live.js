@@ -29,7 +29,7 @@
     '北マケドニア': ['North Macedonia', '北馬其頓', '北马其顿'], 'アルバニア': ['Albania', '阿爾巴尼亞', '阿尔巴尼亚'], 'キプロス': ['Cyprus', '賽普勒斯', '塞浦路斯'], 'ルクセンブルグ': ['Luxembourg', '盧森堡', '卢森堡'] };
   const ctry = cs => { const j = (cs || []).join('・') || '—'; const by = i => (cs || []).map(c => CT[c] ? CT[c][i] : c).join(i ? '、' : ', ') || '—'; return { ja: j, en: by(0), 'zh-Hant': by(1), 'zh-Hans': by(2) }; };
   const same = s => ({ ja: s, en: s, 'zh-Hant': s, 'zh-Hans': s });
-  const PH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3"><rect width="2" height="3" fill="#2a2c31"/></svg>');
+  const PH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3"><rect width="2" height="3" fill="#d9d2c4"/></svg>');
   const JURY = { ja: '審査員推薦', en: 'Jury nomination', 'zh-Hant': '評審提名', 'zh-Hans': '评审提名' };
   // the line under each film: the letter that recommended it and/or 「評審提名 · date」 (never a juror's name)
   window.srcLine = srcLine = function (f, l) {
@@ -45,6 +45,11 @@
   const webRecs = it => (it.reasons || []).map(x => ({ web: true, date: (x.d || it.date || '').replace(/-/g, '.'),
     r: Object.assign({ ja: x.r, en: x.r, 'zh-Hant': x.r, 'zh-Hans': x.r }, x.t || {}, TR[x.r] || {}) })); // hand-checked > automatic > original
   const sameFilm = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
+
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img instanceof HTMLImageElement && img.closest('#board, #m-img') && img.src !== PH) img.src = PH;
+  }, true);
 
   fetch(API, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !Array.isArray(d.items)) return;
@@ -62,7 +67,7 @@
       for (const k in x) if (x[k] == null || x[k] === '') delete x[k];
       const f = { id: id++, web: true, webDate: (it.date || '').replace(/-/g, '.'), cat, jp: x.jp || it.jp,
         orig: x.orig || it.orig || zh.filter(Boolean)[0] || '', year: x.year || it.year || '—', dir: x.dir || same(it.dir || '—'),
-        country: x.country || ctry(it.countries), img: x.img || it.img || PH,
+        country: x.country || ctry(it.countries), img: window.cfaPoster?.(it.jp, x.img) || PH,
         tr: x.tr || 'https://www.youtube.com/results?search_query=' + encodeURIComponent((x.jp || it.jp) + ' ' + (x.year || it.year || '') + ' 予告'), recs: webRecs(it) };
       if (x.tag) f.tag = x.tag;
       FILMS.push(f);
