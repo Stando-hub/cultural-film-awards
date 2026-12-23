@@ -19,7 +19,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
     let e = null; try { e = await env.DB.prepare('SELECT MAX(at) AS t FROM elig_log').first(); } catch (err) {}
     last = [m && m.t, e && e.t].filter(Boolean).sort().pop() || '';
   } catch (err) {}
-  if (last && last > (cached.updated || '')) {
+  // also rebuild when the saved list was made by older code (it lacks a field the page now uses)
+  if ((last && last > (cached.updated || '')) || !('nominations' in cached)) {
     try {
       const out = await rebuildNow(env, null);
       waitUntil(catchUp(env, url.origin, out.items).catch(() => {}));
