@@ -1338,6 +1338,8 @@ function render() {
   const js = d.jurors || [], lo = d.letterOnly || [];
   const fmt = v => v ? new Date(v.length <= 10 ? v + 'T00:00:00+09:00' : v).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', ...(v.length > 10 ? { hour: '2-digit', minute: '2-digit' } : {}) }) : '';
   const status = j => {
+    // guests and observers never nominate, and guests are not shown anyone's nomination status
+    if (d.guest || /guest_juror|observer/.test(j.role || '')) return '';
     const parts = [];
     if (j.submitted) parts.push(`<span class="st ok">${t('stSent', j.submitted)}</span><small>${t('stLast', fmt(j.last))}</small>`);
     if (j.letter) parts.push(`<span class="st ok">${t('stLetter', j.letter.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(j.letter.last))}</small>`);
