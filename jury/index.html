@@ -1064,12 +1064,12 @@ const FOLD_SRC = '㑯㑔㑳㑇㑶㐹㓨刾㗲𠵾㘚㘎㜄㚯㜏㛣㜢𡞱㠏㟆
 const FOLD = new Map(); for (let i = 0, a = [...FOLD_SRC]; i < a.length; i += 2) FOLD.set(a[i], a[i + 1]);
 const fold = s => { let o = ''; for (const c of s) o += FOLD.get(c) || c; return o; };
 const norm = s => fold(String(s || '').normalize('NFKC')).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
-// a reason in the reader's language: hand-checked translation first, then the machine one; the original stays one tap away
+// a reason in the reader's language: hand-checked translation first, then the machine one
 function trReason(text) {
   const h = window.REASON_I18N && window.REASON_I18N[text], m = DATA && DATA.tr && DATA.tr[text];
   const v = (h && h[LANG]) || (m && m[LANG]);
   if (!v || v.trim() === text.trim()) return linkify(text);
-  return `${linkify(v)}<details class="r-orig"><summary>${t('rOrig')}</summary>${linkify(text)}</details>`;
+  return linkify(v);   // translation only: the original language is not shown, so it cannot hint at who wrote it
 }
 // web addresses in notes and reasons become links (opened in a new tab); long ones are shortened on screen
 const linkify = txt => esc(txt).replace(/https?:\/\/[^\s<>"'）」』】、。，]+/g, u => {
