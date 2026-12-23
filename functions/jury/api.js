@@ -59,11 +59,25 @@ function safeEqual(a, b) {
 async function isGuestJuror(env, email) {
   try { const r = await env.DB.prepare('SELECT role FROM juror_roles WHERE email = ?').bind(email).first(); return !!(r && String(r.role || '').split(',').includes('guest_juror')); } catch (e) { return false; }
 }
+// Everyone but the admin: no one else's email address leaves the server. Emails used to tell people apart
+// (who nominated what) become short ids; any other email (e.g. a name that fell back to an email) becomes '—'.
+function hideEmails(o, user) {
+  const ids = new Map(), id = e => { if (!ids.has(e)) ids.set(e, 'u' + (ids.size + 1)); return ids.get(e); };
+  const isEm = v => typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const walk = (v, key) => {
+    if (Array.isArray(v)) return v.map(x => walk(x, key));
+    if (v && typeof v === 'object') { const r = {}; for (const [k, x] of Object.entries(v)) r[k] = walk(x, k); return r; }
+    if (isEm(v) && v !== user) return key === 'email' || /^\d+$/.test(key) ? id(v) : '—';
+    return v;
+  };
+  return walk(o, '');
+}
+
 function guestView(o) {
   return { ...o, guest: true, letters: [], pending: [], votes: [], letterOnly: [], linkedLetter: {}, draft: null,
     nominations: (o.nominations || []).map(({ nominator, affiliation, letter_id, ...n }) => ({ ...n, nominator: '', letter_id: 0 })),
     entries: (o.entries || []).map(({ email, name, ...e }) => ({ ...e, email: '', name: '' })),
-    jurors: (o.jurors || []).map(j => ({ name: j.name, role: j.role, role2: j.role2, registered_at: j.registered_at })),
+    jurors: (o.jurors || []).map(j => ({ name: j.name, registered_at: j.registered_at })),   // names only: no duties or titles
     // only which films are not eligible (the page leaves them out of its count) - never who proposed or decided it, or why
     elig: (o.elig || []).filter(r => r.status === 'disqualified').map(r => ({ k: r.k, title: r.title, status: r.status })), eligLog: [] };
 }
@@ -140,7 +154,8 @@ export async function onRequestGet({ request, env }) {
   const out = { user, admin: isAdmin, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null,
     ...ev, eligLog, check, checkStale, period: PERIOD, vote: await voteView(env, user, env.JURY_ADMIN).catch(e => ({ error: String(e && e.message || e) })), generated: new Date().toISOString() };
-  return json((await isGuestJuror(env, user)) && !isAdmin ? guestView(out) : out);
+  if (isAdmin) return json(out);
+  return json(hideEmails((await isGuestJuror(env, user)) ? guestView(out) : out, user));
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);

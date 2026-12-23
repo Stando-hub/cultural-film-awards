@@ -558,6 +558,7 @@
   .v-m span:first-child { text-align: right; } .v-m span.w { font-weight: 700; color: #b5562f; } .v-m b { font-variant-numeric: tabular-nums; }
   .v-m em { grid-column: 1 / -1; text-align: center; font-style: normal; font-size: 11px; color: #8a7a62; }
   .v-nm .v-n { font-weight: 500; color: #8a7a62; white-space: nowrap; }
+  .og-names { line-height: 2; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -1373,6 +1374,8 @@ function render() {
 // built from the jurors list: each juror appears under every duty the chair ticked for them, with their committee title
 function orgChart() {
   const js = (DATA && DATA.jurors) || [];
+  // guest jurors see the jurors' names only, without duties or committee titles
+  if (DATA && DATA.guest) return `<div class="og"><h3 class="el-h">${t('tJurors')}</h3><p class="og-names">${js.map(j => esc(j.name || '—')).join('・')}</p></div>`;
   const rows = DUTY.map(role => [role, js.filter(j => rolesOf(j).includes(role))]).filter(([, ps]) => ps.length);
   const who = j => `<span class="og-n">${esc(j.name || '—')}${role2Of(j) ? `<small>（${t('ogCom')}：${esc(role2Of(j))}）</small>` : ''}</span>`;
   return `<div class="og"><h3 class="el-h">${t('ogH')}</h3>` + (rows.length
