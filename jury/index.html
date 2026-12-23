@@ -549,7 +549,7 @@
   .v-tie-h { font-weight: 700; margin-bottom: 4px; } .v-ro { border-top: 1px dotted #e2bfae; padding: 6px 0; font-size: 12.5px; } .v-ro-r { margin-top: 2px; }
   .v-final { border-top: 1px dotted #d9c3a2; padding: 6px 0; color: #2f5d22; font-size: 13px; }
   .v-rof, .v-mg { border-top: 1px solid #e2bfae; margin-top: 8px; padding-top: 8px; display: grid; gap: 6px; }
-  .v-ro-q, .v-mg-h { font-size: 12.5px; color: #4a3a26; } .v-mg-row { display: flex; gap: 8px; flex-wrap: wrap; } .v-hours { border: 1px solid #c9c2b4; padding: 6px; background: #fff; }
+  .v-ro-q, .v-mg-h { font-size: 12.5px; color: #4a3a26; } .v-mg-row { display: flex; gap: 8px; flex-wrap: wrap; } .v-fixed { font-size: 12px; color: #6a5a44; align-self: center; }
   .v-disc summary { cursor: pointer; font-size: 12.5px; color: #6a5a44; } .v-disc { display: grid; gap: 6px; } .v-disc .go { justify-self: start; } .v-disc textarea { width: 100%; box-sizing: border-box; min-height: 140px; border: 1px solid #c9c2b4; padding: 6px; font: inherit; font-size: 12.5px; }
   .pg-why { display: block; margin-top: 6px; font-size: 12.5px; color: #6a5a44; }
   .v-why { font-size: 12.5px; color: #6a5a44; margin: 0 0 12px; line-height: 1.7; }
@@ -561,6 +561,14 @@
   .og-names { line-height: 2; font-size: 14px; }
   .r-orig { margin-top: 4px; font-size: 12px; color: #6a5a44; } .r-orig summary { cursor: pointer; color: #8a7658; font-size: 11.5px; }
   .v-rs.pend { color: #9a8a72; font-style: italic; } .tr-un { font-size: 11px; color: #b5402a; white-space: nowrap; }
+  .tie-dlg { z-index: 60; } .tie-card { max-width: 460px; text-align: center; border-top: 4px solid #8dbcc0; }
+  .tie-card h2 { font-size: 18px; margin: 6px 0 10px; } .tie-ic { font-size: 30px; }
+  .tie-card p { font-size: 13.5px; line-height: 1.8; text-align: left; } .tie-s { color: #6a5a44; font-size: 12.5px !important; }
+  .tie-list { list-style: none; padding: 0; margin: 8px 0; text-align: left; } .tie-list li { padding: 4px 0; border-bottom: 1px dotted #d9c3a2; font-size: 14px; }
+  .tie-time { margin: 12px 0; padding: 10px; background: rgba(141,188,192,.18); border: 1px solid rgba(95,150,156,.5); font-weight: 700; font-size: 15px; }
+  .tie-time span { font-weight: 500; font-size: 13px; color: #4a3a26; }
+  .tie-card .row { justify-content: center; gap: 10px; flex-wrap: wrap; } .tie-card .row button { min-width: 140px; padding: 12px 18px; font: inherit; font-size: 14px; } .tie-card .row button:not(.go) { background: #fff; border: 1px solid #1b1a17; color: #1b1a17; }
+  body.dlg-open { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -596,6 +604,7 @@
   </div>
 </main>
 <div class="hb" id="hb" hidden><div class="hb-card" role="dialog" aria-modal="true" aria-labelledby="hbH"><button type="button" class="hb-x" id="hbX" aria-label="Close">×</button><div id="hbBody"></div></div></div>
+<div class="hb tie-dlg" id="tieDlg" hidden><div class="hb-card tie-card" role="alertdialog" aria-modal="true" aria-labelledby="tieH"><div id="tieBody"></div></div></div>
 <div class="hb" id="nt" hidden><div class="hb-card nt-card" role="dialog" aria-modal="true"><button type="button" class="hb-x" data-nt="x" aria-label="Close">×</button><div id="ntBody"></div></div></div>
 <div class="cart" id="cart" hidden></div>
 
@@ -683,6 +692,13 @@ const T = {
   vErr_need_name: L('署名欄にお名前を書いてください。', '請在署名欄填寫姓名。', '请在署名栏填写姓名。', 'Please write your name.'),
   vTieDay: L('同票の処理日', '同票處理日', '同票处理日', 'Tie day'), vTieDayS: L('同票の処理', '同票處理', '同票处理', 'Ties'),
   vRoN: L(n => `第${n - 1}回決選投票`, n => `第${n - 1}次加投`, n => `第${n - 1}次加投`, n => `Run-off ${n - 1}`),
+  vFixed: L((a, b) => `受付時間は ${a}〜${b} で固定です`, (a, b) => `投票時間固定為 ${a}–${b}`, (a, b) => `投票时间固定为 ${a}–${b}`, (a, b) => `Voting hours are fixed: ${a}–${b}`),
+  tieTime2: L((a, b, c, d) => `第1回決選投票：本日 ${a} 〜 ${b}<br><span>なお決まらない場合　第2回決選投票：本日 ${c} 〜 ${d}</span>`, (a, b, c, d) => `第1次加投：今天 ${a} – ${b}<br><span>若仍未決定　第2次加投：今天 ${c} – ${d}</span>`, (a, b, c, d) => `第1次加投：今天 ${a} – ${b}<br><span>若仍未决定　第2次加投：今天 ${c} – ${d}</span>`, (a, b, c, d) => `Run-off 1: today ${a} – ${b}<br><span>If still tied — run-off 2: today ${c} – ${d}</span>`),
+  tieCheck: L(b => `${b}を過ぎたら、もう一度審査員ページを開き、第2回決選投票があるかどうかご確認ください。`, b => `${b} 過後，請再打開評審頁，確認是否需要進行第2次加投。`, b => `${b} 过后，请再打开评审页，确认是否需要进行第2次加投。`, b => `After ${b}, please open the jury page again to see whether a second run-off is needed.`),
+  tieP2b: L('第1回決選投票でも同点となったため、第2回決選投票を行います。', '第1次加投仍然同分，將進行第2次加投。', '第1次加投仍然同分，将进行第2次加投。', 'Run-off 1 was still tied, so a second run-off is held.'),
+  tieTimeN: L((n, a, b) => `第${n}回決選投票：本日 ${a} 〜 ${b}`, (n, a, b) => `第${n}次加投：今天 ${a} – ${b}`, (n, a, b) => `第${n}次加投：今天 ${a} – ${b}`, (n, a, b) => `Run-off ${n}: today ${a} – ${b}`),
+  vRoSoon: L(a => `${a} から受付開始`, a => `${a} 開始投票`, a => `${a} 开始投票`, a => `Opens at ${a}`),
+  vErr_not_yet: L('受付開始前です（6:00から）。', '尚未開始（6:00 開始）。', '尚未开始（6:00 开始）。', 'Not open yet (opens at 6:00).'),
   vStillTied: L('まだ同票', '仍然同票', '仍然同票', 'still tied'), vRoOpen: L((n, m) => `受付中・${n}/${m} 人が投票`, (n, m) => `投票中・${n}/${m} 位已投`, (n, m) => `投票中・${n}/${m} 位已投`, (n, m) => `Open · ${n}/${m} voted`),
   vByRunoff: L('決選投票で決定しました', '已由加投決定', '已由加投决定', 'Settled by run-off'), vAllIn: L('同票のまま処理日が終わったため、同票の作品はすべてノミネートされました', '同票處理日結束仍同票，同票作品全部入圍', '同票处理日结束仍同票，同票作品全部入围', 'Still tied at the end of the day: all tied films are shortlisted'),
   vByDiscuss: L('審査員会議で決定', '經評審會議決定', '经评审会议决定', 'Decided by the jury meeting'),
@@ -958,6 +974,12 @@ const T = {
   ntConfirm: L('公開日の確認', '核對上映日期', '核对上映日期', 'Check the release date'),
   ntVote: L('投票', '投票', '投票', 'Vote'),
   ntDecide: L('決定', '做決定', '做决定', 'Decide'),
+  tieH: L('【重要】本日は同票処理日です', '【重要】今天是同票處理日', '【重要】今天是同票处理日', 'Important: today is a tie day'),
+  tieP1: L('ノミネート投票の結果、以下の部門で5位が同票となりました。同票の作品だけを対象に、決選投票を行います。', '入圍投票結果，以下獎項的第五名出現同票。將只針對同票作品進行加投。', '入围投票结果，以下奖项的第五名出现同票。将只针对同票作品进行加投。', 'In the shortlist vote, these awards ended in a tie for 5th place. A run-off is held among the tied films only.'),
+  tieP2: L('受賞作投票の結果、以下の部門で最高点が同点となりました。同点の作品だけを対象に、決選投票を行います。', '得獎投票結果，以下獎項的最高分出現同分。將只針對同分作品進行加投。', '得奖投票结果，以下奖项的最高分出现同分。将只针对同分作品进行加投。', 'In the winners vote, these awards ended in a tie for first. A run-off is held among the tied films only.'),
+  tieTime: L((a, b) => `受付時間：本日 ${a} 〜 ${b}`, (a, b) => `投票時間：今天 ${a} – ${b}`, (a, b) => `投票时间：今天 ${a} – ${b}`, (a, b) => `Voting: today ${a} – ${b}`),
+  tieHow: L('全員が同じ時間に参加する必要はありません。受付時間内のご都合のよい時に、一度ご投票ください。観ていない場合は棄権もできます。', '不需要大家同時在線。請在投票時間內方便的時候投一次；沒看過的話也可以棄權。', '不需要大家同时在线。请在投票时间内方便的时候投一次；没看过的话也可以弃权。', 'Nobody needs to be online at the same time. Vote once whenever suits you during these hours; you may abstain if you have not seen the films.'),
+  tieGo: L('投票ページへ', '前往投票頁', '前往投票页', 'Go to the vote'), tieOk: L('了解しました', '我已了解', '我已了解', 'Understood'),
   ntGoVote: L('投票ページを開く', '前往投票頁', '前往投票页', 'Open the vote'),
   ntGo: L('資格確認を開く', '前往資格確認', '前往资格确认', 'Open eligibility'),
   ntLater: L('あとで', '稍後', '稍后', 'Later'),
@@ -1384,7 +1406,7 @@ function render() {
   if (!d.name) na.innerHTML = `<b>✎ ${t('nameAsk')}</b><span>${t('nameAskP')}</span><div class="row"><input class="f" id="naName" maxlength="60" autocomplete="name" placeholder="${esc(t('namePh'))}"><button type="button" class="go" id="naGo">${t('save')}</button></div><div class="msg" id="naMsg"></div>`;
   renderElig();
   renderPage();
-  notify();
+  if (!tieNotice()) notify();
   skew = d.now ? Date.parse(d.now) - Date.now() : 0;
   showTab(TAB);
   if (FL.films.length) drawList();
@@ -1556,14 +1578,14 @@ function tieBox(round, c, tie, label) {
   for (const o of tie.history || []) {
     h += `<div class="v-ro"><b>${t('vRoN', o.n)}</b>（${esc(o.by || '')}・${esc(jst(o.starts))} – ${esc(jst(o.ends))}）`;
     if (o.done) h += `<div class="v-ro-r">${o.votes.map(x => `${name(x.k)} ${x.votes}`).join('　')}${o.stillTied ? `<span class="v-seen">（${t('vStillTied')}）</span>` : ''}</div>`;
-    else h += `<div class="v-ro-r">${t('vRoOpen', o.voted, v.voterCount)}</div>`;
+    else h += `<div class="v-ro-r">${o.notYet ? t('vRoSoon', jst(o.starts).slice(-5)) : t('vRoOpen', o.voted, v.voterCount)}</div>`;
     h += '</div>';
   }
   if (tie.final === 'runoff') h += `<div class="v-final">✓ ${t('vByRunoff')}</div>`;
   if (tie.final === 'all') h += `<div class="v-final">✓ ${t('vAllIn')}</div>`;
   if (tie.discussion) h += `<div class="v-final">✓ ${t('vByDiscuss')}：<b>${tie.discussion.pick.map(name).join('・')}</b>（${esc(tie.discussion.by || '')}）${shownText(tie.discussion, 'note')}</div>`;
   // the open run-off: ballot for jurors
-  if (tie.open && v.iAmVoter && v.pledge && v.pledge.signed) {
+  if (tie.open && !tie.open.notYet && v.iAmVoter && v.pledge && v.pledge.signed) {
     const key = `ro:${round}:${c}`, sel = VDRAFT[key] || ((tie.open.mine || {}).picks || []), many = tie.open.slots > 1;
     h += `<div class="v-rof" data-round="${round}" data-cat="${c}"><div class="v-ro-q">${t(many ? 'vRoAskN' : 'vRoAsk1', tie.open.slots)}</div>
       ${tie.open.films.map(k => `<label class="v-uns"><input type="${many ? 'checkbox' : 'radio'}" name="ro${round}-${c}" data-ro="${esc(key)}" data-max="${tie.open.slots}" value="${esc(k)}" ${sel.includes(k) ? 'checked' : ''}> ${name(k)}</label>`).join('')}
@@ -1573,8 +1595,9 @@ function tieBox(round, c, tie, label) {
   if (tie.unresolved && !tie.open && v.iManage) {
     const inDay = round === 1 ? v.r1.phase === 'tie' : v.r2.phase === 'tie';
     h += `<div class="v-mg" data-round="${round}" data-cat="${c}"><div class="v-mg-h">${t('vMgH', tie.need)}${round === 2 ? '<br>' + t('vMg21') : ''}</div>`;
-    const roOk = inDay && !(round === 2 && Date.now() >= Date.parse(v.r2.runoffEnd || v.r2.tie));
-    if (roOk) h += `<div class="v-mg-row"><select class="v-hours"><option value="1">${t('vH', 1)}</option><option value="3" selected>${t('vH', 3)}</option><option value="6">${t('vH', 6)}</option><option value="12">${t('vH', 12)}</option><option value="0">${round === 2 ? t('vH21') : t('vHday')}</option></select><button type="button" class="go" data-vstart="1">${t('vStart', (tie.history.length ? tie.history[tie.history.length - 1].n : 1) + 1)}</button></div>`;
+    const RR = round === 1 ? v.r1 : v.r2, slot = (RR.slots || []).slice(tie.history.length).find(([, b]) => Date.now() + skew < Date.parse(b));
+    const roOk = inDay && !!slot;
+    if (roOk) h += `<div class="v-mg-row"><span class="v-fixed">${t('vFixed', hm(slot[0]), hm(slot[1]))}</span><button type="button" class="go" data-vstart="1">${t('vStart', (tie.history.length ? tie.history[tie.history.length - 1].n : 1) + 1)}</button></div>`;
     h += `<details class="v-disc"><summary>${t('vDiscH')}</summary>${tie.pending.map(k => `<label class="v-uns"><input type="${tie.need > 1 ? 'checkbox' : 'radio'}" name="dc${round}-${c}" value="${esc(k)}"> ${name(k)}</label>`).join('')}
       <textarea maxlength="3000" placeholder="${esc(t('vDiscNote'))}"></textarea><button type="button" class="go" data-vdisc="1">${t('vDiscGo')}</button></details></div>`;
   } else if (tie.unresolved && !tie.open) h += `<div class="fl-note">${t('vWaitMg')}</div>`;
@@ -1673,7 +1696,7 @@ document.getElementById('pg').addEventListener('click', async e => {
     if (b.dataset.vro) { const f = b.closest('.v-rof'), round = +f.dataset.round, c = +f.dataset.cat, key = `ro:${round}:${c}`;
       await voteSend({ op: 'runoff_vote', round, cat: c, picks: VDRAFT[key] || [...f.querySelectorAll('input:checked')].map(i => i.value) }); delete VDRAFT[key]; }
     else { const m = b.closest('.v-mg'), round = +m.dataset.round, c = +m.dataset.cat;
-      if (b.dataset.vstart) { if (!confirm(b.textContent + '?')) { b.disabled = false; return; } await voteSend({ op: 'runoff_start', round, cat: c, hours: +m.querySelector('.v-hours').value }); }
+      if (b.dataset.vstart) { if (!confirm(b.textContent + '?')) { b.disabled = false; return; } await voteSend({ op: 'runoff_start', round, cat: c }); }
       else { const pick = [...m.querySelectorAll('.v-disc input:checked')].map(i => i.value), note = m.querySelector('.v-disc textarea').value.trim();
         if (!note) throw new Error('need_note'); if (!confirm(t('vDiscGo') + '?')) { b.disabled = false; return; }
         await voteSend({ op: 'discuss', round, cat: c, pick, note }); } }
@@ -1706,6 +1729,45 @@ function todos() {
     : r.status === 'voting' && r.iShouldVote ? [{ k: r.k + ':v', title: r.title, what: t('ntVote'), until: d.voteEnd }]
     : r.status === 'voting' && r.needsDecision && r.iDecide ? [{ k: r.k + ':d', title: r.title, what: t('ntDecide'), until: d.lock }] : []));
 }
+// Tie day: a notice every voter must read and acknowledge before using the page (once per tie day, per device)
+let TIE_KEY = '';
+const hm = x => {   // clock time in Japan; a deadline of hh:59:59 reads as the next full hour (14:59:59 → 15:00), except 23:59
+  const f = ms => new Date(ms).toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  const ms = Date.parse(x), full = f(ms);
+  if (full.endsWith(':59:59') && !full.startsWith('23:')) return f(ms + 1000).slice(0, -3);
+  return full.slice(0, -3);
+};
+function tieNotice() {
+  const v = DATA && DATA.vote; if (!v || !v.iAmVoter) return false;
+  const day = [[1, v.r1], [2, v.r2]].find(([, R]) => R && R.phase === 'tie' && Object.values(R.result || {}).some(r => r && r.tie && r.tie.unresolved));
+  if (!day) return false;
+  const [round, R] = day, slots = R.slots || [];
+  const tied = Object.entries(R.result).filter(([, r]) => r && r.tie && r.tie.unresolved);
+  // stage: 0 = the day's first notice; 1 = a second run-off has been started (winners vote): a new notice
+  const second = round === 2 && tied.some(([, r]) => (r.tie.history || []).length >= 2 || (r.tie.history || []).some(o => o.done));
+  const key = 'cfa-tie-ack-' + round + (second ? 'b' : '');
+  try { if (localStorage.getItem(key)) return false; } catch (e) {}
+  TIE_KEY = key;
+  const s1 = slots[0] || [], s2 = slots[1];
+  const time = second && s2 ? t('tieTimeN', 2, hm(s2[0]), hm(s2[1])) : s2 ? t('tieTime2', hm(s1[0]), hm(s1[1]), hm(s2[0]), hm(s2[1])) : t('tieTime', hm(s1[0]), hm(s1[1]));
+  document.getElementById('tieBody').innerHTML = `<div class="tie-ic">⚖</div><h2 id="tieH">${t('tieH')}</h2>
+    <p>${t(second ? 'tieP2b' : round === 1 ? 'tieP1' : 'tieP2')}</p>
+    <ul class="tie-list">${tied.map(([c]) => `<li><b>${cno(+c)}</b> ${esc(catName(+c))}</li>`).join('')}</ul>
+    <div class="tie-time">${time}</div>
+    ${s2 && !second ? `<p class="tie-s"><b>${t('tieCheck', hm(s2[0]))}</b></p>` : ''}
+    <p class="tie-s">${t('tieHow')}</p>
+    <div class="row"><button type="button" class="go" data-tie="vote">${t('tieGo')}</button><button type="button" data-tie="ok">${t('tieOk')}</button></div>`;
+  document.getElementById('tieDlg').hidden = false;
+  document.body.classList.add('dlg-open');
+  return true;
+}
+document.getElementById('tieDlg').addEventListener('click', e => {
+  const b = e.target.closest('[data-tie]'); if (!b) return;          // only the buttons close it
+  try { localStorage.setItem(TIE_KEY, new Date().toISOString()); } catch (e) {}
+  document.getElementById('tieDlg').hidden = true; document.body.classList.remove('dlg-open');
+  if (b.dataset.tie === 'vote') location.hash = 'vote';
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('tieDlg').hidden) e.stopImmediatePropagation(); }, true);
 function notify(force) {
   const list = todos(), bell = document.getElementById('bell');
   bell.hidden = !list.length; document.getElementById('bellN').textContent = list.length || '';

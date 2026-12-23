@@ -12,8 +12,10 @@
 import { nk } from './enrich.js';
 import { same, jurorList, isObserver, isGuest } from './elig.js';
 
-export const R1 = { start: '2026-12-21T00:00:00+09:00', end: '2026-12-25T23:59:59+09:00', tie: '2026-12-26T23:59:59+09:00' };
-export const R2 = { start: '2026-12-27T00:00:00+09:00', end: '2026-12-29T23:59:59+09:00', tie: '2026-12-30T23:59:59+09:00', runoffEnd: '2026-12-30T20:59:59+09:00' };   // round-2 run-offs end by 21:00; then the jury meets
+export const R1 = { start: '2026-12-21T00:00:00+09:00', end: '2026-12-25T23:59:59+09:00', tie: '2026-12-26T23:59:59+09:00',
+  slots: [['2026-12-26T06:00:00+09:00', '2026-12-26T23:59:59+09:00']] };   // one run-off, 6:00 to the end of the day
+export const R2 = { start: '2026-12-27T00:00:00+09:00', end: '2026-12-29T23:59:59+09:00', tie: '2026-12-30T23:59:59+09:00', runoffEnd: '2026-12-30T20:59:59+09:00',
+  slots: [['2026-12-30T06:00:00+09:00', '2026-12-30T14:59:59+09:00'], ['2026-12-30T15:00:00+09:00', '2026-12-30T20:59:59+09:00']] };   // run-off 1: 6:00–15:00, run-off 2: 15:00–21:00   // round-2 run-offs end by 21:00; then the jury meets
 export const MAX_PICKS = 5;
 export const MIN_SEEN = 2, MIN_SEEN_GUEST = 3;
 const CATS = 8;
@@ -67,7 +69,7 @@ async function settle(env, round, cat, tied, slots, nameOf) {
   for (const o of offs) {
     const vs = (await rows(env, 'SELECT email, json FROM runoff_votes WHERE round = ? AND cat_no = ? AND n = ?', round, cat, o.n)).map(v => ({ ...v, b: JSON.parse(v.json) }));
     const films = JSON.parse(o.films), done = Date.parse(o.ends) < now;
-    const h = { n: o.n, films, slots: o.slots, starts: o.starts, ends: o.ends, by: o.by_name, done, voted: vs.length };
+    const h = { n: o.n, films, slots: o.slots, starts: o.starts, ends: o.ends, by: o.by_name, done, notYet: Date.parse(o.starts) > now, voted: vs.length };
     history.push(h);
     if (!done) { open = h; break; }
     const count = films.map(k => ({ k, votes: vs.filter(v => (v.b.picks || []).includes(k)).length })).sort((a, b) => b.votes - a.votes);
@@ -283,6 +285,7 @@ export async function voteAction(env, user, admin, body) {
   if (!tie) return { error: 'no_tie' };
   if (body.op === 'runoff_vote') {
     if (ph !== 'tie' || !tie.open) return { error: 'closed' };
+    if (tie.open.notYet) return { error: 'not_yet' };
     const picks = [...new Set((Array.isArray(body.picks) ? body.picks : []).map(String))].filter(k => tie.open.films.includes(k));
     if (picks.length > tie.open.slots) return { error: 'too_many' };
     await env.DB.prepare('INSERT INTO runoff_votes (round, cat_no, n, email, json, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(round, cat_no, n, email) DO UPDATE SET json = excluded.json, at = excluded.at')
@@ -294,13 +297,14 @@ export async function voteAction(env, user, admin, body) {
   if (tie.open) return { error: 'runoff_open' };
   if (body.op === 'runoff_start') {
     if (ph !== 'tie') return { error: 'closed' };
-    const hours = [1, 3, 6, 12].includes(Number(body.hours)) ? Number(body.hours) : 0;
-    const limit = Date.parse(R.runoffEnd || R.tie);
-    if (nowOf(env) >= limit) return { error: 'closed' };
-    const end = Math.min(hours ? nowOf(env) + hours * 3600e3 : limit, limit);
+    // run-offs run over fixed hours, whenever they are started (R.slots): the first in the first slot, a second in
+    // the next. Started before a slot opens, the run-off opens when it does. No slot left: closed (then the meeting).
+    const slot = R.slots.slice(tie.history.length).find(([, b]) => nowOf(env) < Date.parse(b));
+    if (!slot) return { error: 'closed' };
+    const end = Date.parse(slot[1]);
     const n = (tie.history.length ? tie.history[tie.history.length - 1].n : 1) + 1;   // the first run-off is "vote no. 2"
     await env.DB.prepare('INSERT INTO runoffs (round, cat_no, n, films, slots, starts, ends, by_email, by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(round, cat, n, JSON.stringify(tie.pending), tie.need, now, new Date(end).toISOString(), user, me.name || user).run();
+      .bind(round, cat, n, JSON.stringify(tie.pending), tie.need, new Date(Date.parse(slot[0])).toISOString(), new Date(end).toISOString(), user, me.name || user).run();
     return { ok: true };
   }
   if (body.op === 'discuss') {
