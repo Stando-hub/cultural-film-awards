@@ -55,7 +55,7 @@
     ["シラート", "wcJ4lx6arqF3WsjUmXmeGR65wOB.jpg"],
     ["ユマカウンティの行き止まり", "u0DRISH5TOXMPg0wmnW1yCu3kSW.jpg"],
     ["オデュッセイア", "oe40oI7aulGLkoNDEZWxyeIQGZq.jpg"],
-    ["嵐が丘", "9Rmhua58sWR3RrjhNmH2ky6etQg.jpg"],
+    ["嵐が丘", null],
     ["アン・リー はじまりの物語", "hBGg3IGRM7LM6ydMmDrl8mEx33Y.jpg"],
     ["ブゴニア", "1prf5Qob2ZRCFWp6XHvVSey8G6e.jpg"],
     ["FEVER ビーバー！", "dboetYLCA5Ja8uhTY2hV4owyIgR.jpg"],
@@ -113,7 +113,7 @@
     ["悪魔のいけにえ", "gcGxWfOGY3TTzL7TJfVWrnCBfFo.jpg"],
     ["汚れた血", "tkbSkp5WNe8hqjjsHQu8kJde41n.jpg"],
     ["ボーイ・ミーツ・ガール（1983）", "s0ss36FuNyuKVGTk1nF2KqOuZb0.jpg"],
-    ["13日の金曜日（1980）", "mNxLilH3zy0Je2T1iLiAg5UJKD.jpg"],
+    ["13日の金曜日（1980）", null],
     ["女鹿", "aso44GAzBFgw7q4FtbHVHbvJxos.jpg"],
     ["不貞の女", "eHNBnXqj5g03l1Hi7U1MVCdTvFb.jpg"],
     ["センチュリアン", "f0ve9VvbFKo2LA0HhVbLE9vazCm.jpg"],
@@ -148,6 +148,7 @@
   const root = 'https://image.tmdb.org/t/p/w500/';
   window.cfaPoster = (title, candidate) => {
     const file = images.get(title);
+    if (file === null) return ''; // Text only, including future catalogue updates.
     if (file) return root + file;
     // Only accept TMDB CDN paths from future enrichment, never the catalogue thumbnail.
     return typeof candidate === 'string' && /^https:\/\/image\.tmdb\.org\/t\/p\/(?:w\d+|original)\/[a-zA-Z0-9_-]+\.(?:jpg|png|webp)$/.test(candidate) ? candidate : '';
