@@ -320,3 +320,20 @@ export async function voteAction(env, user, admin, body) {
   }
   return { error: 'bad_op' };
 }
+
+// For the public site: the shortlist per award, once the shortlist vote has closed. Titles only, sorted by title;
+// no votes, no viewers, no names. An award still being settled on the tie day says so (and how many places are left).
+export async function publicShortlist(env) {
+  await ensureVote(env);
+  const p1 = phase(env, R1);
+  if (p1 === 'before' || p1 === 'open') return { phase: p1, end: R1.end };
+  const jurors = await jurorList(env);
+  const t1 = await tallyR1(env, await candidates(env), jurors, p1, () => '');
+  const cats = {};
+  for (const [c, r] of Object.entries(t1)) {
+    const films = r.shortlist.map(f => ({ title: f.title, orig: f.orig || '' })).sort((a, b) => a.title.localeCompare(b.title, 'ja'));
+    const pending = !!(r.tie && r.tie.unresolved);
+    cats[c] = { films, pending, left: pending ? r.tie.need : 0, vacant: !films.length && !pending };
+  }
+  return { phase: p1, end: R1.end, tieDay: R1.tie, cats };
+}

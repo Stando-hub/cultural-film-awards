@@ -74,4 +74,18 @@
   try { var y = sessionStorage.getItem('cfa-y'); if (y !== null) { sessionStorage.removeItem('cfa-y'); window.addEventListener('load', function () { window.scrollTo(0, +y); }); } } catch (e) {}
   // a visitor who chose a language before gets it in the address too, ready to share
   try { var u0 = new URL(location.href); if (!u0.searchParams.get('lang') && localStorage.getItem('cfa-lang')) { u0.searchParams.set('lang', root.getAttribute('data-lang')); history.replaceState(history.state, '', u0); } } catch (e) {}
+  // once the nominees are announced (12/26 0:00), the 2026 menu gains a link to them on every page
+  try {
+    var sub = document.querySelector('#menu2026 a[href$="2026/submissions.html"]');
+    if (sub && !document.querySelector('#menu2026 a[href$="2026/nominees.html"]')) {
+      var api = /github\.io$/.test(location.hostname) ? 'https://cultural-film-awards.pages.dev/api/shortlist' : '/api/shortlist';
+      fetch(api, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || !d.cats) return;
+        var a = document.createElement('a');
+        a.href = sub.getAttribute('href').replace('submissions.html', 'nominees.html');
+        a.innerHTML = '<span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span>';
+        sub.parentNode.insertBefore(a, sub);
+      }).catch(function () {});
+    }
+  } catch (e) {}
 })();

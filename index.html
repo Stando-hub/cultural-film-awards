@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&family=Shippori+Mincho+B1:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Devanagari:wght@300&text=%D9%A0%D9%A2%D9%A6%E0%A5%A6%E0%A5%A8%E0%A5%AC&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=16">
-<script src="js/site.js?v=12" defer></script>
+<script src="js/site.js?v=13" defer></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #fff; color: #333; margin: 0; overflow-x: hidden; }
@@ -169,6 +169,11 @@
   html[data-lang="en"] .guide summary { font-size: 15px; }
   .guide summary::after { font-size: 15px; }
   .cards { grid-template-columns: repeat(3, 1fr); }
+  /* the three cards share their rows (subgrid): titles, status lines and links line up across the cards */
+  .cards { grid-template-rows: repeat(4, auto); }
+  .cards > .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; justify-items: center; align-content: start; }
+  .cards > .card > .status { align-self: center; }
+  .cards > .card > .live-go { align-self: start; }
   @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
   a.card--live { text-decoration: none; color: inherit; background: var(--ink); border-color: var(--ink); transition: transform .25s, box-shadow .25s; }
   a.card--live h3 { color: #fff; }
@@ -239,6 +244,7 @@
   a.card--live .live-go { display: block; margin-top: 10px; font-size: 12px; letter-spacing: 2px; color: #3f7f85; font-weight: 600; animation: goNudge 1.6s ease-in-out infinite; }
   @keyframes goNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
   @media (prefers-reduced-motion: reduce) { a.card--live, a.card--live .lamp, a.card--live .live-go { animation: none; } }
+  a.card--live.quiet, a.card--live.quiet .live-go { animation: none; }
   /* v14: archive — light tan band, ornate chest, paper rising out of it; light footer */
   .archive-band { --brown: #4a3622; background: #e9e1d2; color: var(--brown); padding: 14px 22px 14px; position: relative; z-index: 5; overflow: visible; border-top: 1px solid rgba(74,54,34,.18);
     background-image: repeating-linear-gradient(-32deg, rgba(74,54,34,.035) 0 1px, transparent 1px 7px); }
@@ -422,7 +428,7 @@
       <div class="live-sub"><span data-l="ja">8部門・延べ<span class="live-e">—</span>件の推薦</span><span data-l="en"><span class="live-e">—</span> nominations across 8 awards</span><span data-l="zh-Hant">8 個獎項・共 <span class="live-e">—</span> 項提名</span><span data-l="zh-Hans">8 个奖项・共 <span class="live-e">—</span> 项提名</span></div>
       <span class="live-go"><span data-l="ja">▶ 推薦作品の一覧はこちら</span><span data-l="en">▶ See all nominated films</span><span data-l="zh-Hant">▶ 點此查看提名名單</span><span data-l="zh-Hans">▶ 点此查看提名名单</span></span>
     </a>
-    <div class="card">
+    <div class="card" id="nomCard">
       <h3><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></h3>
       <div class="status"><span data-l="ja">近日発表</span><span data-l="en">Coming soon</span><span data-l="zh-Hant">即將公布</span><span data-l="zh-Hans">即将公布</span></div>
     </div>
@@ -538,6 +544,24 @@
     if (!d || !d.total) return;
     document.querySelectorAll('.live-n').forEach(function(e){ e.textContent = d.total; });
     if (d.nominations) document.querySelectorAll('.live-e').forEach(function(e){ e.textContent = d.nominations; });
+  }).catch(function(){});
+})();
+/* once the shortlist vote has closed (12/26 0:00): the nominees card lights up and links to the nominees page;
+   the submissions card stays as a quiet link */
+(function(){
+  var api = /github\.io$/.test(location.hostname) ? 'https://cultural-film-awards.pages.dev/api/shortlist' : '/api/shortlist';
+  fetch(api, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d || !d.cats) return;
+    var old = document.getElementById('nomCard'); if (!old) return;
+    var a = document.createElement('a');
+    a.className = 'card card--live'; a.href = '2026/nominees.html'; a.id = 'nomCard';
+    a.innerHTML = '<h3>' + old.querySelector('h3').innerHTML + '</h3>' +
+      '<div class="status status--live"><i class="lamp"></i><span data-l="ja">発表</span><span data-l="en">Announced</span><span data-l="zh-Hant">已公布</span><span data-l="zh-Hans">已公布</span></div>' +
+      '<div class="live-sub" aria-hidden="true">&nbsp;</div>' +
+      '<span class="live-go"><span data-l="ja">▶ ノミネート作品はこちら</span><span data-l="en">▶ See the nominees</span><span data-l="zh-Hant">▶ 點此查看入圍作品</span><span data-l="zh-Hans">▶ 点此查看入围作品</span></span>';
+    old.replaceWith(a);
+    var sub = document.querySelector('a.card--live[href="2026/submissions.html"]');
+    if (sub) { sub.classList.add('quiet'); var l = sub.querySelector('.lamp'); if (l) l.remove(); }
   }).catch(function(){});
 })();
 </script>
