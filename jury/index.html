@@ -613,6 +613,8 @@ const T = {
           'Only registered jurors can see this page. It holds internal records, including who nominated what — please do not share it.'),
   loading: L('読み込み中…', '載入中…', '加载中…', 'Loading…'),
   logout: L('ログアウト', '登出', '退出', 'Log out'),
+  tabList2: L('🎬 公開作品一覧', '🎬 上映影片一覽', '🎬 上映影片一览', '🎬 Released films'),
+  flAfter: L('2025/12/1〜2026/11/30 に日本で公開された全作品の一覧です（出典：映画.com）。推薦作品を選ぶために使ったリストで、推薦の受付はすでに終了しています。投票は「投票」から行ってください。', '這是 2025/12/1–2026/11/30 於日本上映的全部影片一覽（來源：映画.com），是提名階段用來挑選作品的片單，提名已截止。投票請按「投票」。', '这是 2025/12/1–2026/11/30 于日本上映的全部影片一览（来源：映画.com），是提名阶段用来挑选作品的片单，提名已截止。投票请按“投票”。', 'All films released in Japan from 1 Dec 2025 to 30 Nov 2026 (source: 映画.com). This list was used to choose nominations, which are now closed. To vote, use “Vote”.'),
   tabList: L('🎬 作品リストから選ぶ', '🎬 從片單挑選', '🎬 从片单挑选', '🎬 Film list'),
   tabNom: L('✎ 私の推薦・送信', '✎ 我的推薦・送出', '✎ 我的推荐・送出', '✎ My picks'),
   records: L('記録', '紀錄', '记录', 'Records'),
@@ -1271,7 +1273,7 @@ function renderTabs() {
   const cur = subs.includes(TAB) ? TAB : null;
   document.getElementById('tabs').className = 'tabs n' + (nomOpen ? 4 : 3);
   document.getElementById('tabs').innerHTML =
-    `<button class="tab main" data-tab="list" aria-selected="${TAB === 'list'}">${t('tabList')}</button>` +
+    `<button class="tab main" data-tab="list" aria-selected="${TAB === 'list'}">${t(nomOpen ? 'tabList' : 'tabList2')}</button>` +
     (nomOpen ? `<button class="tab main" data-tab="nominate" aria-selected="${TAB === 'nominate'}">${t('tabNom')} <span class="badge" ${DRAFT.length ? '' : 'hidden'}>${DRAFT.length}</span></button>` : '') +
     `<a class="tab main" href="#vote">${t('tabVote')}${voteTodo() ? ` <span class="badge">${voteTodo()}</span>` : ''}</a>` +
     `<div class="rec-dd" id="recDD"><button type="button" class="tab main rec-btn" aria-haspopup="true" aria-selected="${!!cur}">📋 ${t('records')}${cur ? `<small>${t(keyOf(cur))}</small>` : ''}<i>▾</i></button>` +
@@ -2099,7 +2101,8 @@ function buildListUI() {
   const cnt = {}; F.forEach(f => f.c.forEach(c => cnt[c] = (cnt[c] || 0) + 1));
   const gc = {}; F.forEach(f => f.g.forEach(g => gc[g] = (gc[g] || 0) + 1));
   const months = [...new Set(F.map(f => f.m))].sort((a, b) => (a % 12) - (b % 12));
-  box.innerHTML = `<p class="fl-note">${t('flShort')}</p>
+  const nomOpen = !(DATA && DATA.guest) && (!DATA || DATA.open !== false);
+  box.innerHTML = `<p class="fl-note">${t(nomOpen ? 'flShort' : 'flAfter')}</p>
     <div class="fl-bar">
       <input class="q" id="flQ" type="search" placeholder="${esc(t('search'))}">
       <select id="flM"><option value="">${t('allMonths')}</option>${months.map(m => `<option value="${m}">${mLabel(m)}</option>`).join('')}</select>
