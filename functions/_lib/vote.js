@@ -193,9 +193,30 @@ export async function voteView(env, user, admin) {
     const t2 = await tallyR2(env, short, jurors, p2, nameOf);
     for (const [c, r] of Object.entries(t2)) await myRunoff(2, r.tie, +c);
     res.r2.result = t2;
-    res.r2.all = (await ballots(env, 2)).map(b => ({ name: nameOf(b.email), cat: b.cat_no, ranks: b.b.ranks || [], unseen: b.b.unseen || [], yn: b.b.yn || null, reason: b.b.reason || '' }));
+    res.r2.all = (await ballots(env, 2)).map(b => ({ name: nameOf(b.email), cat: b.cat_no, ranks: b.b.ranks || [], unseen: b.b.unseen || [], yn: b.b.yn || null, reason: b.b.reason || '', _own: b.email === user }));
   }
+  await hideLanguages(env, res, user === admin);
   return res;
+}
+
+// Written reasons (winners vote) and discussion memos are shown to others only as a translation that has been
+// checked by hand (table ballot_tr, ok = 1), in the reader's language, so the language a juror wrote in cannot
+// hint at who they are. Until it is checked, others see "translation being checked". The writer sees their own
+// text; the admin sees the original too, marked as not yet checked.
+async function hideLanguages(env, res, isAdmin) {
+  try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS ballot_tr (text TEXT PRIMARY KEY, json TEXT, ok INTEGER NOT NULL DEFAULT 0, checked_at TEXT)').run(); } catch (e) {}
+  let tm = new Map();
+  try { tm = new Map(((await env.DB.prepare('SELECT text, json FROM ballot_tr WHERE ok = 1 AND json IS NOT NULL').all()).results || []).map(r => [r.text, JSON.parse(r.json)])); } catch (e) {}
+  const fix = (o, key, own) => {
+    const text = o[key]; if (!text) return;
+    if (own) return;                                  // the writer's own words, unchanged
+    const tr = tm.get(text);
+    if (tr) { o[key] = ''; o[key + 'Tr'] = tr; return; }
+    if (isAdmin) { o[key + 'Unchecked'] = true; return; }
+    o[key] = ''; o[key + 'Pending'] = true;
+  };
+  for (const b of (res.r2 && res.r2.all) || []) { fix(b, 'reason', b._own); delete b._own; }
+  for (const R of [res.r1, res.r2]) for (const r of Object.values((R && R.result) || {})) if (r && r.tie && r.tie.discussion) fix(r.tie.discussion, 'note', false);
 }
 
 // { op: 'pledge' } | { op: 'r1', cat, picks, seen } | { op: 'r2', cat, ranks, unseen, yn, reason }

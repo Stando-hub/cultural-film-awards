@@ -560,6 +560,7 @@
   .v-nm .v-n { font-weight: 500; color: #8a7a62; white-space: nowrap; }
   .og-names { line-height: 2; font-size: 14px; }
   .r-orig { margin-top: 4px; font-size: 12px; color: #6a5a44; } .r-orig summary { cursor: pointer; color: #8a7658; font-size: 11.5px; }
+  .v-rs.pend { color: #9a8a72; font-style: italic; } .tr-un { font-size: 11px; color: #b5402a; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -845,6 +846,8 @@ const T = {
   building: L((a, b) => `作品リストを準備中… ${a}/${b}`, (a, b) => `片單整理中… ${a}/${b}`, (a, b) => `片单整理中… ${a}/${b}`, (a, b) => `Building the film list… ${a}/${b}`),
   listErr: L('作品リストを読み込めませんでした。', '無法載入片單。', '无法加载片单。', 'The film list could not be loaded.'),
   noRecs: L('まだ推薦はありません。', '目前尚無推薦。', '目前尚无推荐。', 'No nominations yet.'),
+  trPending: L('（理由は翻訳を確認中です。まもなく表示されます）', '（理由的翻譯確認中，稍後顯示）', '（理由的翻译确认中，稍后显示）', '(The reason is being translated and checked; it will appear shortly.)'),
+  trUnchecked: L('［翻訳未確認・原文］', '［翻譯未確認・原文］', '［翻译未确认・原文］', '[translation not checked · original]'),
   rOrig: L('原文を表示', '顯示原文', '显示原文', 'Show original'),
   noReason: L('（理由未記入）', '（未填理由）', '（未填理由）', '(no reason given)'),
   noneCat: L('推薦なし', '尚無推薦', '尚无推荐', 'None yet'),
@@ -1064,6 +1067,15 @@ const FOLD_SRC = '㑯㑔㑳㑇㑶㐹㓨刾㗲𠵾㘚㘎㜄㚯㜏㛣㜢𡞱㠏㟆
 const FOLD = new Map(); for (let i = 0, a = [...FOLD_SRC]; i < a.length; i += 2) FOLD.set(a[i], a[i + 1]);
 const fold = s => { let o = ''; for (const c of s) o += FOLD.get(c) || c; return o; };
 const norm = s => fold(String(s || '').normalize('NFKC')).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
+// a winners-vote reason or a discussion memo: the checked translation in the reader's language; while it is
+// being checked, others see a note instead (the admin sees the original, marked); the writer sees their own words
+function shownText(o, key) {
+  const tr = o[key + 'Tr'];
+  if (tr) return `<div class="v-rs">${linkify(tr[LANG] || tr.ja || '')}</div>`;
+  if (o[key + 'Pending']) return `<div class="v-rs pend">${t('trPending')}</div>`;
+  if (!o[key]) return '';
+  return `<div class="v-rs">${linkify(o[key])}${o[key + 'Unchecked'] ? ` <span class="tr-un">${t('trUnchecked')}</span>` : ''}</div>`;
+}
 // a reason in the reader's language: hand-checked translation first, then the machine one
 function trReason(text) {
   const h = window.REASON_I18N && window.REASON_I18N[text], m = DATA && DATA.tr && DATA.tr[text];
@@ -1549,7 +1561,7 @@ function tieBox(round, c, tie, label) {
   }
   if (tie.final === 'runoff') h += `<div class="v-final">✓ ${t('vByRunoff')}</div>`;
   if (tie.final === 'all') h += `<div class="v-final">✓ ${t('vAllIn')}</div>`;
-  if (tie.discussion) h += `<div class="v-final">✓ ${t('vByDiscuss')}：<b>${tie.discussion.pick.map(name).join('・')}</b>（${esc(tie.discussion.by || '')}）<div class="v-rs">${linkify(tie.discussion.note)}</div></div>`;
+  if (tie.discussion) h += `<div class="v-final">✓ ${t('vByDiscuss')}：<b>${tie.discussion.pick.map(name).join('・')}</b>（${esc(tie.discussion.by || '')}）${shownText(tie.discussion, 'note')}</div>`;
   // the open run-off: ballot for jurors
   if (tie.open && v.iAmVoter && v.pledge && v.pledge.signed) {
     const key = `ro:${round}:${c}`, sel = VDRAFT[key] || ((tie.open.mine || {}).picks || []), many = tie.open.slots > 1;
@@ -1615,7 +1627,7 @@ function r2Result(v) {
     }
     if (r.tie) h += tieBox(2, c, r.tie, t('vTie2'));
     const who = (v.r2.all || []).filter(b => b.cat === c);
-    if (who.length) h += `<details class="v-who" open><summary>${t('vBallots', who.length)}</summary>${who.map(b => `<div><b>${esc(b.name)}</b>：${b.yn ? t(b.yn === 'yes' ? 'vAgree' : b.yn === 'no' ? 'vDisagree' : 'vOptUnseen') : b.ranks.length ? b.ranks.map((k, j) => `${j + 1}. ${name(k)}`).join('　') : t('vAbstain')}${b.unseen && b.unseen.length ? `<span class="v-seen">（${t('vOptUnseen')}：${b.unseen.map(name).join('・')}）</span>` : ''}${b.reason ? `<div class="v-rs">${linkify(b.reason)}</div>` : ''}</div>`).join('')}</details>`;
+    if (who.length) h += `<details class="v-who" open><summary>${t('vBallots', who.length)}</summary>${who.map(b => `<div><b>${esc(b.name)}</b>：${b.yn ? t(b.yn === 'yes' ? 'vAgree' : b.yn === 'no' ? 'vDisagree' : 'vOptUnseen') : b.ranks.length ? b.ranks.map((k, j) => `${j + 1}. ${name(k)}`).join('　') : t('vAbstain')}${b.unseen && b.unseen.length ? `<span class="v-seen">（${t('vOptUnseen')}：${b.unseen.map(name).join('・')}）</span>` : ''}${shownText(b, 'reason')}</div>`).join('')}</details>`;
     return vcard(c, t('vVoters', r.voters), h);
   }).join('') + '</div>';
 }
