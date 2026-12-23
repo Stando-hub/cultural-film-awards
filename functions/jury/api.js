@@ -64,7 +64,8 @@ function guestView(o) {
     nominations: (o.nominations || []).map(({ nominator, affiliation, letter_id, ...n }) => ({ ...n, nominator: '', letter_id: 0 })),
     entries: (o.entries || []).map(({ email, name, ...e }) => ({ ...e, email: '', name: '' })),
     jurors: (o.jurors || []).map(j => ({ name: j.name, role: j.role, role2: j.role2, registered_at: j.registered_at })),
-    elig: [], eligLog: [] };
+    // only which films are not eligible (the page leaves them out of its count) - never who proposed or decided it, or why
+    elig: (o.elig || []).filter(r => r.status === 'disqualified').map(r => ({ k: r.k, title: r.title, status: r.status })), eligLog: [] };
 }
 
 export async function auth(request, env) {
