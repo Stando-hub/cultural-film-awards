@@ -135,7 +135,7 @@ async function build(env) {
     const ex = new Map(((await env.DB.prepare('SELECT k, json FROM film_extra WHERE json IS NOT NULL').all()).results || []).map(r => [r.k, r.json]));
     for (const i of items) { const j = ex.get(nk(i.jp)); if (j) { const x = JSON.parse(j); if (!x.none) i.x = x; } }
   } catch (e) {}
-  // total number of distinct nominated films (letters + jury page), for the home page counter
+  // counts for the home page (letters + jury page)
   const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a)));
   const keys = [];
   const addKey = (cat, title) => { const t = nk(title); if (t && !keys.some(([c, x]) => c === cat && same(x, t))) keys.push([cat, t]); };
@@ -144,7 +144,10 @@ async function build(env) {
   // films finally marked "not eligible" stay on the list (greyed out) but are not counted
   const dq = await disqualified(env);
   const isDq = t => dq.some(d => same(d.k, t));
-  const out = { updated: new Date().toISOString(), total: keys.filter(([, t]) => !isDq(t)).length, items, dq, check };
+  // total = different films; nominations = film-and-award pairs (a film nominated for two awards counts twice)
+  const films = [];
+  for (const [, t] of keys) if (!isDq(t) && !films.some(x => same(x, t))) films.push(t);
+  const out = { updated: new Date().toISOString(), total: films.length, nominations: keys.filter(([, t]) => !isDq(t)).length, items, dq, check };
   await env.DB.prepare('INSERT INTO pub_cache (id, json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at')
     .bind(JSON.stringify(out), out.updated).run();
   return out;

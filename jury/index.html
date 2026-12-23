@@ -1297,10 +1297,13 @@ function render() {
     affiliation: '', submitted: (e.created_at || '').slice(0, 10), reason: e.reason || '', director: '', year: null, countries: '', version: null, letter_id: null, form: true }));
   ALL = d.nominations.concat(fromForm).sort((a, b) => a.cat_no - b.cat_no);
   const films = groupFilms(ALL), cats = new Set(ALL.map(n => n.cat_no));
+  // films finally ruled not eligible are not counted (same as the home page)
+  const dqT = (d.elig || []).filter(r => r.status === 'disqualified').map(r => norm(r.title));
+  const nFilms = films.filter(g => !g.some(n => dqT.includes(norm(n.film_jp)))).length;
   // one person = one nominator: web entries by login email; a letter counts as its writer's email once they have registered
   const judges = new Set(ALL.map(n => n.form ? 'e:' + n.email : (d.linkedLetter && d.linkedLetter[n.letter_id] ? 'e:' + d.linkedLetter[n.letter_id] : 'n:' + norm(n.nominator))));
   document.getElementById('stats').innerHTML =
-    `<div><b>${pad(films.length)}</b><span>${t('sFilms')}</span></div><div><b>${pad(ALL.length)}</b><span>${t('sNoms')}</span></div>` +
+    `<div><b>${pad(nFilms)}</b><span>${t('sFilms')}</span></div><div><b>${pad(ALL.length)}</b><span>${t('sNoms')}</span></div>` +
     `<div><b>${cats.size}/8</b><span>${t('sCats')}</span></div><div><b>${pad(judges.size)}</b><span>${t('sJudges')}</span></div><div><b>${pad(d.votes.length)}</b><span>${t('sVotes')}</span></div>`;
   renderTabs();
 
