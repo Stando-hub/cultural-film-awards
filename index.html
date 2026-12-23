@@ -340,12 +340,13 @@
   @keyframes sl-spark { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
   @keyframes sl-leg { to { transform: rotate(-18deg); } }
   @media (max-width: 760px) { .sl-fly { width: 120px; } .xmas-day .sleigh { top: 6%; } }
-  @media (prefers-reduced-motion: reduce) { .xmas-day .sleigh { display: none; } }
+  /* "Reduce motion" on the device: the sleigh still glides by, but slower and without bobbing */
+  @media (prefers-reduced-motion: reduce) { .sl-fly { animation-duration: 20s; } .sl-svg, .sl-leg-a, .sl-leg-b, .sl-spark circle { animation: none; } }
   .hero-snow { display: none; }
   .xmas-day .hero-snow { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
   .hero-snow i { position: absolute; top: -6px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 0 .6px rgba(120,108,95,.35), 0 1px 3px rgba(90,78,66,.35); animation: hs-fall linear infinite; }
   @keyframes hs-fall { to { transform: translate(var(--dx), 660px); } }
-  @media (prefers-reduced-motion: reduce) { .xmas-day .hero-snow { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero-snow i { animation-duration: 24s !important; } }
   /* Christmas season only (class .xmas on the archive band) */
   .al-hat, .xm-snow, .xm-hills { display: none; }
   .xmas .al-hat { display: inline; } .xmas .al-ant-l, .xmas .al-ant-r { display: none; }
@@ -357,7 +358,7 @@
   .xmas .xm-hills { display: block; height: 70px; margin: 6px -22px -16px; position: relative; z-index: 1; background: url(images/xmas-hills.svg) center bottom / auto 70px repeat-x; }
   .xm-lt { animation: xm-lt 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.23s); }
   @keyframes xm-lt { 50% { opacity: .25; } }
-  @media (prefers-reduced-motion: reduce) { .xm-snow i, .xm-lt, .al-pom { animation: none; } .xm-snow i { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .xm-lt, .al-pom { animation: none; } .xm-snow i { animation-duration: 16s !important; } }
   .ufo-hint { position: relative; z-index: 3; margin-top: 10px; font-size: 10px; letter-spacing: 4px; color: #7a6448; text-transform: uppercase; border-bottom: 1px solid rgba(74,54,34,.35); padding-bottom: 2px; cursor: pointer; }
   .open .ufo-hint { margin-top: 0; }
   .ufo-hint .t-close, .open .ufo-hint .t-open { display: none; } .open .ufo-hint .t-close { display: inline; }
