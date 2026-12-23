@@ -77,7 +77,7 @@ function guestView(o) {
   return { ...o, guest: true, letters: [], pending: [], votes: [], letterOnly: [], linkedLetter: {}, draft: null,
     nominations: (o.nominations || []).map(({ nominator, affiliation, letter_id, ...n }) => ({ ...n, nominator: '', letter_id: 0 })),
     entries: (o.entries || []).map(({ email, name, ...e }) => ({ ...e, email: '', name: '' })),
-    jurors: (o.jurors || []).map(j => ({ name: j.name, registered_at: j.registered_at })),   // names only: no duties or titles
+    jurors: (o.jurors || []).map(j => ({ name: j.name, role: j.role, registered_at: j.registered_at })),   // jury duties yes; committee titles (role2) no
     // only which films are not eligible (the page leaves them out of its count) - never who proposed or decided it, or why
     elig: (o.elig || []).filter(r => r.status === 'disqualified').map(r => ({ k: r.k, title: r.title, status: r.status })), eligLog: [] };
 }

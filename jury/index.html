@@ -1374,8 +1374,7 @@ function render() {
 // built from the jurors list: each juror appears under every duty the chair ticked for them, with their committee title
 function orgChart() {
   const js = (DATA && DATA.jurors) || [];
-  // guest jurors see the jurors' names only, without duties or committee titles
-  if (DATA && DATA.guest) return `<div class="og"><h3 class="el-h">${t('tJurors')}</h3><p class="og-names">${js.map(j => esc(j.name || '—')).join('・')}</p></div>`;
+  // guest jurors get the jury duties but not the committee titles (the server leaves those out)
   const rows = DUTY.map(role => [role, js.filter(j => rolesOf(j).includes(role))]).filter(([, ps]) => ps.length);
   const who = j => `<span class="og-n">${esc(j.name || '—')}${role2Of(j) ? `<small>（${t('ogCom')}：${esc(role2Of(j))}）</small>` : ''}</span>`;
   return `<div class="og"><h3 class="el-h">${t('ogH')}</h3>` + (rows.length
