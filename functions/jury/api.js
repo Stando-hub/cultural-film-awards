@@ -151,7 +151,13 @@ export async function onRequestGet({ request, env }) {
     }
   } catch (e) {}
   const letterOnly = [...letterBy.entries()].filter(([k]) => !matched.has(k)).map(([, g]) => ({ name: g.nominator, films: g.films, last: g.last }));
-  const out = { user, admin: isAdmin, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
+  // machine translations of the reasons (checked ones), so the records can show each reason in the reader's language
+  const tr = {};
+  try {
+    const want = new Set([...nominations, ...entries].map(n => n.reason).filter(Boolean));
+    for (const r of await all('SELECT ja, json FROM reason_tr WHERE ok = 1 AND json IS NOT NULL')) if (want.has(r.ja)) { try { tr[r.ja] = JSON.parse(r.json); } catch (e) {} }
+  } catch (e) {}
+  const out = { user, admin: isAdmin, tr, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null,
     ...ev, eligLog, check, checkStale, period: PERIOD, vote: await voteView(env, user, env.JURY_ADMIN).catch(e => ({ error: String(e && e.message || e) })), generated: new Date().toISOString() };
   if (isAdmin) return json(out);

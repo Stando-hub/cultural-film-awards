@@ -559,6 +559,7 @@
   .v-m em { grid-column: 1 / -1; text-align: center; font-style: normal; font-size: 11px; color: #8a7a62; }
   .v-nm .v-n { font-weight: 500; color: #8a7a62; white-space: nowrap; }
   .og-names { line-height: 2; font-size: 14px; }
+  .r-orig { margin-top: 4px; font-size: 12px; color: #6a5a44; } .r-orig summary { cursor: pointer; color: #8a7658; font-size: 11.5px; }
 </style>
 </head>
 <body>
@@ -597,6 +598,7 @@
 <div class="hb" id="nt" hidden><div class="hb-card nt-card" role="dialog" aria-modal="true"><button type="button" class="hb-x" data-nt="x" aria-label="Close">×</button><div id="ntBody"></div></div></div>
 <div class="cart" id="cart" hidden></div>
 
+<script src="../js/reason-i18n.js?v=4"></script>
 <script src="../js/posters.js?v=1"></script>
 <script>
 /* ---------------- language ---------------- */
@@ -843,6 +845,7 @@ const T = {
   building: L((a, b) => `作品リストを準備中… ${a}/${b}`, (a, b) => `片單整理中… ${a}/${b}`, (a, b) => `片单整理中… ${a}/${b}`, (a, b) => `Building the film list… ${a}/${b}`),
   listErr: L('作品リストを読み込めませんでした。', '無法載入片單。', '无法加载片单。', 'The film list could not be loaded.'),
   noRecs: L('まだ推薦はありません。', '目前尚無推薦。', '目前尚无推荐。', 'No nominations yet.'),
+  rOrig: L('原文を表示', '顯示原文', '显示原文', 'Show original'),
   noReason: L('（理由未記入）', '（未填理由）', '（未填理由）', '(no reason given)'),
   noneCat: L('推薦なし', '尚無推薦', '尚无推荐', 'None yet'),
   hFilm: L('作品', '作品', '作品', 'Film'), hCat: L('部門', '獎項', '奖项', 'Award'), hN: L('推薦数', '推薦數', '推荐数', 'Count'),
@@ -1061,6 +1064,13 @@ const FOLD_SRC = '㑯㑔㑳㑇㑶㐹㓨刾㗲𠵾㘚㘎㜄㚯㜏㛣㜢𡞱㠏㟆
 const FOLD = new Map(); for (let i = 0, a = [...FOLD_SRC]; i < a.length; i += 2) FOLD.set(a[i], a[i + 1]);
 const fold = s => { let o = ''; for (const c of s) o += FOLD.get(c) || c; return o; };
 const norm = s => fold(String(s || '').normalize('NFKC')).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g, '');
+// a reason in the reader's language: hand-checked translation first, then the machine one; the original stays one tap away
+function trReason(text) {
+  const h = window.REASON_I18N && window.REASON_I18N[text], m = DATA && DATA.tr && DATA.tr[text];
+  const v = (h && h[LANG]) || (m && m[LANG]);
+  if (!v || v.trim() === text.trim()) return linkify(text);
+  return `${linkify(v)}<details class="r-orig"><summary>${t('rOrig')}</summary>${linkify(text)}</details>`;
+}
 // web addresses in notes and reasons become links (opened in a new tab); long ones are shortened on screen
 const linkify = txt => esc(txt).replace(/https?:\/\/[^\s<>"'）」』】、。，]+/g, u => {
   const clean = u.replace(/(&quot;|&#39;|&gt;|[.,;:!?)\]])+$/, ''), rest = u.slice(clean.length), raw = clean.replace(/&amp;/g, '&');
@@ -1715,7 +1725,7 @@ function renderCatsTab() {
       if (!fs.length && !ps.length) return `<tr>${head}<td colspan="2" class="pending">${t('noneCat')}</td></tr>`;
       return fs.map((list, j) => { const tl = filmTitles(list);
         return `<tr>${j === 0 ? head : ''}<td><div class="t-jp">${esc(tl.jp)}</div>${tl.orig ? `<div class="t-orig">${esc(tl.orig)}</div>` : ''}${list.length > 1 ? `<div class="cat-n">${t('nNoms', list.length)}</div>` : ''}</td>
-          <td>${list.map(n => `<div class="cat-by">${DATA.guest ? '' : tag(n)}<div class="reason">${linkify(n.reason) || `<span class="pending">${t('noReason')}</span>`}</div></div>`).join('')}</td></tr>`; }).join('') +
+          <td>${list.map(n => `<div class="cat-by">${DATA.guest ? '' : tag(n)}<div class="reason">${n.reason ? trReason(n.reason) : `<span class="pending">${t('noReason')}</span>`}</div></div>`).join('')}</td></tr>`; }).join('') +
         ps.map((p, j) => `<tr>${!fs.length && j === 0 ? head : ''}<td class="pending">${esc(p.nominator)}（${esc(p.submitted)}）</td><td class="pending">${esc(p.note)}</td></tr>`).join('');
     }).join('') + '</tbody></table>';
 

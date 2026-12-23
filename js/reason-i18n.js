@@ -558,3 +558,37 @@ window.REASON_I18N = {
 "作家マルセル・パニョルの人生と創作を、シルヴァン・ショメが繊細な手描きアニメーションで描く。": {"ja": "作家マルセル・パニョルの人生と創作を、シルヴァン・ショメが繊細な手描きアニメーションで描く。", "en": "Sylvain Chomet portrays the life and work of the writer Marcel Pagnol in delicate hand-drawn animation.", "zh-Hant": "希維亞·休梅以細膩的手繪動畫，描繪作家馬瑟·巴紐的人生與創作。", "zh-Hans": "西维亚·肖梅以细腻的手绘动画，描绘作家马塞尔·帕尼奥尔的人生与创作。"},
 "「普通」に悩む少年と、「特別」な親友との30年にわたる友情。人が生きる意味を、静かに問いかけてくる。": {"ja": "「普通」に悩む少年と、「特別」な親友との30年にわたる友情。人が生きる意味を、静かに問いかけてくる。", "en": "A thirty-year friendship between a boy who worries about being 'ordinary' and his 'special' best friend. It quietly asks what it means to live.", "zh-Hant": "為「普通」所苦的少年，與「特別」的摯友之間長達三十年的友情。安靜地叩問人活著的意義。", "zh-Hans": "为“普通”所苦的少年，与“特别”的挚友之间长达三十年的友情。安静地叩问人活着的意义。"}
 };
+
+/* letter reasons as stored in the jury database (shown on the jury page) */
+Object.assign(window.REASON_I18N, {
+"病と偶然をめぐる対話を通じて、身体、ケア、他者との関係性に内在する倫理的問題を探究し、映画表現と人文思想の結合を試みた作品である。": {
+"en": "Through a dialogue about illness and chance, the film explores the ethical questions within the body, care and our relationships with others, and attempts to join cinema with humanist thought.",
+"zh-Hant": "透過圍繞疾病與偶然的對話，探究身體、照護與人際關係中的倫理問題，嘗試將電影表現與人文思想結合。",
+"zh-Hans": "通过围绕疾病与偶然的对话，探究身体、照护与人际关系中的伦理问题，尝试将电影表现与人文思想结合。"
+},
+"衰退する炭鉱町とシリア難民の出会いを通じて、階級、移民、社会的排除と共同体の再構築を描き、現代社会における連帯の可能性を問い直した作品である。": {
+"en": "Through the meeting of a declining mining town and Syrian refugees, it depicts class, migration, social exclusion and the rebuilding of community, and asks again whether solidarity is still possible today.",
+"zh-Hant": "透過沒落的礦業小鎮與敘利亞難民的相遇，描繪階級、移民、社會排斥與社群的重建，重新叩問當代社會中團結的可能。",
+"zh-Hans": "通过没落的矿业小镇与叙利亚难民的相遇，描绘阶级、移民、社会排斥与社群的重建，重新叩问当代社会中团结的可能。"
+},
+"自然空間、身体、欲望、繊維芸術を横断する独自の視覚表現を構築し、色彩と光、質感を通じて感覚的かつ詩的な映像世界を形成した作品である。": {
+"en": "It builds a distinctive visual language that moves across natural space, the body, desire and textile art, creating a sensuous, poetic world through colour, light and texture.",
+"zh-Hant": "跨越自然空間、身體、慾望與纖維藝術，建構出獨特的視覺語言，並透過色彩、光線與質感，營造感性而富詩意的影像世界。",
+"zh-Hans": "跨越自然空间、身体、欲望与纤维艺术，构建出独特的视觉语言，并通过色彩、光线与质感，营造感性而富诗意的影像世界。"
+},
+"警察の事情聴取映像や関係者の証言を通じて、政治権力、汚職、戦争の構造的関係を検証し、権力に対する記録映像の批判的機能を示した作品である。": {
+"en": "Using police interview footage and testimony from those involved, it examines how political power, corruption and war are bound together, and shows the critical role documentary footage can play against power.",
+"zh-Hant": "透過警方偵訊影像與相關人士的證詞，檢視政治權力、貪腐與戰爭之間的結構性關係，展現紀錄影像對權力的批判功能。",
+"zh-Hans": "通过警方讯问影像与相关人士的证词，检视政治权力、贪腐与战争之间的结构性关系，展现纪录影像对权力的批判功能。"
+},
+"幻想と現実、物語とイメージの関係を独自の映像美学によって構築した作品であり、修復・再上映を通じて、その映画史的価値と芸術的意義を再評価するものである。": {
+"en": "A film that shapes the relationship between fantasy and reality, story and image through its own visual aesthetic. Its restoration and re-release invite a fresh look at its place in film history and its artistic significance.",
+"zh-Hant": "以獨特的影像美學建構幻想與現實、故事與影像之間的關係；透過修復與重新上映，重新評價其在電影史上的價值與藝術意義。",
+"zh-Hans": "以独特的影像美学构建幻想与现实、故事与影像之间的关系；通过修复与重新上映，重新评价其在电影史上的价值与艺术意义。"
+},
+"東欧の体制転換期における若者たちの自由への希求を、実話に基づく記録性とアニメーション固有の表現を融合させながら描いた作品である。": {
+"en": "It portrays young people's longing for freedom during Eastern Europe's change of regime, blending the documentary quality of a true story with the expressive means unique to animation.",
+"zh-Hant": "描繪東歐體制轉型時期年輕人對自由的渴望，將真實故事的紀錄性與動畫獨有的表現手法融為一體。",
+"zh-Hans": "描绘东欧体制转型时期年轻人对自由的渴望，将真实故事的纪录性与动画独有的表现手法融为一体。"
+}
+});
