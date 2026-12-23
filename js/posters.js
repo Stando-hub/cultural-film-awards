@@ -145,10 +145,15 @@
     ["我々は宇宙人", "pDq9lDGluzgbvS3lYbyLKnKo0mu.jpg"],
     ["白蛇：浮生 巡りめぐる運命の赤い糸", "8NiGMtJ8Rkh9jUJeSfkKj0SqiD1.jpg"],
   ]);
+  // CFA illustrations are independent of the distributor poster catalogue.
+  const artwork = new Map([
+    ["嵐が丘", "/images/original-artwork/1048.jpg"],
+    ["13日の金曜日（1980）", "/images/original-artwork/1129.jpg"],
+  ]);
   const root = 'https://image.tmdb.org/t/p/w500/';
   window.cfaPoster = (title, candidate) => {
     const file = images.get(title);
-    if (file === null) return ''; // Text only, including future catalogue updates.
+    if (file === null) return artwork.get(title) || ''; // Never fall back to a distributor poster.
     if (file) return root + file;
     // Only accept TMDB CDN paths from future enrichment, never the catalogue thumbnail.
     return typeof candidate === 'string' && /^https:\/\/image\.tmdb\.org\/t\/p\/(?:w\d+|original)\/[a-zA-Z0-9_-]+\.(?:jpg|png|webp)$/.test(candidate) ? candidate : '';

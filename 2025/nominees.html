@@ -251,6 +251,8 @@
     .modal-img-container img { object-fit: contain; }
     .modal-info { width: 100%; padding: 20px; height: auto; max-height: none; }
   }
+  img[src^="/images/original-artwork/"] { object-fit: contain !important; background: var(--paper, #f6f3ec); }
+  .art-credit { display: block; margin: 5px 0; font: 12px/1.45 sans-serif; color: #645e54; }
 </style>
 </head>
 <body>
@@ -355,7 +357,7 @@
       <img id="modal-img" src="" alt="Movie Poster">
     </div>
     <div class="modal-info">
-      <h3 id="modal-title" class="modal-movie-title"></h3>
+      <h3 id="modal-title" class="modal-movie-title"></h3><div id="art-credit"></div>
       <div class="story-box">
         <div id="modal-story-ja" class="story-text" data-l="ja"></div>
         <div id="modal-story-en" class="story-text story-text-en" data-l="en"></div>
@@ -397,7 +399,7 @@
       country: "Spain / USA",
       category: "最優秀文化芸術賞",
       status: "Nominee",
-      image: "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%202%203%22%3E%3Crect%20width=%222%22%20height=%223%22%20fill=%22%23d9d2c4%22/%3E%3C/svg%3E",
+      image: "/images/original-artwork/2025-14.jpg",
       synopsis_jp: "重い病を抱える女性と最期を支えようとする旧友の数日間を描く静かなドラマ。寄り添う時間の尊さが胸に残る。",
       synopsis_en: "A quiet drama depicting the final few days of a woman with a severe illness and an old friend who supports her. The preciousness of the time spent together remains in the heart.",
       synopsis_zh: "描寫一名身患重病的女子，與想陪她走完最後一程的老友共度數日的靜謐劇情片。相伴時光的珍貴，久久留在心中。",
@@ -717,6 +719,7 @@
   function openModal(element) {
     const card = element.closest('.movie-card');
     document.getElementById('modal-title').innerText = card.getAttribute('data-title');
+  document.getElementById('art-credit').innerHTML = card.getAttribute('data-image')?.startsWith('/images/original-artwork/') ? '<small class="art-credit">Original artwork by Cultural Film Awards</small>' : '';
     document.getElementById('modal-img').src = card.getAttribute('data-image');
     document.getElementById('modal-story-ja').innerText = card.getAttribute('data-story');
     document.getElementById('modal-story-en').innerText = card.getAttribute('data-story-en');
