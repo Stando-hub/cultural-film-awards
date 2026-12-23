@@ -546,7 +546,7 @@
     if (d.nominations) document.querySelectorAll('.live-e').forEach(function(e){ e.textContent = d.nominations; });
   }).catch(function(){});
 })();
-/* once the shortlist vote has closed (12/26 0:00): the nominees card lights up and links to the nominees page;
+/* once the nominees are announced (12/27 0:00): the nominees card lights up and links to the nominees page;
    the submissions card stays as a quiet link */
 (function(){
   var api = /github\.io$/.test(location.hostname) ? 'https://cultural-film-awards.pages.dev/api/shortlist' : '/api/shortlist';

@@ -190,7 +190,7 @@
     const board = document.getElementById('board'), jump = document.getElementById('jump');
     if (!d || !d.cats) {
       jump.innerHTML = '';
-      board.innerHTML = `<div class="soon"><b>${L({ ja: '12月26日 0:00 発表', en: 'Announced 26 December, 0:00 (Japan)', 'zh-Hant': '12月26日 0:00 公布', 'zh-Hans': '12月26日 0:00 公布' })}</b><span>${L({ ja: 'ノミネート投票の締切後、ここにノミネート作品を掲載します。', en: 'The nominees appear here once the shortlist vote closes.', 'zh-Hant': '入圍投票截止後，入圍作品將刊登於此。', 'zh-Hans': '入围投票截止后，入围作品将刊登于此。' })}</span></div>`;
+      board.innerHTML = `<div class="soon"><b>${L({ ja: '12月27日 0:00 発表', en: 'Announced 27 December, 0:00 (Japan)', 'zh-Hant': '12月27日 0:00 公布', 'zh-Hans': '12月27日 0:00 公布' })}</b><span>${L({ ja: 'ノミネート作品は、ここに掲載します。', en: 'The nominees will appear here.', 'zh-Hant': '入圍作品將刊登於此。', 'zh-Hans': '入围作品将刊登于此。' })}</span></div>`;
       return;
     }
     jump.innerHTML = CATS.map((c, i) => `<a class="c${i + 1}" href="#a${i + 1}"><b>${pad(i + 1)}</b>${L(c.n)}</a>`).join('');

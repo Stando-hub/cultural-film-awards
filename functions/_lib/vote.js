@@ -321,12 +321,12 @@ export async function voteAction(env, user, admin, body) {
   return { error: 'bad_op' };
 }
 
-// For the public site: the shortlist per award, once the shortlist vote has closed. Titles only, sorted by title;
+// For the public site: the shortlist per award, announced on 12/27 0:00 (after the tie day). Titles only, sorted by title;
 // no votes, no viewers, no names. An award still being settled on the tie day says so (and how many places are left).
 export async function publicShortlist(env) {
   await ensureVote(env);
   const p1 = phase(env, R1);
-  if (p1 === 'before' || p1 === 'open') return { phase: p1, end: R1.end };
+  if (p1 !== 'closed') return { phase: p1, announce: R1.tie };   // published at 12/27 0:00, after the tie day, ties or not
   const jurors = await jurorList(env);
   const t1 = await tallyR1(env, await candidates(env), jurors, p1, () => '');
   const cats = {};
