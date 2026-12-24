@@ -294,6 +294,17 @@
   .lang-en .ct-org { letter-spacing: 1px; font-size: 24px; font-weight: 600; }
   .ct-seals { display: flex; gap: 14px; flex: 0 0 auto; }
   .ct-seals img { width: 92px; height: 92px; display: block; }
+  /* Japanese / Traditional Chinese: written vertically, right to left */
+  .cert.vert .ct-in { padding: 56px 70px; align-items: stretch; }
+  .ct-v { position: relative; writing-mode: vertical-rl; text-align: start; height: 100%; width: 100%; font-family: var(--jp); }
+  .v-h { margin: 0 20px 0 96px; padding-top: 24px; font-size: 66px; letter-spacing: 36px; font-weight: 700; }
+  .v-name { margin: 0 0 0 84px; padding-top: 190px; font-size: 44px; font-weight: 700; letter-spacing: 10px; }
+  .v-name small { font-size: 26px; margin-top: 26px; letter-spacing: 0; }
+  .v-body { margin: 0 0 0 56px; padding-top: 40px; font-size: 25px; line-height: 2.3; letter-spacing: 6px; }
+  .v-date { margin: 0 0 0 50px; padding-top: 150px; font-size: 23px; letter-spacing: 6px; }
+  .v-org { margin: 0 0 0 22px; font-size: 30px; font-weight: 700; letter-spacing: 12px; text-align: end; padding-bottom: 20px; }
+  .v-seals { text-align: end; padding-bottom: 10px; }
+  .v-seals img { width: 86px; height: 86px; display: inline-block; vertical-align: top; margin-block-start: 14px; }
   @media print {
     @page { size: A4 landscape; margin: 0; }
     body.cert-mode * { visibility: hidden !important; }
@@ -1727,11 +1738,32 @@ const CERT = {
       `in grateful recognition of your service as a ${r.en} of the 2nd Cultural Film Awards (2026),<br>and of the care and fairness you brought to viewing and judging the films.`);
   },
   date: L('2026年12月31日', '2026年12月31日', '2026年12月31日', '31 December 2026'),
+  vDate: L('二〇二六年十二月三十一日', '二〇二六年十二月三十一日', '', ''),
+  vBody: g => {
+    const r = CERT.role(g);
+    return L(`あなたは第二回文化映像賞（二〇二六）において${r.ja}として作品の鑑賞と審査に真摯に取り組まれ　公正な選考のために多大なるご尽力をいただきました<br>よってここに深く感謝の意を表します`,
+      `茲感謝閣下擔任第二屆文化影像獎<br>（二〇二六）${r['zh-Hant']}<br>悉心觀賞每一部作品　秉持公正評選<br>貢獻良多　特頒此狀　以表謝忱`, '', '');
+  },
   org: L('文化映像賞 審査委員会', '文化影像獎 評審委員會', '文化影像奖 评审委员会', 'Cultural Film Awards Jury'),
   ed: L('第二回', '第二屆', '第二届', 'The 2nd'),
 };
+const certVertical = () => LANG === 'ja' || LANG === 'zh-Hant';
 function certSheet() {
   const g = !!DATA.guest, nm = certName(), c = k => CERT[k][LANG] || CERT[k].en;
+  if (certVertical()) {
+    const nameV = nm ? esc(nm) : `<span class="ct-ph">${esc(c('noName'))}</span>`;
+    return `<div class="cert vert lang-${LANG}" id="certSheet"><div class="ct-in">
+      <img class="ct-wm" src="/images/cert-2026.svg" alt="" aria-hidden="true">
+      <div class="ct-v">
+        <h2 class="v-h">${esc(c('h'))}</h2>
+        <div class="v-name"><span id="ctName">${nameV}</span>${LANG === 'ja' ? `<small>${esc(c('to'))}</small>` : ''}</div>
+        <p class="v-body">${CERT.vBody(g)[LANG]}</p>
+        <div class="v-date">${esc(c('vDate'))}</div>
+        <div class="v-org"><span>${esc(c('org'))}</span></div>
+        <div class="v-seals" aria-hidden="true"><img src="/images/seal-cfa.svg" alt=""><img src="/images/seal-jury.svg" alt=""></div>
+      </div>
+    </div></div>`;
+  }
   const body = CERT.body(g)[LANG] || CERT.body(g).en;
   const name = nm ? esc(nm) : `<span class="ct-ph">${esc(c('noName'))}</span>`;
   const en = LANG === 'en', ja = LANG === 'ja';
