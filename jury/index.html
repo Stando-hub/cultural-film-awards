@@ -259,6 +259,49 @@
     #list, #nominate { display: none !important; }
     #films, #cats, #letters, #votes, #jurors { display: block !important; break-before: page; }
   }
+  /* certificate of appreciation */
+  .cert-tab { background: linear-gradient(135deg, #fff8e6, #f3e3b8) !important; border-color: #d9bd7a !important; color: #6b4e16 !important; }
+  .cert-form { max-width: 640px; margin: 8px auto 22px; }
+  .cert-form label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .cert-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cert-row .f { flex: 1 1 220px; font-size: 17px; padding: 10px 12px; }
+  .cert-priv { font-size: 12.5px; color: #4f6b5a; background: #eef5ef; border: 1px solid #cfe1d3; border-radius: 6px; padding: 8px 10px; margin: 10px 0 6px; line-height: 1.6; }
+  .cert-tip { font-size: 12px; color: var(--mute); margin: 0; }
+  .linkish { background: none; border: 0; padding: 0; color: #2f6b55; text-decoration: underline; cursor: pointer; font: inherit; }
+  .cert-wrap { position: relative; width: 100%; aspect-ratio: 297 / 210; margin: 0 auto 10px; box-shadow: 0 6px 24px rgba(40,30,15,.18); }
+  .cert { --k: .6; position: absolute; left: 0; top: 0; width: 1123px; height: 794px; transform: scale(var(--k)); transform-origin: 0 0; background: #fbf7ee; color: #2b241b; overflow: hidden; font-family: var(--jp); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ct-in { position: absolute; inset: 30px; border: 1.5px solid #a88a4f; outline: 1px solid #a88a4f; outline-offset: -9px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 90px 40px; }
+  .ct-in::before, .ct-in::after { content: ''; position: absolute; width: 46px; height: 46px; border: 1.5px solid #a88a4f; }
+  .ct-in::before { left: 14px; top: 14px; border-right: 0; border-bottom: 0; } .ct-in::after { right: 14px; bottom: 14px; border-left: 0; border-top: 0; }
+  .ct-wm { position: absolute; left: 50%; top: 50%; width: 1060px; transform: translate(-50%, -54%); opacity: .2; pointer-events: none; }
+  .ct-top { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .ct-top img { height: 54px; }
+  .ct-ed { font-family: var(--en); letter-spacing: 6px; font-size: 15px; color: #7d6634; }
+  .ct-h { position: relative; margin: 26px 0 8px; font-size: 64px; letter-spacing: 26px; padding-left: 26px; font-weight: 700; }
+  .lang-en .ct-h { font-family: var(--en); font-size: 50px; letter-spacing: 4px; padding-left: 0; font-weight: 600; }
+  .ct-to { font-family: var(--en); font-style: italic; font-size: 20px; color: #6e5a33; margin-top: 4px; }
+  .ct-name { position: relative; margin: 18px 0 18px; min-width: 520px; padding: 0 20px 8px; border-bottom: 1.5px solid #a88a4f; font-size: 44px; font-weight: 700; letter-spacing: 6px; }
+  .lang-en .ct-name { font-family: var(--en); letter-spacing: 1px; font-weight: 600; }
+  .ct-name small { font-size: 24px; margin-left: 18px; letter-spacing: 0; }
+  .ct-ph { color: #cfc3a8; font-weight: 400; }
+  .ct-body { position: relative; margin: 6px 0 0; font-size: 19px; line-height: 2.05; letter-spacing: 1px; max-width: 820px; }
+  .lang-en .ct-body { font-family: var(--en); font-size: 22px; line-height: 1.7; letter-spacing: 0; }
+  .ct-foot { position: relative; margin-top: auto; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .ct-date { font-size: 17px; letter-spacing: 2px; padding-bottom: 6px; }
+  .lang-en .ct-date, .lang-en .ct-sign { font-family: var(--en); font-size: 19px; letter-spacing: .5px; }
+  .ct-sign { margin-left: auto; text-align: right; font-size: 17px; line-height: 1.8; }
+  .ct-org { letter-spacing: 4px; font-size: 22px; font-weight: 700; padding-bottom: 14px; }
+  .lang-en .ct-org { letter-spacing: 1px; font-size: 24px; font-weight: 600; }
+  .ct-seals { display: flex; gap: 14px; flex: 0 0 auto; }
+  .ct-seals img { width: 92px; height: 92px; display: block; }
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    body.cert-mode * { visibility: hidden !important; }
+    html:has(body.cert-mode), body.cert-mode { background: #fff !important; height: 210mm !important; max-height: 210mm !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
+    body.cert-mode .cert, body.cert-mode .cert * { visibility: visible !important; }
+    body.cert-mode .cert { position: fixed !important; left: 0; top: 0; width: 297mm !important; height: 210mm !important; transform: none !important; }
+    body.cert-mode .ct-in { inset: 8mm; }
+  }
   /* eligibility check */
   .el-intro { background: #fff; border: 1px solid #d9d2c4; padding: 14px 16px; margin: 0 0 18px; font-size: 13.5px; line-height: 1.8; }
   .el-intro b { color: var(--ink); }
@@ -1459,11 +1502,12 @@ function renderTabs() {
   const guest = !!(DATA && DATA.guest), nomOpen = !guest && (!DATA || DATA.open !== false);
   const subs = guest ? ['films', 'cats', 'jurors'] : nomOpen ? SUB : ['nominate', ...SUB], keyOf = s => s === 'nominate' ? 'tabNom' : SUBKEY[s];
   const cur = subs.includes(TAB) ? TAB : null;
-  document.getElementById('tabs').className = 'tabs n' + (nomOpen ? 4 : 3);
+  document.getElementById('tabs').className = 'tabs n' + ((nomOpen ? 4 : 3) + (certFor() ? 1 : 0));
   document.getElementById('tabs').innerHTML =
     `<button class="tab main" data-tab="list" aria-selected="${TAB === 'list'}">${t(nomOpen ? 'tabList' : 'tabList2')}</button>` +
     (nomOpen ? `<button class="tab main" data-tab="nominate" aria-selected="${TAB === 'nominate'}">${t('tabNom')} <span class="badge" ${DRAFT.length ? '' : 'hidden'}>${DRAFT.length}</span></button>` : '') +
     `<a class="tab main" href="#vote">${t('tabVote')}${voteTodo() ? ` <span class="badge">${voteTodo()}</span>` : ''}</a>` +
+    (certFor() ? `<a class="tab main cert-tab" href="#cert">🎖 ${esc(CERT.tab[LANG])}</a>` : '') +
     `<div class="rec-dd" id="recDD"><button type="button" class="tab main rec-btn" aria-haspopup="true" aria-selected="${!!cur}">📋 ${t('records')}${cur ? `<small>${t(keyOf(cur))}</small>` : ''}<i>▾</i></button>` +
     `<div class="rec-menu" role="menu" hidden>` + subs.map(s => `<button type="button" role="menuitem" class="tab" data-tab="${s}" aria-selected="${TAB === s}">${t(keyOf(s))}</button>`).join('') +
     (guest ? '' : `<div class="rec-sep">${t('recTools')}</div><button type="button" role="menuitem" id="csv">${t('csv')}</button><button type="button" role="menuitem" onclick="window.print()">${t('print')}</button>`) + `</div></div>`;
@@ -1573,13 +1617,15 @@ const role2Of = j => titleText(j);
 /* ---------------- dedicated pages: #rules (the rules and the juror's pledge) and #vote ---------------- */
 const route = () => (location.hash || '').replace('#', '');
 function renderPage() {
-  const r = route(), pg = document.getElementById('pg'), on = r === 'rules' || r === 'vote';
+  const r = route(), pg = document.getElementById('pg'), on = r === 'rules' || r === 'vote' || (r === 'cert' && certOpen());
+  document.body.classList.toggle('cert-mode', on && r === 'cert');
   document.body.classList.toggle('pg-mode', on); pg.hidden = !on;
   if (!on || !DATA) return;
   const v = DATA.vote || {};
   const back = `<a class="pg-back" href="#">← ${t('pgBack')}</a>`;
   const crest = `<div class="pg-crest"><img src="/images/logo-dark.svg" alt="" onerror="this.remove()"><div class="pg-org">${t('pgOrg')}</div></div>`;
-  if (r === 'rules') {
+  if (r === 'cert') { pg.innerHTML = certPage(back); fitCert(); }
+  else if (r === 'rules') {
     pg.innerHTML = `<div class="pg-paper">${back}${crest}<h1 class="pg-h">${t('pgRulesH')}</h1><p class="pg-sub">${t('pgRulesSub')}</p>
       <div class="pg-doc">${tt(T.rulesDoc(jst((v.r1 || {}).start), jst((v.r1 || {}).end), jst((v.r2 || {}).start), jst((v.r2 || {}).end)))}<div id="pgEnd" class="pg-end">— ${t('pgEnd')} —</div></div>
       ${pledgeBox(v)}<div class="pg-foot">${back}</div></div>`;
@@ -1641,6 +1687,101 @@ document.getElementById('pg').addEventListener('click', async e => {
   if (!confirm(t('plConfirm', name))) return;
   try { e.target.disabled = true; await voteSend({ op: 'pledge', read: true, agree: true, name }); toast(t('plDone')); await eReload(); }
   catch (err) { e.target.disabled = false; alert(vErr(err.message)); }
+});
+/* ---------------- certificate of appreciation (感謝状) ----------------
+   Opens after the winners are announced. The name printed on it is typed by the juror and stays on this device:
+   it is never sent to the server, so nobody else (the admin included) can see it. */
+const CERT_FROM = '2026-12-31T00:00:00+09:00';
+const certOpen = () => !!DATA && (Date.parse(DATA.now || new Date().toISOString()) >= Date.parse(CERT_FROM) || (DATA.admin && /[?&]certpreview\b/.test(location.search)));
+const certFor = () => certOpen() && !!(DATA.vote && DATA.vote.iAmVoter);
+const certKey = () => 'cfa-cert-name:' + (DATA ? DATA.user : '');
+const certName = () => { try { return localStorage.getItem(certKey()) || ''; } catch (e) { return ''; } };
+const CERT = {
+  tab: L('感謝状', '感謝狀', '感谢状', 'Certificate'),
+  h: L('感謝状', '感謝狀', '感謝狀', 'Certificate of Appreciation'),
+  pageH: L('審査員 感謝状', '評審感謝狀', '评审感谢状', 'Certificate of Appreciation'),
+  pageSub: L('第2回 文化映像賞の審査にご尽力いただき、ありがとうございました。お名前を入れて、印刷またはPDFで保存してください。',
+    '感謝您為第二屆文化影像獎的評審付出心力。請填上姓名，列印或存成 PDF。',
+    '感谢您为第二届文化影像奖的评审付出心力。请填上姓名，打印或存成 PDF。',
+    'Thank you for your work on the jury of the 2nd Cultural Film Awards. Enter your name, then print it or save it as a PDF.'),
+  nameL: L('感謝状に記載するお名前', '感謝狀上的姓名', '感谢状上的姓名', 'Name to print on the certificate'),
+  namePh: L('例：山田 太郎', '例：王小明', '例：王小明', 'e.g. Jane Smith'),
+  privacy: L('🔒 このお名前はこの端末の中だけで使われ、サーバーには送信されません。管理者を含め、ほかの誰にも見えません。',
+    '🔒 這個姓名只在這台裝置上使用，不會傳送到伺服器。包括管理員在內，任何人都看不到。',
+    '🔒 这个姓名只在这台设备上使用，不会传送到服务器。包括管理员在内，任何人都看不到。',
+    '🔒 This name is used only on this device and is never sent to our server. No one else, the administrator included, can see it.'),
+  forget: L('この端末から名前を消す', '從這台裝置刪除姓名', '从这台设备删除姓名', 'Remove the name from this device'),
+  print: L('🖨 印刷 / PDFで保存', '🖨 列印／存成 PDF', '🖨 打印／存成 PDF', '🖨 Print / save as PDF'),
+  tip: L('印刷画面で「用紙：A4・横」を選び、PDFにする場合は保存先で「PDFに保存」を選んでください。',
+    '在列印畫面選擇「A4・橫向」；要存成 PDF，請在目的地選「另存為 PDF」。',
+    '在打印画面选择“A4・横向”；要存成 PDF，请在目标打印机选“另存为 PDF”。',
+    'In the print dialog choose A4, landscape. To keep a PDF, choose “Save as PDF” as the destination.'),
+  noName: L('お名前', '姓名', '姓名', 'Your name'),
+  to: L('殿', '', '', 'presented to'),
+  role: g => g ? L('特別審査員', '特邀評審', '特邀评审', 'Guest Juror') : L('審査委員', '評審委員', '评审委员', 'Juror'),
+  body: g => {
+    const r = CERT.role(g);
+    return L(`あなたは第2回 文化映像賞（2026）において${r.ja}として作品の鑑賞と審査に真摯に取り組まれ、公正な選考のために多大なるご尽力をいただきました。<br>ここに深く感謝の意を表します。`,
+      `茲感謝閣下擔任第二屆文化影像獎（2026）${r['zh-Hant']}，<br>悉心觀賞每一部作品，秉持公正評選，貢獻良多。<br>特頒此狀，以表謝忱。`,
+      `兹感谢阁下担任第二届文化影像奖（2026）${r['zh-Hans']}，<br>悉心观赏每一部作品，秉持公正评选，贡献良多。<br>特颁此状，以表谢忱。`,
+      `in grateful recognition of your service as a ${r.en} of the 2nd Cultural Film Awards (2026),<br>and of the care and fairness you brought to viewing and judging the films.`);
+  },
+  date: L('2026年12月31日', '2026年12月31日', '2026年12月31日', '31 December 2026'),
+  org: L('文化映像賞 審査委員会', '文化影像獎 評審委員會', '文化影像奖 评审委员会', 'Cultural Film Awards Jury'),
+  ed: L('第二回', '第二屆', '第二届', 'The 2nd'),
+};
+function certSheet() {
+  const g = !!DATA.guest, nm = certName(), c = k => CERT[k][LANG] || CERT[k].en;
+  const body = CERT.body(g)[LANG] || CERT.body(g).en;
+  const name = nm ? esc(nm) : `<span class="ct-ph">${esc(c('noName'))}</span>`;
+  const en = LANG === 'en', ja = LANG === 'ja';
+  return `<div class="cert lang-${LANG}" id="certSheet"><div class="ct-in">
+    <img class="ct-wm" src="/images/cert-2026.svg" alt="" aria-hidden="true">
+    <div class="ct-top"><img src="/images/logo-dark.svg" alt="" onerror="this.remove()"><div class="ct-ed">${esc(c('ed'))} · 2026</div></div>
+    <h2 class="ct-h">${esc(c('h'))}</h2>
+    ${en ? `<div class="ct-to">${esc(c('to'))}</div>` : ''}
+    <div class="ct-name"><span id="ctName">${name}</span>${ja ? `<small>${esc(c('to'))}</small>` : ''}</div>
+    <p class="ct-body">${body}</p>
+    <div class="ct-foot">
+      <div class="ct-date">${esc(c('date'))}</div>
+      <div class="ct-sign"><div class="ct-org">${esc(c('org'))}</div></div>
+      <div class="ct-seals" aria-hidden="true"><img src="/images/seal-cfa.svg" alt=""><img src="/images/seal-jury.svg" alt=""></div>
+    </div>
+  </div></div>`;
+}
+function certPage(back) {
+  const c = k => CERT[k][LANG] || CERT[k].en;
+  return `<div class="pg-paper wide cert-page">${back}
+    <h1 class="pg-h">🎖 ${esc(c('pageH'))}</h1><p class="pg-sub">${esc(c('pageSub'))}</p>
+    <div class="cert-form"><label for="certName">${esc(c('nameL'))}</label>
+      <div class="cert-row"><input class="f" id="certName" maxlength="40" autocomplete="off" value="${esc(certName())}" placeholder="${esc(c('namePh'))}">
+      <button type="button" class="go" id="certPrint">${esc(c('print'))}</button></div>
+      <p class="cert-priv">${esc(c('privacy'))} <button type="button" class="linkish" id="certForget">${esc(c('forget'))}</button></p>
+      <p class="cert-tip">${esc(c('tip'))}</p></div>
+    <div class="cert-wrap" id="certWrap">${certSheet()}</div>
+    <div class="pg-foot">${back}</div></div>`;
+}
+function fitCert() {
+  const w = document.getElementById('certWrap'), c = document.getElementById('certSheet'); if (!w || !c) return;
+  c.style.setProperty('--k', (w.clientWidth / 1123).toFixed(4));
+}
+window.addEventListener('resize', () => { if (route() === 'cert') fitCert(); });
+document.getElementById('pg').addEventListener('input', e => {
+  if (e.target.id !== 'certName') return;
+  const v = e.target.value.trim();
+  try { v ? localStorage.setItem(certKey(), v) : localStorage.removeItem(certKey()); } catch (err) {}
+  const n = document.getElementById('ctName');
+  if (n) n.innerHTML = v ? esc(v) : `<span class="ct-ph">${esc(CERT.noName[LANG] || CERT.noName.en)}</span>`;
+});
+document.getElementById('pg').addEventListener('click', e => {
+  if (e.target.id === 'certPrint') {
+    if (!certName() && !confirm(L('お名前が空欄のままです。このまま印刷しますか？', '姓名還沒有填，要直接列印嗎？', '姓名还没有填，要直接打印吗？', 'The name is still empty. Print anyway?')[LANG])) return;
+    window.print();
+  }
+  if (e.target.id === 'certForget') {
+    try { localStorage.removeItem(certKey()); } catch (err) {}
+    const i = document.getElementById('certName'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }
+  }
 });
 window.addEventListener('hashchange', () => { if (route() === '' && document.body.classList.contains('pg-mode')) { renderPage(); return; } renderPage(); });
 
