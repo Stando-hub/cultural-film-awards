@@ -297,8 +297,8 @@
   /* Japanese / Traditional Chinese: written vertically, right to left */
   .cert.vert .ct-in { padding: calc(56 * var(--u)) calc(70 * var(--u)); align-items: stretch; }
   .ct-v { position: relative; writing-mode: vertical-rl; text-align: start; height: 100%; width: 100%; font-family: var(--jp); }
-  .v-logo { position: absolute; top: calc(58 * var(--u)); right: calc(84 * var(--u)); width: calc(72 * var(--u)); }
-  .v-h { margin: 0 calc(20 * var(--u)) 0 calc(96 * var(--u)); padding-top: calc(120 * var(--u)); font-size: calc(66 * var(--u)); letter-spacing: calc(36 * var(--u)); font-weight: 700; }
+  .v-logo { display: inline-block; width: calc(76 * var(--u)); height: auto; vertical-align: middle; margin-inline-end: calc(44 * var(--u)); }
+  .v-h { margin: 0 calc(20 * var(--u)) 0 calc(96 * var(--u)); padding-top: calc(34 * var(--u)); font-size: calc(66 * var(--u)); letter-spacing: calc(36 * var(--u)); font-weight: 700; }
   .v-name { margin: 0 0 0 calc(84 * var(--u)); padding-top: calc(190 * var(--u)); font-size: calc(44 * var(--u)); font-weight: 700; letter-spacing: calc(10 * var(--u)); }
   .v-name small { font-size: calc(26 * var(--u)); margin-top: calc(26 * var(--u)); letter-spacing: 0; }
   .v-body { margin: 0 0 0 calc(56 * var(--u)); padding-top: calc(40 * var(--u)); font-size: calc(25 * var(--u)); line-height: 2.3; letter-spacing: calc(6 * var(--u)); }
@@ -1729,11 +1729,12 @@ const CERT = {
     '🔒 这个姓名只在这台设备上使用，不会传送到服务器。包括管理员在内，任何人都看不到。',
     '🔒 This name is used only on this device and is never sent to our server. No one else, the administrator included, can see it.'),
   forget: L('この端末から名前を消す', '從這台裝置刪除姓名', '从这台设备删除姓名', 'Remove the name from this device'),
-  print: L('🖨 印刷 / PDFで保存', '🖨 列印／存成 PDF', '🖨 打印／存成 PDF', '🖨 Print / save as PDF'),
-  tip: L('印刷画面で「用紙：A4・横」を選び、PDFにする場合は保存先で「PDFに保存」を選んでください。',
-    '在列印畫面選擇「A4・橫向」；要存成 PDF，請在目的地選「另存為 PDF」。',
-    '在打印画面选择“A4・横向”；要存成 PDF，请在目标打印机选“另存为 PDF”。',
-    'In the print dialog choose A4, landscape. To keep a PDF, choose “Save as PDF” as the destination.'),
+  print: L('📄 PDFをダウンロード（印刷用）', '📄 下載 PDF（列印用）', '📄 下载 PDF（打印用）', '📄 Download PDF (for printing)'),
+  making: L('PDFを作成中…', '正在製作 PDF…', '正在制作 PDF…', 'Making the PDF…'),
+  tip: L('A4横・1枚のPDFがこの端末の中で作られます（お名前はサーバーに送られません）。そのPDFを開いて印刷してください。余白やページ番号は入りません。',
+    '會在這台裝置上製作一張 A4 橫式 PDF（姓名不會傳到伺服器）。打開這個 PDF 再列印即可，不會多出頁碼或網址。',
+    '会在这台设备上制作一张 A4 横式 PDF（姓名不会传到服务器）。打开这个 PDF 再打印即可，不会多出页码或网址。',
+    'A one-page A4 landscape PDF is made on this device (your name is not sent anywhere). Open it and print it: no page numbers or web address are added.'),
   noName: L('お名前', '姓名', '姓名', 'Your name'),
   to: L('殿', '', '', 'presented to'),
   role: g => g ? L('特別審査員', '特邀評審', '特邀评审', 'Guest Juror') : L('審査委員', '評審委員', '评审委员', 'Juror'),
@@ -1761,9 +1762,8 @@ function certSheet() {
     const nameV = nm ? esc(nm) : `<span class="ct-ph">${esc(c('noName'))}</span>`;
     return `<div class="cert vert lang-${LANG}" id="certSheet"><div class="ct-in">
       <img class="ct-wm" src="/images/cert-2026.svg" alt="" aria-hidden="true">
-      <img class="v-logo" src="/images/logo-dark.svg" alt="" onerror="this.remove()">
       <div class="ct-v">
-        <h2 class="v-h">${esc(c('h'))}</h2>
+        <h2 class="v-h"><img class="v-logo" src="/images/logo-dark.svg" alt="" onerror="this.remove()">${esc(c('h'))}</h2>
         <div class="v-name"><span id="ctName">${nameV}</span>${LANG === 'ja' ? `<small>${esc(c('to'))}</small>` : ''}</div>
         <p class="v-body">${CERT.vBody(g)[LANG]}</p>
         <div class="v-date">${esc(c('vDate'))}</div>
@@ -1801,6 +1801,75 @@ function certPage(back) {
     <div class="cert-wrap" id="certWrap">${certSheet()}</div>
     <div class="pg-foot">${back}</div></div>`;
 }
+/* PDF of the certificate, made in the browser from the sheet on screen (so the name never leaves this device).
+   Every character is measured where the page laid it out (vertical writing included) and drawn at that spot. */
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+async function certCanvas() {
+  const sheet = document.getElementById('certSheet'); if (!sheet) throw new Error('no sheet');
+  try { await document.fonts.ready; } catch (e) {}
+  const R = sheet.getBoundingClientRect(), W = 3508, H = 2480, k = W / R.width;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const X = x => (x - R.left) * k, Y = y => (y - R.top) * k;
+  g.fillStyle = '#fbf7ee'; g.fillRect(0, 0, W, H);
+  // images (background 2026, logo, seals), in page order
+  for (const im of sheet.querySelectorAll('img')) {
+    const r = im.getBoundingClientRect(); if (!r.width) continue;
+    const pic = await loadImg(im.src); if (!pic) continue;
+    g.save(); g.globalAlpha = parseFloat(getComputedStyle(im).opacity) || 1;
+    g.drawImage(pic, X(r.left), Y(r.top), r.width * k, r.height * k); g.restore();
+  }
+  // frame: double rule and two corner marks
+  const inn = sheet.querySelector('.ct-in'), ir = inn.getBoundingClientRect(), u = R.width / 1123;
+  g.strokeStyle = '#a88a4f';
+  const box = (x, y, w, h, lw) => { g.lineWidth = lw * u * k; g.strokeRect(X(x), Y(y), w * k, h * k); };
+  box(ir.left + .75 * u, ir.top + .75 * u, ir.width - 1.5 * u, ir.height - 1.5 * u, 1.5);
+  box(ir.left + 9.5 * u, ir.top + 9.5 * u, ir.width - 19 * u, ir.height - 19 * u, 1);
+  g.lineWidth = 1.5 * u * k; g.beginPath();
+  g.moveTo(X(ir.left + 14 * u), Y(ir.top + 60 * u)); g.lineTo(X(ir.left + 14 * u), Y(ir.top + 14 * u)); g.lineTo(X(ir.left + 60 * u), Y(ir.top + 14 * u));
+  g.moveTo(X(ir.right - 14 * u), Y(ir.bottom - 60 * u)); g.lineTo(X(ir.right - 14 * u), Y(ir.bottom - 14 * u)); g.lineTo(X(ir.right - 60 * u), Y(ir.bottom - 14 * u));
+  g.stroke();
+  // the line under the name (horizontal sheets)
+  const nm = sheet.querySelector('.ct-name');
+  if (nm) { const r = nm.getBoundingClientRect(); g.fillStyle = '#a88a4f'; g.fillRect(X(r.left), Y(r.bottom - 1.5 * u), r.width * k, 1.5 * u * k); }
+  // text, one character at a time
+  const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+  const rng = document.createRange(), SIDE = /[（）()「」『』【】〔〕ー－—～〜…‥\-]/;
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    const el = t.parentElement, cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const vert = cs.writingMode.startsWith('vertical');
+    const fs = parseFloat(cs.fontSize) * (R.width / sheet.offsetWidth) * k;
+    g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    g.fillStyle = cs.color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const str = t.textContent;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i]; if (!ch.trim()) continue;
+      rng.setStart(t, i); rng.setEnd(t, i + 1);
+      const rs = rng.getClientRects(); if (!rs.length) continue;
+      const r = rs[0], cx = X(r.left + r.width / 2), cy = Y(r.top + r.height / 2);
+      // in vertical text, brackets, long marks and Latin letters lie on their side
+      const side = vert && (SIDE.test(ch) || /[\x21-\x7e]/.test(ch));
+      g.save(); g.translate(cx, cy); if (side) g.rotate(Math.PI / 2);
+      g.fillText(ch, 0, fs * (vert && !side ? .02 : .04)); g.restore();
+    }
+  }
+  return cv;
+}
+async function certPdf(btn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = CERT.making[LANG] || CERT.making.en;
+  try {
+    if (!window.jspdf) await loadScript('/js/jspdf.umd.min.js');
+    const cv = await certCanvas();
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 297, 210);
+    const nm = (certName() || '').replace(/[\\/:*?"<>|]/g, '').trim();
+    doc.save((LANG === 'en' ? 'Certificate' : LANG === 'ja' ? '感謝状' : LANG === 'zh-Hans' ? '感谢状' : '感謝狀') + (nm ? ' ' + nm : '') + '.pdf');
+  } catch (err) {
+    alert(L('PDFを作れませんでした。もう一度お試しください。', '無法製作 PDF，請再試一次。', '无法制作 PDF，请再试一次。', 'The PDF could not be made. Please try again.')[LANG]);
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
 // a copy of the sheet straight under <body>, used only for printing: no fixed positioning, so every browser lays it out on one page
 function syncCertPrint() {
   let p = document.getElementById('certCopy');
@@ -1822,8 +1891,8 @@ document.getElementById('pg').addEventListener('input', e => {
 });
 document.getElementById('pg').addEventListener('click', e => {
   if (e.target.id === 'certPrint') {
-    if (!certName() && !confirm(L('お名前が空欄のままです。このまま印刷しますか？', '姓名還沒有填，要直接列印嗎？', '姓名还没有填，要直接打印吗？', 'The name is still empty. Print anyway?')[LANG])) return;
-    window.print();
+    if (!certName() && !confirm(L('お名前が空欄のままです。このまま作成しますか？', '姓名還沒有填，要直接製作嗎？', '姓名还没有填，要直接制作吗？', 'The name is still empty. Make it anyway?')[LANG])) return;
+    certPdf(e.target);
   }
   if (e.target.id === 'certForget') {
     try { localStorage.removeItem(certKey()); } catch (err) {}
