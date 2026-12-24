@@ -160,6 +160,7 @@
     ["ユマカウンティの行き止まり", "/images/posters/1046.jpg"],
     ["手に魂を込め、歩いてみれば", "/images/posters/1091.jpg"],
     ["ホールディング・リアット", "/images/posters/1092.jpg"],
+    ["ローラーとバイオリン", "/images/posters/1112.jpg"], // a still: the distributor has no poster
   ]);
   // Copyright lines requested by the rights holders: show them wherever the poster is shown.
   const credits = new Map([
