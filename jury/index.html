@@ -305,14 +305,17 @@
   .v-org { margin: 0 0 0 22px; font-size: 30px; font-weight: 700; letter-spacing: 12px; text-align: end; padding-bottom: 20px; }
   .v-seals { text-align: end; padding-bottom: 10px; }
   .v-seals img { width: 86px; height: 86px; display: inline-block; vertical-align: top; margin-block-start: 14px; }
+  #certCopy { display: none; }
   @media print {
-    @page { size: A4 landscape; margin: 0; }
-    /* phones (iOS Safari) keep their own margins and header/footer, so the sheet is drawn a little smaller and centred: always one page */
-    body.cert-mode * { visibility: hidden !important; }
-    html:has(body.cert-mode), body.cert-mode { background: #fff !important; height: 100% !important; max-height: 100% !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
-    body.cert-mode .cert, body.cert-mode .cert * { visibility: visible !important; }
-    body.cert-mode .cert { position: fixed !important; left: 50% !important; top: 50% !important; width: 1123px !important; height: 794px !important; transform: translate(-50%, -50%) scale(var(--pk, .86)) !important; transform-origin: 50% 50% !important; }
+    /* only the copy under <body> is printed, in normal flow, scaled to fit inside A4 landscape even where the browser adds its own margins */
+    @page { size: A4 landscape; margin: 12mm 21mm; }
+    body.cert-mode > *:not(#certCopy) { display: none !important; }
+    body.cert-mode { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    body.cert-mode #certCopy { display: block !important; }
+    #certCopy .cp-box { width: 966px; height: 683px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+    #certCopy .cert { position: relative !important; transform: scale(.86) !important; transform-origin: 0 0 !important; }
   }
+
 
   /* eligibility check */
   .el-intro { background: #fff; border: 1px solid #d9d2c4; padding: 14px 16px; margin: 0 0 18px; font-size: 13.5px; line-height: 1.8; }
@@ -1631,12 +1634,13 @@ const route = () => (location.hash || '').replace('#', '');
 function renderPage() {
   const r = route(), pg = document.getElementById('pg'), on = r === 'rules' || r === 'vote' || (r === 'cert' && certOpen());
   document.body.classList.toggle('cert-mode', on && r === 'cert');
+  if (!(on && r === 'cert')) { const cp = document.getElementById('certCopy'); if (cp) cp.innerHTML = ''; }
   document.body.classList.toggle('pg-mode', on); pg.hidden = !on;
   if (!on || !DATA) return;
   const v = DATA.vote || {};
   const back = `<a class="pg-back" href="#">← ${t('pgBack')}</a>`;
   const crest = `<div class="pg-crest"><img src="/images/logo-dark.svg" alt="" onerror="this.remove()"><div class="pg-org">${t('pgOrg')}</div></div>`;
-  if (r === 'cert') { pg.innerHTML = certPage(back); fitCert(); }
+  if (r === 'cert') { pg.innerHTML = certPage(back); fitCert(); syncCertPrint(); }
   else if (r === 'rules') {
     pg.innerHTML = `<div class="pg-paper">${back}${crest}<h1 class="pg-h">${t('pgRulesH')}</h1><p class="pg-sub">${t('pgRulesSub')}</p>
       <div class="pg-doc">${tt(T.rulesDoc(jst((v.r1 || {}).start), jst((v.r1 || {}).end), jst((v.r2 || {}).start), jst((v.r2 || {}).end)))}<div id="pgEnd" class="pg-end">— ${t('pgEnd')} —</div></div>
@@ -1794,6 +1798,12 @@ function certPage(back) {
     <div class="cert-wrap" id="certWrap">${certSheet()}</div>
     <div class="pg-foot">${back}</div></div>`;
 }
+// a copy of the sheet straight under <body>, used only for printing: no fixed positioning, so every browser lays it out on one page
+function syncCertPrint() {
+  let p = document.getElementById('certCopy');
+  if (!p) { p = document.createElement('div'); p.id = 'certCopy'; p.setAttribute('aria-hidden', 'true'); document.body.appendChild(p); }
+  p.innerHTML = route() === 'cert' && certOpen() ? `<div class="cp-box">${certSheet().replace('id="certSheet"', '').replace('id="ctName"', '')}</div>` : '';
+}
 function fitCert() {
   const w = document.getElementById('certWrap'), c = document.getElementById('certSheet'); if (!w || !c) return;
   c.style.setProperty('--k', (w.clientWidth / 1123).toFixed(4));
@@ -1805,6 +1815,7 @@ document.getElementById('pg').addEventListener('input', e => {
   try { v ? localStorage.setItem(certKey(), v) : localStorage.removeItem(certKey()); } catch (err) {}
   const n = document.getElementById('ctName');
   if (n) n.innerHTML = v ? esc(v) : `<span class="ct-ph">${esc(CERT.noName[LANG] || CERT.noName.en)}</span>`;
+  syncCertPrint();
 });
 document.getElementById('pg').addEventListener('click', e => {
   if (e.target.id === 'certPrint') {
