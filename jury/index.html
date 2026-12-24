@@ -1702,7 +1702,7 @@ document.getElementById('pg').addEventListener('click', async e => {
 /* ---------------- certificate of appreciation (感謝状) ----------------
    Opens after the winners are announced. The name printed on it is typed by the juror and stays on this device:
    it is never sent to the server, so nobody else (the admin included) can see it. */
-const CERT_FROM = '2026-12-31T00:00:00+09:00';
+const CERT_FROM = '2026-12-25T00:00:00+09:00';
 const certOpen = () => !!DATA && (Date.parse(DATA.now || new Date().toISOString()) >= Date.parse(CERT_FROM) || (DATA.admin && /[?&]certpreview\b/.test(location.search)));
 const certFor = () => certOpen() && !!(DATA.vote && DATA.vote.iAmVoter);
 const certKey = () => 'cfa-cert-name:' + (DATA ? DATA.user : '');
