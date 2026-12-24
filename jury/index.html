@@ -307,12 +307,13 @@
   .v-seals img { width: 86px; height: 86px; display: inline-block; vertical-align: top; margin-block-start: 14px; }
   @media print {
     @page { size: A4 landscape; margin: 0; }
+    /* phones (iOS Safari) keep their own margins and header/footer, so the sheet is drawn a little smaller and centred: always one page */
     body.cert-mode * { visibility: hidden !important; }
-    html:has(body.cert-mode), body.cert-mode { background: #fff !important; height: 210mm !important; max-height: 210mm !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
+    html:has(body.cert-mode), body.cert-mode { background: #fff !important; height: 100% !important; max-height: 100% !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
     body.cert-mode .cert, body.cert-mode .cert * { visibility: visible !important; }
-    body.cert-mode .cert { position: fixed !important; left: 0; top: 0; width: 297mm !important; height: 210mm !important; transform: none !important; }
-    body.cert-mode .ct-in { inset: 8mm; }
+    body.cert-mode .cert { position: fixed !important; left: 50% !important; top: 50% !important; width: 1123px !important; height: 794px !important; transform: translate(-50%, -50%) scale(var(--pk, .86)) !important; transform-origin: 50% 50% !important; }
   }
+
   /* eligibility check */
   .el-intro { background: #fff; border: 1px solid #d9d2c4; padding: 14px 16px; margin: 0 0 18px; font-size: 13.5px; line-height: 1.8; }
   .el-intro b { color: var(--ink); }
