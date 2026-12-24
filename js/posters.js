@@ -167,6 +167,10 @@
     ["京都ALS患者嘱託殺人事件", "（C）『京都ALS患者嘱託殺人事件』製作委員会"],
     ["ヴィヴァルディと私", "©2025 INDIGO FILM, WARNER BROS. ENTERTAINMENT ITALIA, MOANA FILMS"],
     ["イマジナリーライン", "©2024 東京藝術大学大学院映像研究科"],
+    ["ユマカウンティの行き止まり", "© 2024 The Last Stop in Yuma County LLC."],
+    ["手に魂を込め、歩いてみれば", "©Sepideh Farsi Reves d'Eau Productions"],
+    ["ホールディング・リアット", "© Meridian Hill Pictures"],
+    ["カンダハール", "© Makhmalbaf Film House"],
   ]);
   window.cfaCredit = title => artwork.has(title) ? 'Original artwork by Cultural Film Awards' : credits.get(title) || '';
   const root = 'https://image.tmdb.org/t/p/w500/';
