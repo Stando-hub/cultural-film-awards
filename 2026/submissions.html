@@ -119,7 +119,7 @@
     .m-info { overflow: visible; padding: 22px 20px 40px; }
   }
   @media (prefers-reduced-motion: reduce) { .film { opacity: 1; transform: none; transition: none; } .m-box { animation: none; } }
-  img[src^="/images/original-artwork/"] { object-fit: contain !important; background: var(--paper, #f6f3ec); }
+  img[src^="/images/original-artwork/"], img[src^="/images/posters/"] { object-fit: contain !important; background: var(--paper, #f6f3ec); }
   .art-credit { display: block; margin: 5px 0; font: 12px/1.45 sans-serif; color: #645e54; }
 </style>
 </head>
@@ -248,12 +248,13 @@ function render() {
   }).join('');
   reveal();
 }
+const creditHTML = f => { const c = window.cfaCredit?.(f.posterTitle || f.jp); return c ? `<small class="art-credit">${esc(c)}</small>` : ''; };
 function card(f, l) {
   return `<article class="film">
     <button class="poster" type="button" data-open="${f.id}" aria-label="${esc(f.jp)}"><img src="${esc(f.img)}" alt="${esc(f.jp)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${f.tag ? '<span class="tag4k">4K</span>' : ''}</button>
     <div class="f-body">
       <h4 class="f-jp">${esc(f.jp)}</h4>
-      <div class="f-orig">${esc(f.orig)}</div>${f.img.startsWith('/images/original-artwork/') ? '<small class="art-credit">Original artwork by Cultural Film Awards</small>' : ''}
+      <div class="f-orig">${esc(f.orig)}</div>${creditHTML(f)}
       <dl class="f-meta">
         <dt>${esc(UI.dir[l])}</dt><dd>${esc(f.dir[l])}</dd>
         <dt>${esc(UI.year[l])}</dt><dd>${f.year}</dd>
@@ -276,7 +277,7 @@ function openModal(id) {
   document.getElementById('m-img').innerHTML = `<img src="${esc(f.img)}" alt="${esc(f.jp)}" referrerpolicy="no-referrer">`;
   document.getElementById('m-info').innerHTML = `
     <div class="cat-h" style="margin-bottom:14px"><span class="cat-no" style="font-size:18px">${pad(c + 1)}</span><span class="cat-name" style="font-size:14px">${esc(CATS[c].n[l])}</span></div>
-    <h3 class="f-jp" id="m-jp">${esc(f.jp)}</h3><div class="f-orig">${esc(f.orig)}</div>${f.img.startsWith('/images/original-artwork/') ? '<small class="art-credit">Original artwork by Cultural Film Awards</small>' : ''}
+    <h3 class="f-jp" id="m-jp">${esc(f.jp)}</h3><div class="f-orig">${esc(f.orig)}</div>${creditHTML(f)}
     <dl class="f-meta">
       <dt>${esc(UI.dir[l])}</dt><dd>${esc(f.dir[l])}</dd>
       <dt>${esc(UI.year[l])}</dt><dd>${f.year}</dd>
@@ -315,9 +316,9 @@ render();
 
 <script src="../js/reason-i18n.js?v=4"></script>
 <script src="../js/film-details.js?v=1"></script>
-<script src="../js/posters.js?v=3"></script>
-<script src="../js/nominations-live.js?v=8"></script>
-<script src="../js/index-layout.js?v=4"></script>
+<script src="../js/posters.js?v=4"></script>
+<script src="../js/nominations-live.js?v=9"></script>
+<script src="../js/index-layout.js?v=5"></script>
 <script src="../js/cat-jump.js?v=1"></script>
 </body>
 </html>

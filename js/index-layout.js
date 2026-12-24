@@ -166,6 +166,7 @@
         <h4 class="f-jp">${esc(f.jp)}</h4>
         ${f.orig ? `<div class="f-orig">${esc(f.orig)}</div>` : ''}
         <div class="ix-meta">${meta}${f.tag ? `<br><span class="ix-tag">${esc(f.tag[l])}</span>` : ''}</div>
+        ${creditHTML(f)}
       </div>
       <div class="ix-r">
         ${shownRecs(f).map(r => `<p>${esc(r.r[l])}</p>`).join('')}

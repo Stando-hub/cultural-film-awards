@@ -251,7 +251,7 @@
     .modal-img-container img { object-fit: contain; }
     .modal-info { width: 100%; padding: 20px; height: auto; max-height: none; }
   }
-  img[src^="/images/original-artwork/"] { object-fit: contain !important; background: var(--paper, #f6f3ec); }
+  img[src^="/images/original-artwork/"], img[src^="/images/posters/"] { object-fit: contain !important; background: var(--paper, #f6f3ec); }
   .art-credit { display: block; margin: 5px 0; font: 12px/1.45 sans-serif; color: #645e54; }
 </style>
 </head>
@@ -563,7 +563,8 @@
       country: "Japan",
       category: "最優秀ドキュメンタリー賞",
       status: "Nominee",
-      image: "https://image.tmdb.org/t/p/w500/bCIkCxbwpE5lOLvslkgf63Nxf4D.jpg",
+      image: "/images/posters/2025-02.jpg",
+      credit: "（C）2024動画工房ぞうしま",
       synopsis_jp: "統合失調症の疑いを持つ姉を記録し続けた弟が、20年にわたり家族の痛みと向き合うドキュメンタリー。",
       synopsis_en: "A documentary in which a younger brother, who kept recording his sister suspected of having schizophrenia, faces his family's pain over 20 years.",
       synopsis_zh: "弟弟持續記錄疑似罹患思覺失調症的姊姊，歷時二十年直面家庭之痛的紀錄片。",
@@ -703,6 +704,7 @@
              data-story-zh-hant="${escapeAttr(movie.synopsis_zh || storyEn)}"
              data-story-zh-hans="${escapeAttr(movie.synopsis_zhs || storyEn)}"
              data-title="${escapeAttr(movie.title)}"
+             data-credit="${escapeAttr(movie.credit || '')}"
              data-image="${escapeAttr(movie.image)}">
           <div class="poster-container" onclick="openModal(this)">
             <img src="${escapeAttr(movie.image)}" alt="${escapeAttr(movie.title)}">
@@ -710,7 +712,7 @@
           <div class="movie-title-box">${titleHTML}</div>
           <a href="${escapeAttr(trailerLink)}" target="_blank" rel="noopener noreferrer" class="trailer-btn">▶ ${L4("予告編", "Trailer", "預告片", "预告片")}</a>
           <p class="director-name">${movie.director}</p>
-          <p class="country-tag">${countryL(movie.country)}</p>
+          <p class="country-tag">${countryL(movie.country)}</p>${movie.credit ? `<small class="art-credit">${escapeAttr(movie.credit)}</small>` : ''}
         </div>
       `;
     });
@@ -719,7 +721,7 @@
   function openModal(element) {
     const card = element.closest('.movie-card');
     document.getElementById('modal-title').innerText = card.getAttribute('data-title');
-  document.getElementById('art-credit').innerHTML = card.getAttribute('data-image')?.startsWith('/images/original-artwork/') ? '<small class="art-credit">Original artwork by Cultural Film Awards</small>' : '';
+  document.getElementById('art-credit').innerHTML = card.getAttribute('data-image')?.startsWith('/images/original-artwork/') ? '<small class="art-credit">Original artwork by Cultural Film Awards</small>' : (card.getAttribute('data-credit') ? `<small class="art-credit">${escapeAttr(card.getAttribute('data-credit'))}</small>` : '');
     document.getElementById('modal-img').src = card.getAttribute('data-image');
     document.getElementById('modal-story-ja').innerText = card.getAttribute('data-story');
     document.getElementById('modal-story-en').innerText = card.getAttribute('data-story-en');

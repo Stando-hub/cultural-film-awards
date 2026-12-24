@@ -150,8 +150,27 @@
     ["嵐が丘", "/images/original-artwork/1048.jpg"],
     ["13日の金曜日（1980）", "/images/original-artwork/1129.jpg"],
   ]);
+  // Posters supplied by the distributors with permission (see the permission tracker). They take priority over TMDB.
+  const supplied = new Map([
+    ["少女はアンデスの星を見た", "/images/posters/1012.jpg"],
+    ["雲と大地のはざまで", "/images/posters/1056.jpg"],
+    ["京都ALS患者嘱託殺人事件", "/images/posters/1038.jpg"],
+    ["ヴィヴァルディと私", "/images/posters/1069.jpg"],
+    ["カンダハール", "/images/posters/1118.jpg"],
+    ["ユマカウンティの行き止まり", "/images/posters/1046.jpg"],
+    ["手に魂を込め、歩いてみれば", "/images/posters/1091.jpg"],
+    ["ホールディング・リアット", "/images/posters/1092.jpg"],
+  ]);
+  // Copyright lines requested by the rights holders: show them wherever the poster is shown.
+  const credits = new Map([
+    ["京都ALS患者嘱託殺人事件", "（C）『京都ALS患者嘱託殺人事件』製作委員会"],
+    ["ヴィヴァルディと私", "©2025 INDIGO FILM, WARNER BROS. ENTERTAINMENT ITALIA, MOANA FILMS"],
+    ["イマジナリーライン", "©2024 東京藝術大学大学院映像研究科"],
+  ]);
+  window.cfaCredit = title => artwork.has(title) ? 'Original artwork by Cultural Film Awards' : credits.get(title) || '';
   const root = 'https://image.tmdb.org/t/p/w500/';
   window.cfaPoster = (title, candidate) => {
+    if (supplied.has(title)) return supplied.get(title);
     const file = images.get(title);
     if (file === null) return artwork.get(title) || ''; // Never fall back to a distributor poster.
     if (file) return root + file;

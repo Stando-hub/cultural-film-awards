@@ -54,6 +54,8 @@
   .poster { position: relative; width: 196px; align-self: start; aspect-ratio: 2 / 3; background: #e9e3d6; overflow: hidden;
             box-shadow: 0 14px 28px -14px rgba(40,30,15,.55), 0 2px 6px rgba(40,30,15,.12); transition: transform .35s ease, box-shadow .35s ease; }
   .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .poster img[src^="/images/original-artwork/"], .poster img[src^="/images/posters/"] { object-fit: contain; }
+  .p-credit { display: block; margin-top: 4px; font: 10.5px/1.5 sans-serif; color: #645e54; overflow-wrap: anywhere; }
   .poster .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px; font-family: var(--font-jp); font-size: 15px; line-height: 1.6; color: #6a5a44;
                 background: repeating-linear-gradient(135deg, #ece6d9 0 10px, #e5dece 10px 20px); }
   .film:hover .poster { transform: translateY(-4px); box-shadow: 0 22px 34px -16px rgba(40,30,15,.6), 0 2px 6px rgba(40,30,15,.12); }
@@ -153,7 +155,7 @@
   </div>
 </footer>
 <script src="../js/film-details.js?v=1"></script>
-<script src="../js/posters.js?v=1"></script>
+<script src="../js/posters.js?v=2"></script>
 <script src="../js/countries.js?v=1"></script>
 <script>
 (function () {
@@ -171,6 +173,7 @@
   function film(f) {
     const d = (window.FILM_DETAILS || {})[f.jp] || {};
     const poster = (window.cfaPoster && window.cfaPoster(f.jp, d.img || f.tmdb)) || '';
+    const credit = poster ? window.cfaCredit?.(f.jp) || '' : '';
     const orig = d.orig || f.orig || '', year = d.year || f.year || '';
     const dir = d.dir || (f.dir && typeof f.dir === 'object' ? f.dir : same4(f.dir || ''));
     const country = d.country || ctry(f.countries);
@@ -182,7 +185,7 @@
       <div class="poster">${poster ? `<img src="${esc(poster)}" alt="${esc(f.jp)}" loading="lazy">` : `<div class="ph">${esc(f.jp)}</div>`}</div>
       <h4 class="f-jp">${esc(f.jp)}</h4>
       <div class="f-sub">${orig || zh[0] ? L(LS.reduce((o, l) => (o[l] = esc(sub[l]), o), {})) : ''}</div>
-      <div class="f-meta">${L(meta)}</div>
+      <div class="f-meta">${L(meta)}${credit ? `<small class="p-credit">${esc(credit)}</small>` : ''}</div>
       <a class="f-tr" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">▶ ${L(TR)}</a>
     </article>`;
   }

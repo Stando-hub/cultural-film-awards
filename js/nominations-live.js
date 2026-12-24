@@ -65,7 +65,7 @@
       const ac = a.countries ? { ja: a.countries.ja.join('・'), en: a.countries.en.join(', '), 'zh-Hant': a.countries['zh-Hant'].join('、'), 'zh-Hans': a.countries['zh-Hans'].join('、') } : null;
       const x = Object.assign({ orig: a.orig, year: a.year, dir: a.dir, country: ac, img: a.img }, (window.FILM_DETAILS || {})[it.jp] || {});
       for (const k in x) if (x[k] == null || x[k] === '') delete x[k];
-      const f = { id: id++, web: true, webDate: (it.date || '').replace(/-/g, '.'), cat, jp: x.jp || it.jp,
+      const f = { id: id++, web: true, webDate: (it.date || '').replace(/-/g, '.'), cat, jp: x.jp || it.jp, posterTitle: it.jp,
         orig: x.orig || it.orig || zh.filter(Boolean)[0] || '', year: x.year || it.year || '—', dir: x.dir || same(it.dir || '—'),
         country: x.country || ctry(it.countries), img: window.cfaPoster?.(it.jp, x.img) || PH,
         tr: x.tr || 'https://www.youtube.com/results?search_query=' + encodeURIComponent((x.jp || it.jp) + ' ' + (x.year || it.year || '') + ' 予告'), recs: webRecs(it) };
