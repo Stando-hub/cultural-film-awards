@@ -153,7 +153,9 @@
   // Posters supplied by the distributors with permission (see the permission tracker). They take priority over TMDB.
   const supplied = new Map([
     ["少女はアンデスの星を見た", "/images/posters/1012.jpg"],
+    ["ただ、やるべきことを", "/images/posters/1014.jpg"],
     ["雲と大地のはざまで", "/images/posters/1056.jpg"],
+    ["日泰食堂", "/images/posters/1078.jpg"],
     ["京都ALS患者嘱託殺人事件", "/images/posters/1038.jpg"],
     ["クイーンダム 誕生", "/images/posters/1066.jpg"],
     ["ヴィヴァルディと私", "/images/posters/1069.jpg"],
@@ -174,6 +176,8 @@
     ["カンダハール", "© Makhmalbaf Film House"],
     ["ローラーとバイオリン", "配給：パンドラ"],
     ["クイーンダム 誕生", "配給：Elles Films"],
+    ["ただ、やるべきことを", "©Nareun Cinema / Myung Films Lab."],
+    ["日泰食堂", "配給：太秦"],
   ]);
   window.cfaCredit = title => artwork.has(title) ? 'Original artwork by Cultural Film Awards' : credits.get(title) || '';
   const root = 'https://image.tmdb.org/t/p/w500/';
