@@ -4,7 +4,7 @@
     ["急に具合が悪くなる", "7gap2MLgtb7XvfMkwlV1VHPARIs.jpg"],
     ["オールド・オーク", "cMpvoEQRnnCW1O50MU8RZY0hrle.jpg"],
     ["ドランクヌードル", "5uUZ8BT7XhuQDFO5cvnBb56DaUH.jpg"],
-    ["ネタニヤフ調書 汚職と戦争", "aZTt7g857dGU9YUIIMHd5yNSKnY.jpg"],
+    ["ネタニヤフ調書 汚職と戦争", null],
     ["落下の王国", null],
     ["ペリカン・ブルー ～自由への切符～", "sMShMF5QjQZTeF7fsnX9sF7lNYx.jpg"],
     ["日泰食堂", "puKvmeT0mL65SVyMBHpgENoQSin.jpg"],
