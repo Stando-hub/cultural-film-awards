@@ -160,7 +160,7 @@
     ["ユマカウンティの行き止まり", "/images/posters/1046.jpg"],
     ["手に魂を込め、歩いてみれば", "/images/posters/1091.jpg"],
     ["ホールディング・リアット", "/images/posters/1092.jpg"],
-    ["ローラーとバイオリン", "/images/posters/1112.jpg"], // a still: the distributor has no poster
+    ["ローラーとバイオリン", "/images/posters/1112.jpg?v=2"], // a still: the distributor has no poster
   ]);
   // Copyright lines requested by the rights holders: show them wherever the poster is shown.
   const credits = new Map([
@@ -171,6 +171,7 @@
     ["手に魂を込め、歩いてみれば", "©Sepideh Farsi Reves d'Eau Productions"],
     ["ホールディング・リアット", "© Meridian Hill Pictures"],
     ["カンダハール", "© Makhmalbaf Film House"],
+    ["ローラーとバイオリン", "配給：パンドラ"],
   ]);
   window.cfaCredit = title => artwork.has(title) ? 'Original artwork by Cultural Film Awards' : credits.get(title) || '';
   const root = 'https://image.tmdb.org/t/p/w500/';
