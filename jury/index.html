@@ -259,6 +259,20 @@
     #list, #nominate { display: none !important; }
     #films, #cats, #letters, #votes, #jurors { display: block !important; break-before: page; }
   }
+  .asguest { position: sticky; top: 0; z-index: 50; background: #2f6b55; color: #fff; text-align: center; font-size: 13px; padding: 7px 10px; }
+  .asguest a { color: #fff; font-weight: 700; }
+  /* thank-you gift */
+  .giftcard { background: linear-gradient(135deg, #fff8e6, #f6e7c1); border: 1.5px solid #d9bd7a; padding: 14px 16px; margin: 16px 0 0; border-radius: 6px; }
+  .giftcard b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .giftcard p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; }
+  .giftcard .gift-go { display: inline-block; text-decoration: none; }
+  .giftcard small { display: block; margin-top: 8px; font-size: 11.5px; color: #7a6530; }
+  .giftadm { margin-top: 26px; padding: 14px; border: 1px dashed #c9a24a; background: #fffbf0; }
+  .giftadm h3 { margin: 0 0 4px; font-size: 15px; }
+  .ga-row { display: grid; grid-template-columns: 120px 1fr 76px 170px; gap: 8px; align-items: center; margin-top: 8px; }
+  .ga-row .f { min-width: 0; font-size: 13px; }
+  .ga-st { font-size: 12px; color: #888; } .ga-st.wait { color: #a56b00; } .ga-st.ok { color: #2f7a4f; }
+  @media (max-width: 640px) { .ga-row { grid-template-columns: 1fr auto; } .ga-row b, .ga-row .ga-st { grid-column: 1 / -1; } }
   /* certificate of appreciation */
   .cert-tab { background: linear-gradient(135deg, #fff8e6, #f3e3b8) !important; border-color: #d9bd7a !important; color: #6b4e16 !important; }
   .cert-form { max-width: 640px; margin: 8px auto 22px; }
@@ -736,6 +750,7 @@
   <div id="state" class="state">…</div>
   <div id="app" hidden>
     <div class="nameask" id="nameAsk" hidden></div>
+    <div class="giftcard" id="giftCard" hidden></div>
     <div class="stats" id="stats"></div>
     <div class="tabs" role="tablist" id="tabs"></div>
     <section id="list"></section>
@@ -1387,7 +1402,7 @@ document.getElementById('hb').addEventListener('click', e => { if (e.target.id =
 /* ---------------- load ---------------- */
 let JOIN = null;
 function load() {
-  return fetch('/jury/api', { credentials: 'same-origin', cache: 'no-store' })
+  return fetch('/jury/api' + (/[?&]asguest\b/.test(location.search) ? '?as=guest' : ''), { credentials: 'same-origin', cache: 'no-store' })
     .then(r => r.status === 401 ? Promise.reject('auth')
       : r.status === 403 ? r.json().then(j => Promise.reject(j.error === 'not_registered' ? { join: j } : 'http'))
       : r.ok ? r.json() : Promise.reject('http'))
@@ -1601,12 +1616,18 @@ function render() {
     `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hRole')}</th><th>${t('hTitle')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
     js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td class="rolec" data-lab="${esc(t('hRole'))}">${d.admin ? roleSel(j) : esc(roleText(j) || '—')}</td><td class="rolec" data-lab="${esc(t('hTitle'))}">${d.admin ? titleSel(j) : esc(titleText(j) || '—')}</td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : j.via === 'guest' ? t('viaGuest') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
     lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td></td><td></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
-    `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>`;
+    `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>` + giftAdmin();
     js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : j.via === 'guest' ? t('viaGuest') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
   const na = document.getElementById('nameAsk');
   na.hidden = !!d.name;
   if (!d.name) na.innerHTML = `<b>✎ ${t('nameAsk')}</b><span>${t('nameAskP')}</span><div class="row"><input class="f" id="naName" maxlength="60" autocomplete="name" placeholder="${esc(t('namePh'))}"><button type="button" class="go" id="naGo">${t('save')}</button></div><div class="msg" id="naMsg"></div>`;
+  renderGift();
+  if (d.previewAsGuest && !document.getElementById('asGuestBar')) {
+    const bar = document.createElement('div'); bar.id = 'asGuestBar'; bar.className = 'asguest';
+    bar.innerHTML = `👀 ${esc(L('特別審査員から見た表示（プレビュー）', '特邀評審看到的畫面（預覽）', '特邀评审看到的画面（预览）', 'Preview: the page as a guest juror sees it')[LANG])} · <a href="/jury/">${esc(L('戻る', '返回', '返回', 'Back')[LANG])}</a>`;
+    document.body.prepend(bar);
+  }
   renderElig();
   renderPage();
   if (!tieNotice() && !xmasNotice()) notify();
@@ -1801,6 +1822,58 @@ function certPage(back) {
     <div class="cert-wrap" id="certWrap">${certSheet()}</div>
     <div class="pg-foot">${back}</div></div>`;
 }
+/* ---------------- thank-you gift ----------------
+   The chair assigns a gift link (e.g. a movie e-ticket) to a juror; only that juror's page receives it. */
+const GIFT = {
+  h: L('🎁 感謝のしるし', '🎁 一點心意', '🎁 一点心意', '🎁 A small thank-you'),
+  p: L('第2回 文化映像賞の審査にご協力いただき、誠にありがとうございました。感謝の気持ちとして映画チケットをお贈りします。お好きな作品を、ぜひ劇場でお楽しみください。',
+    '感謝您協助第二屆文化影像獎的評審。我們準備了一份電影票作為謝禮，請到戲院欣賞您喜歡的電影。',
+    '感谢您协助第二届文化影像奖的评审。我们准备了一份电影票作为谢礼，请到电影院欣赏您喜欢的电影。',
+    'Thank you for your work on the jury of the 2nd Cultural Film Awards. Please accept a movie ticket as a token of our thanks, and enjoy a film of your choice at the cinema.'),
+  go: L('ギフトを受け取る', '領取禮物', '领取礼物', 'Open your gift'),
+  opened: L('受け取り済み（もう一度開けます）', '已領取（可以再打開）', '已领取（可以再打开）', 'Opened (you can open it again)'),
+  note: L('このギフトはあなただけに表示されています。リンクはほかの人に共有しないでください。', '這份禮物只有您看得到，請不要把連結分享給別人。', '这份礼物只有您看得到，请不要把链接分享给别人。', 'Only you can see this gift. Please do not share the link.'),
+  adminH: L('🎁 ギフトの割り当て（管理者のみ）', '🎁 禮物分配（僅管理員）', '🎁 礼物分配（仅管理员）', '🎁 Gift links (admin only)'),
+  adminP: L('ギフトURLを貼り付けて保存すると、その審査員本人のページにだけ表示されます。空にして保存すると取り消します。', '貼上禮物連結並儲存，只會出現在該評審自己的頁面。清空後儲存即取消。', '贴上礼物链接并保存，只会出现在该评审自己的页面。清空后保存即取消。', 'Paste a gift link and save: it appears only on that juror\'s own page. Save it empty to remove it.'),
+  save: L('保存', '儲存', '保存', 'Save'),
+  st0: L('未割り当て', '未分配', '未分配', 'Not assigned'),
+  st1: L('未開封', '尚未領取', '尚未领取', 'Not opened yet'),
+  st2: L('受け取り済み', '已領取', '已领取', 'Opened'),
+};
+function renderGift() {
+  const el = document.getElementById('giftCard'), g = DATA && DATA.myGift;
+  el.hidden = !g; if (!g) { el.innerHTML = ''; return; }
+  const c = k => GIFT[k][LANG] || GIFT[k].en;
+  el.innerHTML = `<b>${esc(c('h'))}</b><p>${esc(c('p'))}</p>
+    <a class="go gift-go" id="giftGo" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.opened_at ? c('opened') : c('go'))}</a>
+    <small>${esc(c('note'))}</small>`;
+}
+document.addEventListener('click', e => {
+  if (e.target.id !== 'giftGo' || !DATA || !DATA.myGift || DATA.myGift.opened_at) return;
+  DATA.myGift.opened_at = new Date().toISOString();
+  fetch('/jury/api', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'gift_open' }) }).catch(() => {});
+  setTimeout(renderGift, 300);
+});
+function giftAdmin() {
+  if (!DATA.admin) return '';
+  const c = k => GIFT[k][LANG] || GIFT[k].en, by = new Map((DATA.gifts || []).map(g => [g.email, g]));
+  const list = (DATA.jurors || []).filter(j => j.email && /guest_juror/.test(j.role || ''));
+  return `<div class="giftadm"><h3>${esc(c('adminH'))}</h3><p class="fl-note">${esc(c('adminP'))}</p>
+    ${list.map(j => { const g = by.get(j.email); return `<div class="ga-row"><b>${esc(j.name || '—')}</b>
+      <input class="f" data-gift="${esc(j.email)}" value="${esc(g ? g.url : '')}" placeholder="https://giftee.com/r/…" autocomplete="off">
+      <button type="button" class="go small" data-giftsave="${esc(j.email)}">${esc(c('save'))}</button>
+      <span class="ga-st ${g ? (g.opened_at ? 'ok' : 'wait') : ''}">${esc(g ? (g.opened_at ? c('st2') + ' ' + jst(g.opened_at) : c('st1')) : c('st0'))}</span></div>`; }).join('')}</div>`;
+}
+document.addEventListener('click', async e => {
+  const em = e.target.dataset && e.target.dataset.giftsave; if (!em) return;
+  const inp = [...document.querySelectorAll('[data-gift]')].find(i => i.dataset.gift === em);
+  e.target.disabled = true;
+  try {
+    const r = await fetch('/jury/api', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'gift', email: em, url: inp.value.trim() }) });
+    const j = await r.json(); if (!r.ok) throw j.error || 'error';
+    toast('✓'); await load(); showTab('jurors');
+  } catch (err) { alert(String(err)); } finally { e.target.disabled = false; }
+});
 /* PDF of the certificate, made in the browser from the sheet on screen (so the name never leaves this device).
    Every character is measured where the page laid it out (vertical writing included) and drawn at that spot. */
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });

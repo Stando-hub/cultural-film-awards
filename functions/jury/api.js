@@ -160,8 +160,22 @@ export async function onRequestGet({ request, env }) {
   const out = { user, admin: isAdmin, tr, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null,
     ...ev, eligLog, check, checkStale, period: PERIOD, vote: await voteView(env, user, env.JURY_ADMIN).catch(e => ({ error: String(e && e.message || e) })), generated: new Date().toISOString() };
-  if (isAdmin) return json(out);
-  return json(hideEmails((await isGuestJuror(env, user)) ? guestView(out) : out, user));
+  // thank-you gifts: each juror sees only the gift assigned to them; the chair sees the list
+  const gifts = await giftRows(env);
+  const mine = gifts.find(g => g.email === user);
+  // the chair can look at the page exactly as a guest juror gets it: /jury/?asguest
+  if (isAdmin && new URL(request.url).searchParams.get('as') === 'guest') {
+    // a dummy link, so the preview never opens (and uses up) a real guest's gift
+    return json({ ...hideEmails(guestView(out), user), admin: false, previewAsGuest: true, myGift: { url: 'https://giftee.com/', opened_at: null } });
+  }
+  if (isAdmin) return json({ ...out, gifts, myGift: mine ? { url: mine.url, opened_at: mine.opened_at } : null });
+  const view = hideEmails((await isGuestJuror(env, user)) ? guestView(out) : out, user);
+  return json({ ...view, myGift: mine ? { url: mine.url, opened_at: mine.opened_at } : null });
+}
+
+async function giftRows(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS gifts (email TEXT PRIMARY KEY, url TEXT NOT NULL, assigned_at TEXT NOT NULL, opened_at TEXT)').run();
+  return (await env.DB.prepare('SELECT email, url, assigned_at, opened_at FROM gifts').all()).results;
 }
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -180,7 +194,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // Self-registration with the jury passcode
   const guest = body.action !== 'join' && await isGuestJuror(env, user);
-  if (guest && !['name', 'vote'].includes(body.action)) return json({ error: 'guest' }, 403);
+  if (guest && !['name', 'vote', 'gift_open'].includes(body.action)) return json({ error: 'guest' }, 403);
   if (body.action === 'join') {
     if (await isJuror(env, user)) return json({ ok: true, already: true });
     if (!clean(body.name, 60)) return json({ error: 'name_required' }, 400);
@@ -229,6 +243,25 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await env.DB.prepare('INSERT INTO drafts (email, json, name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET json = excluded.json, name = excluded.name, updated_at = excluded.updated_at')
       .bind(user, JSON.stringify(items), clean(body.name, 60), now).run();
     return json({ ok: true, saved: items.length, updated_at: now });
+  }
+
+  // the chair assigns a gift link to one juror (empty url removes it)
+  if (body.action === 'gift') {
+    if (user !== env.JURY_ADMIN) return json({ error: 'admin only' }, 403);
+    const email = clean(body.email, 200).toLowerCase(), url = clean(body.url, 500);
+    if (!email || !(await isJuror(env, email))) return json({ error: 'not_juror' }, 400);
+    await giftRows(env);
+    if (!url) { await env.DB.prepare('DELETE FROM gifts WHERE email = ?').bind(email).run(); return json({ ok: true, removed: true }); }
+    if (!/^https:\/\/[^\s<>"']+$/.test(url)) return json({ error: 'bad_url' }, 400);
+    await env.DB.prepare('INSERT INTO gifts (email, url, assigned_at, opened_at) VALUES (?, ?, ?, NULL) ON CONFLICT(email) DO UPDATE SET url = excluded.url, assigned_at = excluded.assigned_at, opened_at = NULL')
+      .bind(email, url, new Date().toISOString()).run();
+    return json({ ok: true });
+  }
+  // a juror opened their own gift
+  if (body.action === 'gift_open') {
+    await giftRows(env);
+    await env.DB.prepare('UPDATE gifts SET opened_at = COALESCE(opened_at, ?) WHERE email = ?').bind(new Date().toISOString(), user).run();
+    return json({ ok: true });
   }
 
   // the chair sets a juror's title
