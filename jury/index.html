@@ -267,7 +267,7 @@
   .giftcard p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; }
   .giftcard .gift-go { display: inline-block; text-decoration: none; }
   .giftcard small { display: block; margin-top: 8px; font-size: 11.5px; color: #7a6530; }
-  .giftadm { margin-top: 26px; padding: 14px; border: 1px dashed #c9a24a; background: #fffbf0; }
+  .giftadm { margin: 0 0 22px; padding: 14px; border: 1px dashed #c9a24a; background: #fffbf0; }
   .giftadm h3 { margin: 0 0 4px; font-size: 15px; }
   .ga-row { display: grid; grid-template-columns: 120px 1fr 76px 170px; gap: 8px; align-items: center; margin-top: 8px; }
   .ga-row .f { min-width: 0; font-size: 13px; }
@@ -1612,11 +1612,11 @@ function render() {
     return parts.join('');
   };
   const done = js.filter(j => j.submitted || j.letter).length + lo.length, totalJ = js.length + lo.length;
-  if (d.guest) { document.getElementById('jurors').innerHTML = orgChart(); } else document.getElementById('jurors').innerHTML = orgChart() + `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
+  if (d.guest) { document.getElementById('jurors').innerHTML = orgChart(); } else document.getElementById('jurors').innerHTML = giftAdmin() + orgChart() + `<div class="jsum"><b>${done}</b> / ${totalJ} ${t('stSummary')}</div>` +
     `<table class="jt"><thead><tr><th>#</th><th>${t('hName')}</th><th>${t('hRole')}</th><th>${t('hTitle')}</th><th>${t('hStatus')}</th>${d.admin ? `<th>Email</th>` : ''}<th>${t('hReg')}</th></tr></thead><tbody>` +
     js.map((j, i) => `<tr><td>${i + 1}</td><td><b>${esc(j.name || '—')}</b></td><td class="rolec" data-lab="${esc(t('hRole'))}">${d.admin ? roleSel(j) : esc(roleText(j) || '—')}</td><td class="rolec" data-lab="${esc(t('hTitle'))}">${d.admin ? titleSel(j) : esc(titleText(j) || '—')}</td><td>${status(j)}</td>${d.admin ? `<td style="font-size:12px">${esc(j.email)}<br><span style="color:#8a8478">${j.via === 'admin' ? t('admin') : j.via === 'guest' ? t('viaGuest') : t('viaCode')}</span></td>` : ''}<td style="font-size:12px">${esc(fmt(j.registered_at))}</td></tr>`).join('') +
     lo.map((l, i) => `<tr><td>${js.length + i + 1}</td><td><b>${esc(l.name)}</b></td><td></td><td></td><td><span class="st ok">${t('stLetter', l.films)}</span><small>${esc(t('letterNo'))} ${esc(fmt(l.last))}</small></td>${d.admin ? '<td></td>' : ''}<td style="font-size:12px;color:#8a8478">${t('stNotReg')}</td></tr>`).join('') +
-    `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>` + giftAdmin();
+    `</tbody></table><p class="fl-note" style="margin-top:10px">${t('stNote')}</p>`;
     js.map((j, i) => `<tr><td>${i + 1}</td><td>${esc(j.name || '—')}</td>${d.admin ? `<td>${esc(j.email)}</td><td>${j.via === 'admin' ? t('admin') : j.via === 'guest' ? t('viaGuest') : t('viaCode')}</td>` : ''}<td style="font-size:12px">${esc(new Date(j.registered_at).toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP', { timeZone: 'Asia/Tokyo' }))}</td></tr>`).join('') + '</tbody></table>';
 
   const na = document.getElementById('nameAsk');
