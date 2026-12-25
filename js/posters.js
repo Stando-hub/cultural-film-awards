@@ -173,6 +173,7 @@
     ["ホールディング・リアット", "© Meridian Hill Pictures"],
     ["カンダハール", "© Makhmalbaf Film House"],
     ["ローラーとバイオリン", "配給：パンドラ"],
+    ["クイーンダム 誕生", "配給：Elles Films"],
   ]);
   window.cfaCredit = title => artwork.has(title) ? 'Original artwork by Cultural Film Awards' : credits.get(title) || '';
   const root = 'https://image.tmdb.org/t/p/w500/';
