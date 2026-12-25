@@ -611,6 +611,8 @@
   #pg .v-row.yes { border-color: #8a6a3e; background: #fbf6ec; } #pg .v-row.off { opacity: .55; }
   .v-seg { display: inline-grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #cdbf9f; }
   .v-o { border: 0; border-left: 1px solid #cdbf9f; background: #fff; font-size: 11.5px; padding: 6px 8px; cursor: pointer; white-space: nowrap; min-width: 84px; color: #4a3a26; }
+  #pg .v-row.dq { background: #f1efea; } .v-row.dq .v-p { filter: grayscale(1); opacity: .5; } .v-row.dq .v-t b { color: #6d685f; font-weight: 500; }
+  .v-row.dq .v-t em { font-style: normal; font-size: 12px; line-height: 1.6; color: #5e594f; } .v-row.dq .v-t strong { font-weight: 500; font-size: 12px; line-height: 1.6; color: #9c4420; margin-top: 2px; }
   .v-o:first-child { border-left: 0; } .v-o:disabled { opacity: .4; cursor: not-allowed; }
   .v-o.on.o-yes { background: #2b2116; color: #fff; } .v-o.on.o-seen { background: #e9e0cc; } .v-o.on.o-no { background: #f1eee8; color: #8a8478; }
   .v-uns { font-size: 12px; color: #6a5a44; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
@@ -964,6 +966,10 @@ const T = {
   vVoted: L((n, m) => `${n}/${m} 人が投票済み`, (n, m) => `${n}/${m} 位已投票`, (n, m) => `${n}/${m} 位已投票`, (n, m) => `${n}/${m} voted`),
   vSave: L('この部門の票を保存', '儲存此獎項的投票', '保存此奖项的投票', 'Save this award'),
   vSaveNone: L('この部門は推さない（0本で保存）', '此獎項不推（以0部儲存）', '此奖项不推（以0部保存）', 'Nothing here (save 0)'),
+  vDq: L('対象外', '對象外', '对象外', 'Not eligible'),
+  vDqDate: L(r => `日本公開日 ${r}（対象期間外）`, r => `日本公開日 ${r}，不在提名期間內`, r => `日本公开日 ${r}，不在提名期间内`, r => `Released in Japan on ${r}, outside the eligibility period`),
+  vDqFest: L('映画祭での上映のみで、対象期間内の日本での一般劇場公開を確認できないため', '僅於影展放映，無法確認提名期間內曾在日本一般院線公開', '仅于影展放映，无法确认提名期间内曾在日本一般院线公开', 'Shown only at a festival; no general theatrical release in Japan confirmed within the period'),
+  vDqMine: L('この作品への推薦は集計されません。別の作品を選び直して保存できます。変更しない場合、保存済みの票はそのまま有効です。', '你對這部作品的提名不會計入。可以改選其他作品後再儲存；不改的話，已儲存的其他票仍然有效。', '你对这部作品的提名不会计入。可以改选其他作品后再保存；不改的话，已保存的其他票仍然有效。', 'Your nomination of this film will not be counted. You can pick another film and save again; if you change nothing, the rest of your saved ballot stays valid.'),
   vSaved: L(x => `保存済み（${x}）`, x => `已儲存（${x}）`, x => `已保存（${x}）`, x => `Saved (${x})`), vSaved2: L('保存済み', '已儲存', '已保存', 'Saved'),
   vNFilms: L(n => `${n} 本`, n => `${n} 部`, n => `${n} 部`, n => `${n}`), vNone: L('推さない', '不推', '不推', 'none'),
   vUnsaved: L('未保存の変更があります', '有尚未儲存的變更', '有尚未保存的变更', 'Unsaved changes'), vNotYet: L('未投票', '尚未投票', '尚未投票', 'Not voted'),
@@ -2016,20 +2022,30 @@ function r1Preview(v) {
 }
 function r1State(v, c) {   // { picks:[k], seen:[k] } – the draft if there is one, else the saved ballot
   const key = 'r1:' + c, m = v.r1.mine[c] || {};
-  return VDRAFT[key] || { picks: (m.picks || []).slice(), seen: (m.seen || []).slice() };
+  // a film ruled out after the ballot was saved no longer takes up one of the picks; the saved ballot itself is not touched
+  const live = k => (v.r1.cands[c] || []).some(f => f.k === k);
+  return VDRAFT[key] || { picks: (m.picks || []).filter(live), seen: (m.seen || []).filter(live) };
 }
+const r1Dq = (v, c) => (v.r1.dq || {})[c] || [];
+const dqReason = f => f.kind === 'date' ? t('vDqDate', (f.release || '').replace(/-/g, '.')) : /映画祭/.test(f.note || '') ? t('vDqFest') : f.note || '';
+function r1DqRows(v, c) {   // films ruled not eligible: greyed out, with the reason, and no way to vote for them
+  const picks = (v.r1.mine[c] || {}).picks || [];
+  return r1Dq(v, c).map(f => `<div class="v-row dq">${vposter(f)}<span class="v-t"><b>${esc(vtitle(f).jp)}</b><em>${t('vDq')}：${esc(dqReason(f))}</em>${f.keys.some(k => picks.includes(k)) ? `<strong>${t('vDqMine')}</strong>` : ''}</span><div class="v-seg">${['vOptYes', 'vOptSeen', 'vOptUnseen'].map(x => `<button type="button" class="v-o" disabled>${t(x)}</button>`).join('')}</div></div>`).join('');
+}
+const r1Name = (v, c, k) => { const f = (v.r1.cands[c] || []).find(x => x.k === k), d = f ? null : r1Dq(v, c).find(x => x.keys.includes(k)); return esc(vtitle(f || d || { title: k }).jp) + (d ? `（${t('vDq')}）` : ''); };
 function r1Ballot(v) {
   const can = v.iAmVoter && v.pledge && v.pledge.signed;
   return `<p class="v-why">${t('vWhy1')}</p><div class="v-cats">` + CATS.map((_, i) => {
     const c = i + 1, fs = v.r1.cands[c] || [], mine = v.r1.mine[c], st = r1State(v, c), dirty = !!VDRAFT['r1:' + c];
-    if (!fs.length) return vcard(c, '', `<p class="fl-note">${t('vNoCands')}</p>`);
+    if (!fs.length) return vcard(c, '', `<p class="fl-note">${t('vNoCands')}</p><div class="v-rows">${r1DqRows(v, c)}</div>`);
+    const kept = mine ? (mine.picks || []).filter(k => fs.some(f => f.k === k)).length : 0;
     const opt = (f, val, label) => { const on = val === 'yes' ? st.picks.includes(f.k) : val === 'seen' ? st.seen.includes(f.k) : !st.picks.includes(f.k) && !st.seen.includes(f.k);
       const off = !can || (val === 'yes' && !on && st.picks.length >= v.maxPicks);
       return `<button type="button" class="v-o o-${val} ${on ? 'on' : ''}" data-r1="${c}" data-k="${esc(f.k)}" data-val="${val}" ${off ? 'disabled' : ''} aria-pressed="${on}">${label}</button>`; };
     const rows = fs.map(f => `<div class="v-row ${st.picks.includes(f.k) ? 'yes' : st.seen.includes(f.k) ? 'seen' : ''}">${vposter(f)}${vfilm(f)}<div class="v-seg">${opt(f, 'yes', t('vOptYes'))}${opt(f, 'seen', t('vOptSeen'))}${opt(f, 'no', t('vOptUnseen'))}</div></div>`).join('');
-    const act = can ? `<div class="v-act"><span class="v-st ${mine && !dirty ? 'ok' : dirty ? 'dirty' : ''}">${mine && !dirty ? '✓ ' + t('vSaved', mine.picks.length ? t('vNFilms', mine.picks.length) : t('vNone')) : dirty ? t('vUnsaved') : t('vNotYet')}</span>
+    const act = can ? `<div class="v-act"><span class="v-st ${mine && !dirty ? 'ok' : dirty ? 'dirty' : ''}">${mine && !dirty ? '✓ ' + t('vSaved', kept ? t('vNFilms', kept) : t('vNone')) : dirty ? t('vUnsaved') : t('vNotYet')}</span>
         <button type="button" class="go" data-vsave="r1" data-cat="${c}">${t('vSave')}</button></div>` : '';
-    return vcard(c, `<span>${t('vPicked', st.picks.length, v.maxPicks)}</span><span>${t('vVoted', v.r1.counted[c] || 0, v.voterCount)}</span>`, `<div class="v-rows">${rows}</div>${act}`, `data-cat="${c}"`, fs.length);
+    return vcard(c, `<span>${t('vPicked', st.picks.length, v.maxPicks)}</span><span>${t('vVoted', v.r1.counted[c] || 0, v.voterCount)}</span>`, `<div class="v-rows">${rows}${r1DqRows(v, c)}</div>${act}`, `data-cat="${c}"`, fs.length);
   }).join('') + '</div>';
 }
 function r1Result(v) {
@@ -2042,7 +2058,7 @@ function r1Result(v) {
     h += `<div class="v-bars">${r.films.filter(f => f.seen).map(f => `<div class="v-bar ${inS(f.k) ? 'in' : ''}"><span>${esc(vtitle(f).jp)}</span><i style="width:${f.seen ? Math.round(f.votes / f.seen * 100) : 0}%"></i><b>${f.votes}/${f.seen}</b></div>`).join('')}</div><p class="fl-note">${t('vBarNote', r.minSeen)}</p>`;
     if (r.tie) h += tieBox(1, c, r.tie, t('vTie1', r.tie.slots));
     const who = (v.r1.all || []).filter(b => b.cat === c);
-    if (who.length) h += `<details class="v-who"><summary>${t('vBallots', who.length)}</summary>${who.map(b => `<div><b>${esc(b.name)}</b>：${b.picks.length ? b.picks.map(k => esc(vtitle((v.r1.cands[c] || []).find(f => f.k === k) || { title: k }).jp)).join('・') : t('vNone')}${b.seen && b.seen.length ? `<span class="v-seen">（${t('vOptSeen')}：${b.seen.map(k => esc(vtitle((v.r1.cands[c] || []).find(f => f.k === k) || { title: k }).jp)).join('・')}）</span>` : ''}</div>`).join('')}</details>`;
+    if (who.length) h += `<details class="v-who"><summary>${t('vBallots', who.length)}</summary>${who.map(b => `<div><b>${esc(b.name)}</b>：${b.picks.length ? b.picks.map(k => r1Name(v, c, k)).join('・') : t('vNone')}${b.seen && b.seen.length ? `<span class="v-seen">（${t('vOptSeen')}：${b.seen.map(k => r1Name(v, c, k)).join('・')}）</span>` : ''}</div>`).join('')}</details>`;
     return vcard(c, t('vVoters', r.voters), h);
   }).join('') + '</div>';
 }

@@ -56,6 +56,25 @@ export async function candidates(env) {
   return out;
 }
 
+// films ruled not eligible, by award: shown greyed out on the ballot with the reason. They are never candidates, so they
+// cannot be voted for and are not counted. Only what the public list already shows is sent (no names, no internal notes).
+export async function ruledOut(env) {
+  const out = {};
+  try {
+    const dq = (await env.DB.prepare("SELECT k, kind, release, note FROM elig WHERE status = 'disqualified'").all()).results || [];
+    if (!dq.length) return out;
+    const ents = (await env.DB.prepare('SELECT cat_no, film AS title, film_orig AS orig FROM entries WHERE deleted_at IS NULL ORDER BY created_at').all()).results || [];
+    let lets = []; try { lets = (await env.DB.prepare('SELECT cat_no, film_jp AS title, film_orig AS orig FROM nominations ORDER BY id').all()).results || []; } catch (e) {}
+    for (const r of lets.concat(ents)) {
+      const k = nk(r.title), d = r.title && dq.find(x => same(x.k, k)); if (!d) continue;
+      const list = out[r.cat_no] = out[r.cat_no] || [], hit = list.find(x => same(x.k, k));
+      if (hit) { if (!hit.keys.includes(k)) hit.keys.push(k); continue; }
+      list.push({ k, keys: [k], title: r.title, orig: r.orig || '', kind: d.kind, release: d.kind === 'date' ? d.release || '' : '', note: d.kind === 'other' ? d.note || '' : '' });
+    }
+  } catch (e) {}
+  return out;
+}
+
 const voters = jurors => jurors.filter(j => !isObserver(j));
 async function rows(env, sql, ...args) { return (await env.DB.prepare(sql).bind(...args).all()).results || []; }
 async function ballots(env, round) { return (await rows(env, 'SELECT email, cat_no, json, at FROM ballots WHERE round = ?', round)).map(r => ({ ...r, b: JSON.parse(r.json) })); }
@@ -180,7 +199,7 @@ export async function voteView(env, user, admin) {
     const v = await env.DB.prepare('SELECT json FROM runoff_votes WHERE round = ? AND cat_no = ? AND n = ? AND email = ?').bind(round, c, tie.open.n, user).first();
     tie.open.mine = v ? JSON.parse(v.json) : null;
   };
-  const res = { r1: { ...R1, phase: p1, cands, mine: await mine(1), counted: await count(1) }, r2: { ...R2, phase: p2, mine: await mine(2), counted: await count(2) },
+  const res = { r1: { ...R1, phase: p1, cands, dq: await ruledOut(env), mine: await mine(1), counted: await count(1) }, r2: { ...R2, phase: p2, mine: await mine(2), counted: await count(2) },
     maxPicks: MAX_PICKS, minSeen: MIN_SEEN, voterCount: voters(jurors).length, iAmObserver: !!(me && isObserver(me)), iAmVoter: !!(me && !isObserver(me)), iManage,
     myName: (me && me.name) || '', pledge: myPledge ? { signed: true, name: myPledge.signed_name, at: myPledge.at } : { signed: false },
     pledged: pl.filter(x => jurors.some(j => j.email === x.email)).map(x => ({ name: (jurors.find(j => j.email === x.email) || {}).name || x.name, at: x.at })),
