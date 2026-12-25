@@ -5,7 +5,7 @@
     ["オールド・オーク", "cMpvoEQRnnCW1O50MU8RZY0hrle.jpg"],
     ["ドランクヌードル", "5uUZ8BT7XhuQDFO5cvnBb56DaUH.jpg"],
     ["ネタニヤフ調書 汚職と戦争", "aZTt7g857dGU9YUIIMHd5yNSKnY.jpg"],
-    ["落下の王国", "wer50xYvAPsyvhbs3hxM8dJAZuQ.jpg"],
+    ["落下の王国", null],
     ["ペリカン・ブルー ～自由への切符～", "sMShMF5QjQZTeF7fsnX9sF7lNYx.jpg"],
     ["日泰食堂", "puKvmeT0mL65SVyMBHpgENoQSin.jpg"],
     ["原爆資料館 語り継ぐものたち", "4FTWfmBOY0xOhea8yIwzM8gj4HE.jpg"],
