@@ -269,7 +269,9 @@
   .giftcard small { display: block; margin-top: 8px; font-size: 11.5px; color: #7a6530; }
   .giftadm { margin: 0 0 22px; padding: 14px; border: 1px dashed #c9a24a; background: #fffbf0; }
   .giftadm h3 { margin: 0 0 4px; font-size: 15px; }
-  .ga-row { display: grid; grid-template-columns: 120px 1fr 76px 170px; gap: 8px; align-items: center; margin-top: 8px; }
+  .ga-row .go { padding: 7px 16px; font-size: 13px; line-height: 1.4; white-space: nowrap; min-height: 0; margin: 0; }
+  .ga-row .f { padding: 7px 10px; }
+  .ga-row { display: grid; grid-template-columns: 120px 1fr auto 150px; gap: 8px; align-items: center; margin-top: 8px; }
   .ga-row .f { min-width: 0; font-size: 13px; }
   .ga-st { font-size: 12px; color: #888; } .ga-st.wait { color: #a56b00; } .ga-st.ok { color: #2f7a4f; }
   @media (max-width: 640px) { .ga-row { grid-template-columns: 1fr auto; } .ga-row b, .ga-row .ga-st { grid-column: 1 / -1; } }
