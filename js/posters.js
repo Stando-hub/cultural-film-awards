@@ -155,6 +155,7 @@
     ["少女はアンデスの星を見た", "/images/posters/1012.jpg"],
     ["雲と大地のはざまで", "/images/posters/1056.jpg"],
     ["京都ALS患者嘱託殺人事件", "/images/posters/1038.jpg"],
+    ["クイーンダム 誕生", "/images/posters/1066.jpg"],
     ["ヴィヴァルディと私", "/images/posters/1069.jpg"],
     ["カンダハール", "/images/posters/1118.jpg"],
     ["ユマカウンティの行き止まり", "/images/posters/1046.jpg"],
