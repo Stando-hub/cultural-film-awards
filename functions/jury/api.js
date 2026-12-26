@@ -157,7 +157,10 @@ export async function onRequestGet({ request, env }) {
     const want = new Set([...nominations, ...entries].map(n => n.reason).filter(Boolean));
     for (const r of await all('SELECT ja, json FROM reason_tr WHERE ok = 1 AND json IS NOT NULL')) if (want.has(r.ja)) { try { tr[r.ja] = JSON.parse(r.json); } catch (e) {} }
   } catch (e) {}
-  const out = { user, admin: isAdmin, tr, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
+  // the chief advisor gets a certificate of their own (thanks for their advice), though they do not vote
+  let advisor = false;
+  try { const r = await env.DB.prepare('SELECT role FROM juror_roles WHERE email = ?').bind(user).first(); advisor = !!(r && String(r.role || '').split(',').includes('supreme_advisor')); } catch (e) {}
+  const out = { user, admin: isAdmin, advisor, tr, jurors: jurorList, letterOnly, linkedLetter, name: me ? me.name : '', deadline: NOMINATION_DEADLINE, open: nominationsOpen(), now: new Date().toISOString(), letters, nominations, pending, votes, entries,
     draft: draft ? { items: JSON.parse(draft.json), name: draft.name || '', updated_at: draft.updated_at } : null,
     ...ev, eligLog, check, checkStale, period: PERIOD, vote: await voteView(env, user, env.JURY_ADMIN).catch(e => ({ error: String(e && e.message || e) })), generated: new Date().toISOString() };
   // thank-you gifts: each juror sees only the gift assigned to them; the chair sees the list

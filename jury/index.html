@@ -1740,13 +1740,21 @@ document.getElementById('pg').addEventListener('click', async e => {
    it is never sent to the server, so nobody else (the admin included) can see it. */
 const CERT_FROM = '2026-12-25T00:00:00+09:00';
 const certOpen = () => !!DATA && (Date.parse(DATA.now || new Date().toISOString()) >= Date.parse(CERT_FROM) || (DATA.admin && /[?&]certpreview\b/.test(location.search)));
-const certFor = () => certOpen() && !!(DATA.vote && DATA.vote.iAmVoter);
+// the chief advisor does not vote but gets a certificate of their own, thanking them for their advice
+const certAdvisor = () => !!DATA && (!!DATA.advisor || (DATA.admin && /[?&]certpreview=advisor\b/.test(location.search)));
+const certFor = () => certOpen() && (!!(DATA.vote && DATA.vote.iAmVoter) || certAdvisor());
+const certKind = () => certAdvisor() ? 'advisor' : DATA.guest ? 'guest' : 'juror';
 const certKey = () => 'cfa-cert-name:' + (DATA ? DATA.user : '');
 const certName = () => { try { return localStorage.getItem(certKey()) || ''; } catch (e) { return ''; } };
 const CERT = {
   tab: L('感謝状', '感謝狀', '感谢状', 'Certificate'),
   h: L('感謝状', '感謝狀', '感謝狀', 'Certificate of Appreciation'),
   pageH: L('審査員 感謝状', '評審感謝狀', '评审感谢状', 'Certificate of Appreciation'),
+  pageHA: L('感謝状', '感謝狀', '感谢状', 'Certificate of Appreciation'),
+  pageSubA: L('第2回 文化映像賞に貴重なご助言をいただき、ありがとうございました。お名前を入れて、印刷またはPDFで保存してください。',
+    '感謝您為第二屆文化影像獎提供寶貴的意見。請填上姓名，列印或存成 PDF。',
+    '感谢您为第二届文化影像奖提供宝贵的意见。请填上姓名，打印或存成 PDF。',
+    'Thank you for your valuable advice to the 2nd Cultural Film Awards. Enter your name, then print it or save it as a PDF.'),
   pageSub: L('第2回 文化映像賞の審査にご尽力いただき、ありがとうございました。お名前を入れて、印刷またはPDFで保存してください。',
     '感謝您為第二屆文化影像獎的評審付出心力。請填上姓名，列印或存成 PDF。',
     '感谢您为第二届文化影像奖的评审付出心力。请填上姓名，打印或存成 PDF。',
@@ -1766,8 +1774,12 @@ const CERT = {
     'A one-page A4 landscape PDF is made on this device (your name is not sent anywhere). Open it and print it: no page numbers or web address are added.'),
   noName: L('お名前', '姓名', '姓名', 'Your name'),
   to: L('殿', '', '', 'presented to'),
-  role: g => g ? L('特別審査員', '特邀評審', '特邀评审', 'Guest Juror') : L('審査委員', '評審委員', '评审委员', 'Juror'),
+  role: g => g === 'guest' ? L('特別審査員', '特邀評審', '特邀评审', 'Guest Juror') : L('審査委員', '評審委員', '评审委员', 'Juror'),
   body: g => {
+    if (g === 'advisor') return L('あなたは第2回 文化映像賞（2026）において最高顧問として、審査の運営と選考のあり方に貴重なご助言をくださり、本賞の発展に多大なるご尽力をいただきました。<br>ここに深く感謝の意を表します。',
+      '茲感謝閣下擔任第二屆文化影像獎（2026）最高顧問，<br>對評審運作與評選方向惠賜卓見，助益良多。<br>特頒此狀，以表謝忱。',
+      '兹感谢阁下担任第二届文化影像奖（2026）最高顾问，<br>对评审运作与评选方向惠赐卓见，助益良多。<br>特颁此状，以表谢忱。',
+      'in grateful recognition of your service as Chief Advisor of the 2nd Cultural Film Awards (2026),<br>and of the wise counsel you gave on how the jury works and how the films are chosen.');
     const r = CERT.role(g);
     return L(`あなたは第2回 文化映像賞（2026）において${r.ja}として作品の鑑賞と審査に真摯に取り組まれ、公正な選考のために多大なるご尽力をいただきました。<br>ここに深く感謝の意を表します。`,
       `茲感謝閣下擔任第二屆文化影像獎（2026）${r['zh-Hant']}，<br>悉心觀賞每一部作品，秉持公正評選，貢獻良多。<br>特頒此狀，以表謝忱。`,
@@ -1777,6 +1789,8 @@ const CERT = {
   date: L('2026年12月31日', '2026年12月31日', '2026年12月31日', '31 December 2026'),
   vDate: L('二〇二六年十二月三十一日', '二〇二六年十二月三十一日', '', ''),
   vBody: g => {
+    if (g === 'advisor') return L('あなたは第二回文化映像賞（二〇二六）において最高顧問として　審査の運営と選考のあり方に貴重なご助言をくださり　本賞の発展に多大なるご尽力をいただきました<br>よってここに深く感謝の意を表します',
+      '茲感謝閣下擔任第二屆文化影像獎<br>（二〇二六）最高顧問<br>對評審運作與評選方向惠賜卓見<br>助益良多　特頒此狀　以表謝忱', '', '');
     const r = CERT.role(g);
     return L(`あなたは第二回文化映像賞（二〇二六）において${r.ja}として作品の鑑賞と審査に真摯に取り組まれ　公正な選考のために多大なるご尽力をいただきました<br>よってここに深く感謝の意を表します`,
       `茲感謝閣下擔任第二屆文化影像獎<br>（二〇二六）${r['zh-Hant']}<br>悉心觀賞每一部作品　秉持公正評選<br>貢獻良多　特頒此狀　以表謝忱`, '', '');
@@ -1786,7 +1800,7 @@ const CERT = {
 };
 const certVertical = () => LANG === 'ja' || LANG === 'zh-Hant';
 function certSheet() {
-  const g = !!DATA.guest, nm = certName(), c = k => CERT[k][LANG] || CERT[k].en;
+  const g = certKind(), nm = certName(), c = k => CERT[k][LANG] || CERT[k].en;
   if (certVertical()) {
     const nameV = nm ? esc(nm) : `<span class="ct-ph">${esc(c('noName'))}</span>`;
     return `<div class="cert vert lang-${LANG}" id="certSheet"><div class="ct-in">
@@ -1821,7 +1835,7 @@ function certSheet() {
 function certPage(back) {
   const c = k => CERT[k][LANG] || CERT[k].en;
   return `<div class="pg-paper wide cert-page">${back}
-    <h1 class="pg-h">🎖 ${esc(c('pageH'))}</h1><p class="pg-sub">${esc(c('pageSub'))}</p>
+    <h1 class="pg-h">🎖 ${esc(c(certKind() === 'advisor' ? 'pageHA' : 'pageH'))}</h1><p class="pg-sub">${esc(c(certKind() === 'advisor' ? 'pageSubA' : 'pageSub'))}</p>
     <div class="cert-form"><label for="certName">${esc(c('nameL'))}</label>
       <div class="cert-row"><input class="f" id="certName" maxlength="40" autocomplete="off" value="${esc(certName())}" placeholder="${esc(c('namePh'))}">
       <button type="button" class="go" id="certPrint">${esc(c('print'))}</button></div>
