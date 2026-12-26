@@ -75,7 +75,7 @@
   /* each film is one column of five rows shared across the row (subgrid): posters, titles, original titles,
      credits and trailer buttons all line up, whichever title is longest */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, 196px); justify-content: center; gap: 0 20px; row-gap: 48px; }
-  .film { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; text-align: center; justify-items: center; }
+  .film { display: grid; grid-row: span 5; grid-column: span 2; grid-template-rows: subgrid; row-gap: 0; text-align: center; justify-items: center; }
   .film > * { width: 100%; }
   .f-tr { width: auto !important; align-self: start; }
   .poster { position: relative; width: 196px; align-self: start; aspect-ratio: 2 / 3; background: #e9e3d6; overflow: hidden;
@@ -248,7 +248,21 @@
       return `<section class="award c${n}" id="a${n}"><header class="a-head"><span class="a-no">${glyph(n)}<small>${pad(n)}</small></span><h3 class="a-name">${L(c.n)}</h3>${a.vacant ? '' : `<span class="a-count">${L(COUNT(a.films.length + (a.pending ? a.left : 0)))}</span>`}<div class="a-line"></div></header>${body}</section>`;
     }).join('');
   }
-  fetch(API, { cache: 'no-store' }).then(r => r.json()).then(draw).catch(() => draw(null));
+  // rows are balanced and every row is centred, the last one included (3 films on a phone: two, then one in the middle).
+  // Each film spans two half-columns, so a short last row can start half a column in.
+  function layout() {
+    const phone = innerWidth <= 640;
+    document.querySelectorAll('#board .grid').forEach(g => {
+      const films = [...g.children], n = films.length; if (!n) return;
+      const most = phone ? 2 : Math.max(1, Math.floor((g.clientWidth + 20) / 216));
+      const rows = Math.ceil(n / Math.min(n, most)), c = phone ? 2 : Math.ceil(n / rows);
+      g.style.gridTemplateColumns = phone ? `repeat(${2 * c}, minmax(0, 1fr))` : `repeat(${2 * c}, 88px)`;
+      const left = n - (rows - 1) * c;                       // films in the last row
+      films.forEach((f, i) => { f.style.gridColumn = i === (rows - 1) * c && left < c ? `${c - left + 1} / span 2` : ''; });
+    });
+  }
+  let lt = null; addEventListener('resize', () => { clearTimeout(lt); lt = setTimeout(layout, 80); });
+  fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { draw(d); layout(); }).catch(() => draw(null));
 })();
 </script>
 </body>
