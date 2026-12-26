@@ -987,6 +987,10 @@ const T = {
   vNominees: L(n => `ノミネート ${n} 本`, n => `入圍 ${n} 部`, n => `入围 ${n} 部`, n => `${n} nominees`),
   vRank: L(r => `${r}位`, r => `第${r}名`, r => `第${r}名`, r => `${r}${['st', 'nd', 'rd'][r - 1]}`),
   vPre: L('ノミネート投票で「未鑑賞」とした作品には、あらかじめ印をつけています。その後鑑賞した場合は外してください。', '入圍投票標為「未觀賞」的作品已預先勾選；之後若已觀賞，請取消勾選。', '入围投票标为“未观赏”的作品已预先勾选；之后若已观赏，请取消勾选。', 'Films you marked “not viewed” in the shortlist vote are ticked in advance; untick any you have since seen.'),
+  vWatch2: L('🎬 まだご覧になっていないノミネート作品があれば、機会があれば投票の前にぜひご覧ください。劇場公開が終わった作品は、配信などで観られることもあります。',
+    '🎬 如果還有沒看過的入圍作品，有機會的話，歡迎在投票前看一看。已經下映的作品，有些也可以在串流平台上觀看。',
+    '🎬 如果还有没看过的入围作品，有机会的话，欢迎在投票前看一看。已经下映的作品，有些也可以在串流平台上观看。',
+    '🎬 If there are nominees you have not seen yet, do take the chance to watch them before you vote if you can. Some films that have left cinemas can also be streamed.'),
   vWhy2: L('観た作品の中から上位3本を選んでください。集計では、ノミネート作品を2本ずつ対決させ、両方を観た審査員の順位だけで勝敗を決めます。', '請在觀賞過的作品中選出前三名。計票時，入圍作品兩兩對決，每一場只看兩部都觀賞過的評審如何排名。', '请在观赏过的作品中选出前三名。计票时，入围作品两两对决，每一场只看两部都观赏过的评审如何排名。', 'Choose your top three among the films you have viewed. In the count, nominees meet in pairs, and each pair is decided only by jurors who viewed both.'),
   vMatches: L('対決の結果', '對決結果', '对决结果', 'Head-to-head results'),
   vWL: L((w, l, d) => `${w}勝${l}敗${d ? d + '分' : ''}`, (w, l, d) => `${w}勝${l}負${d ? d + '和' : ''}`, (w, l, d) => `${w}胜${l}负${d ? d + '和' : ''}`, (w, l, d) => `${w}W ${l}L${d ? ' ' + d + 'D' : ''}`),
@@ -2121,7 +2125,7 @@ function r2State(v, c) {
 }
 function r2Ballot(v) {
   const can = v.iAmVoter && v.pledge && v.pledge.signed, S = v.r2.short || {};
-  return `<p class="v-why">${t('vWhy2')}</p><div class="v-cats">` + CATS.map((_, i) => {
+  return `<p class="v-why">${t('vWhy2')}</p><p class="v-why v-watch">${t('vWatch2')}</p><div class="v-cats">` + CATS.map((_, i) => {
     const c = i + 1, fs = (S[c] && !S[c].pending) ? S[c] : [], mine = v.r2.mine[c], dirty = !!VDRAFT['r2:' + c];
     if (S[c] && S[c].pending) return vcard(c, '', `<p class="v-short vac">${t('vWaitShort')}</p>`);
     if (!fs.length) return vcard(c, '', `<p class="v-short vac">${t('vVacant')}</p>`);
