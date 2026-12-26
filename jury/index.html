@@ -935,6 +935,10 @@ const T = {
   vWhy1: L('「鑑賞済・推薦せず」は鑑賞人数に数え、「未鑑賞」は数に含めません。観た人の過半数が推薦すればノミネートされるため、観ていない作品は「未鑑賞」のままにしてください。', '「已觀賞・不提名」會計入觀賞人數，「未觀賞」則不計入。入圍看的是觀賞者中是否過半數提名，沒看過的作品請保留「未觀賞」。', '“已观赏・不提名”会计入观赏人数，“未观赏”则不计入。入围看的是观赏者中是否过半数提名，没看过的作品请保留“未观赏”。', '“Viewed, not nominating” counts among the viewers; “not viewed” does not. A film is shortlisted when more than half of those who viewed it nominate it, so leave films you have not seen as “not viewed”.'),
   vOptYes: L('推薦', '提名入圍', '提名入围', 'Nominate'), vOptSeen: L('<span class="nw">鑑賞済・</span><span class="nw">推薦せず</span>', '已觀賞・不提名', '已观赏・不提名', 'Viewed, not nominating'), vOptUnseen: L('未鑑賞', '未觀賞', '未观赏', 'Not viewed'),
   vBarNote: L(m => `数字は「推薦票／鑑賞人数」。鑑賞した審査員が${m}人以上で、その過半数が推薦した作品がノミネートされます。`, m => `數字為「提名入圍票數／觀賞人數」。觀賞人數達${m}位以上，且其中超過半數提名，方得入圍。`, m => `数字为“提名入围票数／观赏人数”。观赏人数达${m}位以上，且其中超过半数提名，方得入围。`, m => `Figures are “nominate votes / jurors who viewed it”. A film needs at least ${m} jurors who viewed it, and more than half of them voting to nominate.`),
+  vOneSeen: L('鑑賞したのが1本だけの場合、順位はつけません。対決は両方を観た審査員だけで判定するため、この部門の結果には影響しないからです。このまま保存すると、この部門は棄権になります。',
+    '只看過一部時，不需要排名。因為對決只計兩部都看過的評審，你的票不會影響這個獎項的結果。直接儲存，此獎項即視為棄權。',
+    '只看过一部时，不需要排名。因为对决只计两部都看过的评审，你的票不会影响这个奖项的结果。直接保存，此奖项即视为弃权。',
+    'If you have seen only one nominee, there is nothing to rank: each head-to-head counts only jurors who saw both films, so your vote would not change this award. Saving as is abstains in this award.'),
   vAllUnseen: L('すべて「未鑑賞」の場合、この部門は棄権になります（このまま保存できます）。', '全部標為「未觀賞」時，此獎項視為棄權（可直接儲存）。', '全部标为“未观赏”时，此奖项视为弃权（可直接保存）。', 'If you have seen none of them, you abstain in this award (you can save as is).'),
   vAbstain: L('棄権（未鑑賞）', '棄權（未觀賞）', '弃权（未观赏）', 'Abstained (not viewed)'),
   viaGuest: L('特別審査員コード', '特邀評審通行碼', '特邀评审通行码', 'Guest code'),
@@ -2127,10 +2131,11 @@ function r2Ballot(v) {
       h = `<div class="v-rows"><div class="v-row">${vposter(fs[0])}${vfilm(fs[0])}<div class="v-seg">${['yes', 'no', 'unseen'].map(y => `<button type="button" class="v-o o-${y === 'yes' ? 'yes' : y === 'no' ? 'seen' : 'no'} ${dr.yn === y ? 'on' : ''}" data-r2yn="${c}" data-val="${y}" ${can ? '' : 'disabled'}>${t(y === 'yes' ? 'vAgree' : y === 'no' ? 'vDisagree' : 'vOptUnseen')}</button>`).join('')}</div></div></div>`;
       h += dr.yn !== 'unseen' ? `<textarea class="v-reason" data-r2reason="${c}" maxlength="600" placeholder="${esc(t('vReasonNo'))}" ${can ? '' : 'disabled'}>${esc(dr.reason || '')}</textarea>` : '';
     } else {
-      const seen = fs.filter(f => !dr.unseen.includes(f.k)), n = Math.min(3, seen.length);
+      // a juror who saw only one nominee takes part in no head-to-head, so there is nothing to rank (saving it abstains)
+      const seen = fs.filter(f => !dr.unseen.includes(f.k)), n = seen.length >= 2 ? Math.min(3, seen.length) : 0;
       h = `${dr.pre && !mine ? `<p class="fl-note">${t('vPre')}</p>` : ''}<div class="v-rows">${fs.map(f => `<div class="v-row ${dr.unseen.includes(f.k) ? 'off' : ''}">${vposter(f)}${vfilm(f)}<label class="v-uns"><input type="checkbox" data-r2un="${c}" value="${esc(f.k)}" ${dr.unseen.includes(f.k) ? 'checked' : ''} ${can ? '' : 'disabled'}> ${t('vOptUnseen')}</label></div>`).join('')}</div>`;
       h += n ? `<div class="v-ranks">${Array.from({ length: n }, (_, r) => `<label><span>${t('vRank', r + 1)}</span><select data-r2rank="${c}" data-r="${r}" ${can ? '' : 'disabled'}><option value="">—</option>${seen.map(f => `<option value="${esc(f.k)}" ${dr.ranks[r] === f.k ? 'selected' : ''}>${esc(vtitle(f).jp)}</option>`).join('')}</select></label>`).join('')}</div>
-        <textarea class="v-reason" data-r2reason="${c}" maxlength="600" placeholder="${esc(t('vReason1'))}" ${can ? '' : 'disabled'}>${esc(dr.reason || '')}</textarea>` : `<p class="fl-note">${t('vAllUnseen')}</p>`;
+        <textarea class="v-reason" data-r2reason="${c}" maxlength="600" placeholder="${esc(t('vReason1'))}" ${can ? '' : 'disabled'}>${esc(dr.reason || '')}</textarea>` : `<p class="fl-note">${t(seen.length === 1 ? 'vOneSeen' : 'vAllUnseen')}</p>`;
     }
     if (can) h += `<div class="v-act"><span class="v-st ${mine && !dirty ? 'ok' : dirty ? 'dirty' : ''}">${mine && !dirty ? '✓ ' + t('vSaved2') : dirty ? t('vUnsaved') : t('vNotYet')}</span><button type="button" class="go" data-vsave="r2" data-cat="${c}">${t('vSave')}</button></div>`;
     return vcard(c, `<span>${t('vVoted', v.r2.counted[c] || 0, v.voterCount)}</span>`, h, `data-cat="${c}"`, fs.length);
@@ -2217,7 +2222,7 @@ document.getElementById('pg').addEventListener('click', async e => {
       await voteSend({ op: 'r1', cat: c, picks: st.picks, seen: st.seen }); delete VDRAFT['r1:' + c]; }
     else if (b.dataset.vsave === 'r2') { const c = +b.dataset.cat, dr = r2State(v, c), fs = v.r2.short[c] || [];
       if (fs.length === 1) { if (!dr.yn) throw new Error('need_yn'); if (dr.yn === 'no' && !(dr.reason || '').trim()) throw new Error('need_reason'); }
-      else { const n = Math.min(3, fs.length - dr.unseen.length); if (dr.ranks.filter(Boolean).length !== n) throw new Error('bad_ranks'); if (n && !(dr.reason || '').trim()) throw new Error('need_reason'); }
+      else { const sn = fs.length - dr.unseen.length, n = sn >= 2 ? Math.min(3, sn) : 0; if (dr.ranks.filter(Boolean).length !== n) throw new Error('bad_ranks'); if (n && !(dr.reason || '').trim()) throw new Error('need_reason'); }
       await voteSend({ op: 'r2', cat: c, ranks: dr.ranks.filter(Boolean), unseen: dr.unseen, yn: dr.yn, reason: dr.reason || '' }); delete VDRAFT['r2:' + c]; }
 
     toast(t('vDone')); await eReload(); restoreY();

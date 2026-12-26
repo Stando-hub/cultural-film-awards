@@ -286,7 +286,8 @@ export async function voteAction(env, user, admin, body) {
       b = { yn: body.yn, reason: body.yn === 'unseen' ? '' : reason };
     } else {
       const unseen = [...new Set((Array.isArray(body.unseen) ? body.unseen : []).map(String))].filter(k => list.some(f => f.k === k));
-      const need = Math.min(3, size - unseen.length), ranks = (Array.isArray(body.ranks) ? body.ranks : []).map(String);
+      // a juror who saw only one nominee takes part in no head-to-head: nothing to rank, and saving abstains
+      const seenN = size - unseen.length, need = seenN >= 2 ? Math.min(3, seenN) : 0, ranks = (Array.isArray(body.ranks) ? body.ranks : []).map(String);
       if (ranks.length !== need || new Set(ranks).size !== need || !ranks.every(k => list.some(f => f.k === k) && !unseen.includes(k))) return { error: 'bad_ranks' };
       if (need && !reason) return { error: 'need_reason' };
       b = { ranks, unseen, reason: need ? reason : '' };
