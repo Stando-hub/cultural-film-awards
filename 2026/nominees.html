@@ -89,6 +89,7 @@
   .f-jp { margin: 18px 0 4px; font-family: var(--font-jp); font-weight: 700; font-size: 15px; line-height: 1.55; letter-spacing: 1px; }
   .f-sub { font-family: var(--font-en); font-style: italic; font-size: 16px; color: #6a665e; line-height: 1.3; }
   .f-meta { margin-top: 8px; font-size: 11.5px; color: #8a8478; line-height: 1.7; }
+  .f-meta .m-line { display: block; }
   .f-tr { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 14px; border: 1px solid var(--ink); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 11.5px; letter-spacing: 1.5px; transition: background .2s, color .2s; }
   .f-tr:hover { background: var(--ink); color: #fbfaf7; }
   .a-msg { text-align: center; color: #8a8478; font-size: 13px; letter-spacing: 1px; padding: 6px 0 20px; }
@@ -221,7 +222,9 @@
     const country = d.country || ctry(f.countries);
     const zh = f.zh || [];
     const sub = { ja: orig, en: orig, 'zh-Hant': zh[0] || orig, 'zh-Hans': zh[2] || zh[0] || orig };
-    const meta = LS.reduce((o, l) => (o[l] = [dir[l] || dir.ja, year, country[l]].filter(Boolean).map(esc).join(' · '), o), {});
+    // director · year on one line, the countries on the next
+    const meta = LS.reduce((o, l) => { const top = [dir[l] || dir.ja, year].filter(Boolean).map(esc).join(' · '), c = country[l] ? esc(country[l]) : '';
+      o[l] = [top, c].filter(Boolean).map(x => `<span class="m-line">${x}</span>`).join(''); return o; }, {});
     const q = encodeURIComponent(`${f.jp} ${year || ''} 予告`);
     return `<article class="film">
       <div class="poster">${poster ? `<img src="${esc(poster)}" alt="${esc(f.jp)}" loading="lazy">` : `<div class="ph">${esc(f.jp)}</div>`}</div>
