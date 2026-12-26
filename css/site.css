@@ -594,3 +594,38 @@ html[data-lang="en"] .nav-menu a { font-size: 15px; letter-spacing: 1px; }
 .site-footer .footer-jury a { padding: 3px 10px; font-size: 10.5px; letter-spacing: 1.5px; }
 .site-footer .footer-credit { margin: 10px auto 0; padding-top: 8px; border-top: 1px solid rgba(74,54,34,.12); max-width: 700px; font-size: 9.5px; line-height: 1.55; color: #8a7658; }
 .site-footer .footer-credit .tmdb-logo img { height: 9px; }
+
+/* ---------- ANNOUNCEMENTS (homepage and news.html) ---------- */
+.cfa-news { max-width: 760px; margin: 0 auto 56px; padding: 30px 34px 26px; border: 1px solid #cfc6b6; background: #fffdf8; box-sizing: border-box; }
+.cfa-news p { margin: 0 0 16px; font-size: 14.5px; line-height: 2; color: #3a3a3e; }
+.cfa-news .cn-date { margin: 0 0 6px; font-size: 13px; letter-spacing: 2px; color: #6f675b; font-variant-numeric: lining-nums; }
+.cfa-news .cn-h { margin: 0 0 16px; font-family: var(--font-jp); font-size: 20px; line-height: 1.6; letter-spacing: 1.5px; font-weight: 600; color: var(--ink); }
+.cn-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid #e3ded4; }
+.cn-list li { display: flex; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; padding: 11px 0; border-bottom: 1px solid #e3ded4; font-size: 14px; line-height: 1.7; color: #3a3a3e; }
+.cn-list b { font-weight: 600; color: var(--ink); }
+.cfa-news summary { cursor: pointer; padding: 8px 0; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.cfa-news details[open] summary { margin-bottom: 10px; }
+.cfa-news h3 { margin: 22px 0 8px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.cfa-news .cn-sign { margin: 12px 0 0; text-align: right; }
+@media (max-width: 600px) { .cfa-news { padding: 24px 20px 20px; } .cfa-news .cn-h { font-size: 18px; } }
+.nw-home { max-width: 760px; margin: 0 auto 50px; }
+.nw-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid #cfc6b6; }
+.nw-bar h2 { margin: 0; font-family: var(--font-jp); font-size: 16px; font-weight: 600; letter-spacing: 3px; color: var(--ink); }
+.nw-all { font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.cfa-news + .nw-more { max-width: 760px; margin: -40px auto 50px; text-align: right; }
+.nw-row { display: grid; grid-template-columns: 92px 66px minmax(0, 1fr); gap: 4px 14px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid #e3ded4; color: var(--ink); text-decoration: none; font-size: 14.5px; line-height: 1.7; }
+.nw-row time { font-size: 13px; letter-spacing: 1px; color: #6f675b; font-variant-numeric: lining-nums tabular-nums; }
+.nw-cat { font-size: 12px; text-align: center; line-height: 1.8; border: 1px solid #b9b0a0; color: #4d473d; }
+.nw-cat.fix { border-color: #a4552f; color: #8a3f1c; }
+.nw-cat.result { border-color: var(--ink); background: var(--ink); color: #fff; }
+a.nw-row:hover .nw-tt, summary.nw-row:hover .nw-tt { text-decoration: underline; text-underline-offset: 4px; }
+.nw-page { max-width: 820px; margin: 0 auto; padding: 46px 22px 70px; box-sizing: border-box; }
+.nw-page > h2 { margin: 0 0 26px; text-align: center; font-family: var(--font-jp); font-size: 24px; font-weight: 700; letter-spacing: 6px; }
+html[data-lang="en"] .nw-page > h2, html[data-lang="en"] .nw-bar h2 { font-family: var(--font-en); font-weight: 600; letter-spacing: 1px; }
+html[data-lang="en"] .nw-page > h2 { font-size: 30px; } html[data-lang="en"] .nw-bar h2 { font-size: 20px; }
+.nw-year { margin: 0 0 14px; } .nw-year > summary, .nw-yh { padding: 12px 0 8px; font-family: var(--font-en); font-size: 24px; font-weight: 600; color: var(--ink); border-bottom: 1px solid #cfc6b6; cursor: pointer; }
+.nw-year > summary small { margin-inline-start: 10px; font-size: 14px; font-weight: 500; color: #6f675b; }
+.nw-item { scroll-margin-top: 90px; } summary.nw-row { cursor: pointer; list-style: none; } summary.nw-row::-webkit-details-marker { display: none; }
+.nw-item[open] > summary { border-bottom-color: transparent; }
+.nw-item .cfa-news { max-width: none; margin: 4px 0 26px; }
+@media (max-width: 600px) { .nw-row { grid-template-columns: auto auto minmax(0, 1fr); } .nw-row .nw-cat { padding: 0 9px; } .nw-row .nw-tt { grid-column: 1 / -1; } }
