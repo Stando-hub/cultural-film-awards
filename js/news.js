@@ -2,7 +2,7 @@
    news.html (#newsPage): all of them by year; the newest year is open, earlier years are folded away. */
 (function () {
   var sp = function (a) { return ['ja', 'en', 'zh-Hant', 'zh-Hans'].map(function (l, i) { return '<span data-l="' + l + '">' + a[i] + '</span>'; }).join(''); };
-  var CAT = { info: sp(['お知らせ', 'Notice', '公告', '公告']), result: sp(['結果', 'Results', '結果', '结果']), fix: sp(['訂正', 'Correction', '更正', '更正']) };
+  var CAT = { info: sp(['お知らせ', 'Notice', '公告', '公告']), fix: sp(['訂正', 'Correction', '更正', '更正']) };
   var HEAD = sp(['お知らせ', 'News', '最新消息', '最新消息']), ALL = sp(['お知らせ一覧', 'All news', '所有消息', '所有消息']) + ' →';
   var now = Date.now();
   var list = (window.CFA_NEWS || []).filter(function (n) { return !n.from || Date.parse(n.from) <= now; })
