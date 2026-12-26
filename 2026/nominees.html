@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&family=Shippori+Mincho+B1:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Devanagari:wght@300&text=%D9%A0%D9%A2%D9%A6%E0%A5%A6%E0%A5%A8%E0%A5%AC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Devanagari:wght@300&family=Noto+Serif+Thai:wght@300&family=Noto+Serif+Bengali:wght@300&family=Noto+Serif+KR:wght@300&text=%D9%A0%D9%A1%D9%A2%D9%A3%D9%A4%D9%A5%D9%A6%D9%A7%D9%A8%D9%A9%E0%A5%A6%E0%A5%A7%E0%A5%A8%E0%A5%A9%E0%A5%AA%E0%A5%AB%E0%A5%AC%E0%A5%AD%E0%A5%AE%E0%A5%AF%E0%B9%90%E0%B9%91%E0%B9%92%E0%B9%93%E0%B9%94%E0%B9%95%E0%B9%96%E0%B9%97%E0%B9%98%E0%B9%99%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF%EC%98%81%EC%9D%BC%EC%9D%B4%EC%82%BC%EC%82%AC%EC%98%A4%EC%9C%A1%EC%B9%A0%ED%8C%94%EA%B5%AC%EC%8B%AD&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css?v=17">
 <script src="../js/site.js?v=13" defer></script>
 <style>
@@ -31,19 +31,46 @@
   .n-note { max-width: 620px; margin: 0 auto; font-size: 13px; line-height: 2; color: #6a665e; }
   html[data-lang="en"] .n-note { font-family: var(--font-en); font-size: 17px; line-height: 1.6; }
 
-  .n-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 28px auto 8px; max-width: 900px; }
-  .n-jump a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 6px; border: 1px solid #d9d2c4; background: #fff; color: var(--ink); text-decoration: none; font-size: 12px; }
-  .n-jump a b { background: var(--c); color: #fff; font: 700 11px "Courier New", monospace; padding: 2px 5px; }
-  .n-jump a:hover { border-color: var(--c); }
+  /* numbers as hollow hatched glyphs in eight scripts, as on the nominations page */
+  :root { --ink-rgb: 17,17,17; --hatch: repeating-linear-gradient(-32deg, rgba(var(--ink-rgb), .55) 0 1px, transparent 1px 5px); }
+  .hgw { font-style: normal; display: inline-flex; align-items: baseline; gap: .02em; white-space: nowrap; }
+  .hg { font-style: normal; position: relative; display: inline-block; line-height: 1.1; color: transparent; -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px rgba(var(--ink-rgb), .85); background: var(--hatch); -webkit-background-clip: text; background-clip: text; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+  .hg::after { content: attr(data-g); position: absolute; left: 0; top: 0; transform: translate(4px, 3px); white-space: nowrap;
+    -webkit-text-fill-color: transparent; -webkit-text-stroke: .7px rgba(var(--ink-rgb), .2); background: none; pointer-events: none; }
+  .n-jump { display: flex; align-items: stretch; justify-content: center; max-width: 820px; margin: 30px auto 4px; }
+  .n-jump:empty { display: none; }
+  .n-total { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 30px 6px 8px; border-right: 1px solid rgba(var(--ink-rgb), .35); }
+  .n-total .hgw { font-size: 52px; }
+  .n-total span, .n-sq a span { margin-top: 6px; font-size: 10px; letter-spacing: 2px; color: #6a665e; }
+  .n-sq { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); }
+  .n-sq a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 2px 8px; color: var(--ink); text-decoration: none; }
+  .n-sq a em { font-size: 46px; height: 52px; display: flex; align-items: center; justify-content: center; transition: transform .25s ease; }
+  .n-sq a:hover em { transform: translateY(-2px); }
+  .n-sq a.off em { opacity: .35; }
+  .n-sq a span { margin-top: 0; font-family: "Courier New", monospace; font-size: 11px; letter-spacing: 1px; }
+  @media (max-width: 600px) { .n-total { padding: 4px 10px 4px 0; } .n-total .hgw { font-size: 30px; } .n-sq a { padding: 2px 0 6px; }
+    .n-sq a em { font-size: 30px; height: 36px; } .n-sq a .hg::after { transform: translate(2px, 2px); } .n-sq a span { font-size: 9px; } }
 
   .award { padding: 64px 0 20px; border-bottom: 1px solid #e6e0d4; scroll-margin-top: 70px; }
   .award:last-of-type { border-bottom: 0; }
   .a-head { text-align: center; margin-bottom: 34px; }
-  .a-no { display: inline-block; font: 700 14px "Courier New", monospace; color: #fff; background: var(--c); padding: 4px 10px; letter-spacing: 2px; }
+  /* the sticky 01–08 bar (js/cat-jump.js), in the same style as the nominations page */
+  .cj { background: rgba(250,248,243,.96) !important; border-bottom: 1px solid rgba(var(--ink-rgb), .7) !important; }
+  .cj a { border-right: 0 !important; position: relative; }
+  .cj a.cur { background: transparent !important; color: rgb(var(--ink-rgb)) !important; }
+  .cj a.cur b { color: rgb(var(--ink-rgb)) !important; }
+  .cj a.cur::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 4px; height: 5px; background: var(--hatch); border-top: 1px solid rgb(var(--ink-rgb)); }
+  .cj-top { box-shadow: none !important; background: rgba(250,248,243,.92) !important; }
+  .cj-top::after { content: ""; position: absolute; inset: 3px -4px -4px 3px; border-radius: 50%; border: 1px solid rgba(var(--ink-rgb), .25); pointer-events: none; }
+  .a-no { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+  .a-no .hgw { font-size: clamp(64px, 11vw, 96px); line-height: 1; }
+  .a-no .hg::after { transform: translate(5px, 4px); }
+  .a-no small { font: 11px "Courier New", monospace; letter-spacing: 3px; color: #6a665e; }
   .a-name { margin: 14px 0 0; font-family: var(--font-jp); font-weight: 700; font-size: 22px; letter-spacing: 4px; }
   html[data-lang="en"] .a-name { font-family: var(--font-en); font-weight: 500; font-size: 26px; letter-spacing: 1px; }
   .a-count { display: block; margin-top: 6px; font-size: 12px; letter-spacing: 3px; color: #8a8478; }
-  .a-line { width: 40px; height: 2px; background: var(--c); margin: 14px auto 0; }
+  .a-line { width: 64px; height: 4px; margin: 14px auto 0; border-top: 1px solid rgba(var(--ink-rgb), .85); border-bottom: 1px solid rgba(var(--ink-rgb), .2); }
 
   /* each film is one column of five rows shared across the row (subgrid): posters, titles, original titles,
      credits and trailer buttons all line up, whichever title is longest */
@@ -65,7 +92,7 @@
   .f-tr { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 14px; border: 1px solid var(--ink); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 11.5px; letter-spacing: 1.5px; transition: background .2s, color .2s; }
   .f-tr:hover { background: var(--ink); color: #fbfaf7; }
   .a-msg { text-align: center; color: #8a8478; font-size: 13px; letter-spacing: 1px; padding: 6px 0 20px; }
-  .a-pend { max-width: 420px; margin: 34px auto 0; padding: 14px 18px; text-align: center; font-size: 13px; line-height: 1.8; border: 1px dashed var(--c); color: #4a3a26; background: #fff; }
+  .a-pend { max-width: 420px; margin: 34px auto 0; padding: 14px 18px; text-align: center; font-size: 13px; line-height: 1.8; border: 1px dashed #8a8478; color: #4a3a26; background: #fff; }
   .soon { text-align: center; padding: 60px 20px 90px; }
   .soon b { display: block; font-family: var(--font-jp); font-size: 22px; letter-spacing: 4px; margin-bottom: 12px; }
   .soon span { color: #6a665e; font-size: 13px; }
@@ -158,6 +185,7 @@
 <script src="../js/film-details.js?v=1"></script>
 <script src="../js/posters.js?v=13"></script>
 <script src="../js/countries.js?v=1"></script>
+<script src="../js/cat-jump.js?v=2" defer></script>
 <script>
 (function () {
   const CATS = [{"k": "culture", "n": {"ja": "最優秀文化芸術賞", "en": "Best Cultural & Artistic Film", "zh-Hant": "最佳文化藝術", "zh-Hans": "最佳文化艺术"}}, {"k": "social", "n": {"ja": "最優秀社会課題賞", "en": "Best Film on Social Issues", "zh-Hant": "最佳社會議題", "zh-Hans": "最佳社会议题"}}, {"k": "visual", "n": {"ja": "最優秀視覚美術賞", "en": "Best Visual & Aesthetic Design", "zh-Hant": "最佳視覺美術", "zh-Hans": "最佳视觉美术"}}, {"k": "gender", "n": {"ja": "ジェンダー・身体表現賞", "en": "Best Film on Gender & Body", "zh-Hant": "最佳性別議題", "zh-Hans": "最佳性别议题"}}, {"k": "docu", "n": {"ja": "最優秀ドキュメンタリー賞", "en": "Best Documentary Film", "zh-Hant": "最佳紀錄片", "zh-Hans": "最佳纪录片"}}, {"k": "exp", "n": {"ja": "実験映画賞", "en": "Best Experimental Film", "zh-Hant": "最佳實驗電影", "zh-Hans": "最佳实验电影"}}, {"k": "classic", "n": {"ja": "クラシック・リバイバル賞", "en": "Classic Re-Release Prize", "zh-Hant": "最佳經典重映", "zh-Hans": "最佳经典重映"}}, {"k": "anime", "n": {"ja": "最優秀長編アニメーション賞", "en": "Best Animated Feature", "zh-Hant": "最佳長編動畫電影", "zh-Hans": "最佳长编动画电影"}}];
@@ -167,6 +195,19 @@
   const L = o => LS.map(l => `<span data-l="${l}">${o[l] == null ? '' : o[l]}</span>`).join('');
   const same4 = s => ({ ja: s, en: s, 'zh-Hant': s, 'zh-Hans': s });
   const pad = n => String(n).padStart(2, '0');
+  // numbers written in eight scripts, in the same order as the nominations page (01 roman, 02 arabic, 03 chinese …)
+  const FONT = { roman: "'Cormorant Garamond', serif", arabic: "'Amiri', serif", chinese: "'Shippori Mincho B1', serif", latin: "'Cormorant Garamond', serif",
+    hindi: "'Noto Serif Devanagari', serif", thai: "'Noto Serif Thai', serif", bengali: "'Noto Serif Bengali', serif", korean: "'Noto Serif KR', serif" };
+  const ORDER = ['roman', 'arabic', 'chinese', 'latin', 'hindi', 'thai', 'bengali', 'korean'];
+  const DIG = { arabic: '٠١٢٣٤٥٦٧٨٩', hindi: '०१२३४५६७८९', thai: '๐๑๒๓๔๕๖๗๘๙', bengali: '০১২৩৪৫৬৭৮৯' };
+  const ZH = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'], KO = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+  const numeral = (n, sc) => sc === 'latin' ? String(n) : sc === 'roman' ? ROM[n] : sc === 'chinese' ? ZH[n] : sc === 'korean' ? KO[n] : String(n).replace(/\d/g, c => DIG[sc][c]);
+  const gspan = (t, sc) => `<var class="hg" data-g="${t}" style="font-family:${FONT[sc]}">${t}</var>`;
+  const POS = ['latin', 'arabic', 'hindi', 'thai', 'bengali'];
+  // 1–9: one script each; 10 and up: every digit in a different slim script
+  const glyph = n => n < 10 ? `<em class="hgw">${gspan(numeral(n, ORDER[(n - 1) % 8]), ORDER[(n - 1) % 8])}</em>`
+    : `<em class="hgw">${String(n).split('').map((d, k) => { const sc = POS[(n + k * 2) % POS.length]; return gspan(sc === 'latin' ? d : DIG[sc][d], sc); }).join('')}</em>`;
   const CT = window.CFA_CT || {};
   const ctry = cs => { cs = cs || []; const by = i => cs.map(c => CT[c] ? CT[c][i] : c); return { ja: cs.join('・'), en: by(0).join(', '), 'zh-Hant': by(1).join('、'), 'zh-Hans': by(2).join('、') }; };
   const COUNT = n => ({ ja: `ノミネート ${n} 作品`, en: `${n} nominee${n === 1 ? '' : 's'}`, 'zh-Hant': `入圍 ${n} 部`, 'zh-Hans': `入围 ${n} 部` });
@@ -197,12 +238,14 @@
       board.innerHTML = `<div class="soon"><b>${L({ ja: '12月27日 0:00 発表', en: 'Announced 27 December, 0:00 (Japan)', 'zh-Hant': '12月27日 0:00 公布', 'zh-Hans': '12月27日 0:00 公布' })}</b><span>${L({ ja: 'ノミネート作品は、ここに掲載します。', en: 'The nominees will appear here.', 'zh-Hant': '入圍作品將刊登於此。', 'zh-Hans': '入围作品将刊登于此。' })}</span></div>`;
       return;
     }
-    jump.innerHTML = CATS.map((c, i) => `<a class="c${i + 1}" href="#a${i + 1}"><b>${pad(i + 1)}</b>${L(c.n)}</a>`).join('');
+    const total = CATS.reduce((t, c, i) => { const a = d.cats[i + 1]; return t + (a && !a.vacant ? a.films.length : 0); }, 0);
+    jump.innerHTML = `<div class="n-total">${glyph(total)}${L({ ja: '作品', en: 'FILMS', 'zh-Hant': '作品', 'zh-Hans': '作品' })}</div>`
+      + `<div class="n-sq">${CATS.map((c, i) => { const a = d.cats[i + 1]; return `<a class="${a && !a.vacant ? 'on' : 'off'}" href="#a${i + 1}" title="${esc(c.n.ja)}" ${LS.map(l => `data-name-${l}="${esc(c.n[l])}"`).join(' ')}>${glyph(i + 1)}<span>${pad(i + 1)}</span></a>`; }).join('')}</div>`;
     board.innerHTML = CATS.map((c, i) => {
       const n = i + 1, a = d.cats[n] || { films: [], vacant: true };
       const body = a.vacant ? `<p class="a-msg">${L({ ja: '該当作品なし', en: 'No nominees this year', 'zh-Hant': '本屆從缺', 'zh-Hans': '本届从缺' })}</p>`
         : `<div class="grid">${a.films.map(film).join('')}</div>` + (a.pending ? `<div class="a-pend">${L({ ja: `同票のため、残り ${a.left} 作品は審査中です。12月27日に発表します。`, en: `${a.left} more nominee${a.left === 1 ? '' : 's'} to be decided after a tie; announced on 27 December.`, 'zh-Hant': `因同票，其餘 ${a.left} 部仍在審議中，將於12月27日公布。`, 'zh-Hans': `因同票，其余 ${a.left} 部仍在审议中，将于12月27日公布。` })}</div>` : '');
-      return `<section class="award c${n}" id="a${n}"><header class="a-head"><span class="a-no">${pad(n)}</span><h3 class="a-name">${L(c.n)}</h3>${a.vacant ? '' : `<span class="a-count">${L(COUNT(a.films.length + (a.pending ? a.left : 0)))}</span>`}<div class="a-line"></div></header>${body}</section>`;
+      return `<section class="award c${n}" id="a${n}"><header class="a-head"><span class="a-no">${glyph(n)}<small>${pad(n)}</small></span><h3 class="a-name">${L(c.n)}</h3>${a.vacant ? '' : `<span class="a-count">${L(COUNT(a.films.length + (a.pending ? a.left : 0)))}</span>`}<div class="a-line"></div></header>${body}</section>`;
     }).join('');
   }
   fetch(API, { cache: 'no-store' }).then(r => r.json()).then(draw).catch(() => draw(null));

@@ -37,11 +37,13 @@
 
   // copy the ledger's 01–08 links (they carry each award's name in their title)
   function build() {
-    const src = [...document.querySelectorAll('#ledger .lc')];
+    // the nominations page has #ledger .lc; the nominees page has #jump .n-sq a
+    const src = [...document.querySelectorAll('#ledger .lc, #jump .n-sq a')];
     if (!src.length) return;
     bar.querySelector('.cj-in').innerHTML = src.map(a => {
       const id = (a.getAttribute('href') || '').slice(1), num = a.querySelector('span') ? a.querySelector('span').textContent : '';
-      const name = a.getAttribute('title') || '';
+      const l = document.documentElement.getAttribute('data-lang') || 'ja';
+      const name = a.getAttribute('data-name-' + l) || a.getAttribute('title') || '';
       return `<a href="#${id}" data-id="${id}" class="${a.classList.contains('off') ? 'off' : ''}" title="${name.replace(/"/g, '&quot;')}"><b>${num}</b><span>${name}</span></a>`;
     }).join('');
     links = [...bar.querySelectorAll('a')];
@@ -63,7 +65,7 @@
   function update() {
     ticking = false;
     const h = navH(); bar.style.top = h + 'px';
-    const led = document.getElementById('ledger');
+    const led = document.getElementById('ledger') || document.getElementById('jump');
     const past = led ? led.getBoundingClientRect().bottom < h : window.scrollY > 400;
     bar.classList.toggle('show', past);
     top.classList.toggle('show', window.scrollY > 700);
@@ -85,7 +87,9 @@
   let t = null;
   const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(build, 50); });
   if (board) mo.observe(board, { childList: true });
-  const ledger = document.getElementById('ledger');
+  const ledger = document.getElementById('ledger') || document.getElementById('jump');
   if (ledger) mo.observe(ledger, { childList: true });
+  // names follow the site language
+  new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
   build();
 })();
