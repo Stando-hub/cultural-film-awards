@@ -2,7 +2,10 @@
 (function () {
   var T = { open: { ja: '受付中', en: 'Open now', 'zh-Hant': '進行中', 'zh-Hans': '进行中' },
             next: { ja: '次の段階', en: 'Next', 'zh-Hant': '即將到來', 'zh-Hans': '即将到来' },
-            done: { ja: '終了', en: 'Closed', 'zh-Hant': '已結束', 'zh-Hans': '已结束' } };
+            done: { ja: '終了', en: 'Closed', 'zh-Hant': '已結束', 'zh-Hans': '已结束' },
+            // cards for an announcement count down to the moment it is published, then say so
+            judging: { ja: '選考中', en: 'Judging now', 'zh-Hant': '評選中', 'zh-Hans': '评选中' },
+            announced: { ja: '発表済み', en: 'Announced', 'zh-Hant': '已公布', 'zh-Hans': '已公布' } };
   var U = { ja: ['日', '時間', '分', '秒'], en: ['DAYS', 'HRS', 'MIN', 'SEC'], 'zh-Hant': ['天', '時', '分', '秒'], 'zh-Hans': ['天', '时', '分', '秒'] };
   var cs = [].slice.call(document.querySelectorAll('.tl-card'));
   if (!cs.length) return;
@@ -108,7 +111,8 @@
     cs.forEach(function (c, i) {
       var ms = Date.parse(c.dataset.end) - now, st = c.querySelector('.tl-status'), box = c.querySelector('.tl-count');
       c.classList.toggle('is-active', i === act); c.classList.toggle('is-done', ms <= 0);
-      st.textContent = ms <= 0 ? T.done[l] : (i === act ? T.open[l] : T.next[l]);
+      var ann = c.dataset.kind === 'announce';
+      st.textContent = ms <= 0 ? (ann ? T.announced : T.done)[l] : (i === act ? (ann ? T.judging : T.open)[l] : T.next[l]);
       if (i === act) {
         end = Date.parse(c.dataset.end);
         if (built !== i || lastLang !== l) { build(box, l); built = i; lastLang = l; svg = box.querySelector('svg'); lastRem = null; }
