@@ -1707,6 +1707,7 @@ function renderPage() {
     const step = (n, rr) => `<div class="pg-step ${rr.phase === 'open' || rr.phase === 'tie' ? 'now' : ''}"><div class="pg-sl">${t('vR' + n + 's')}</div><div class="pg-sv"><b>${ph[rr.phase]}</b><span>${esc(jst(rr.start))} – ${esc(jst(rr.end))}</span>${rr.tie ? `<span>${t('vTieDayS')}：${esc(jst(rr.tie).slice(0, 5))}</span>` : ''}</div></div>`;
     let h = `<div class="pg-paper wide">${back}${crest}<h1 class="pg-h">${t('pgVoteH')}</h1><p class="pg-sub">${t('pgVoteSub')}</p>`;
     h += `<div class="pg-steps">${step(1, v.r1)}${step(2, v.r2)}</div>`;
+    h += voteStatusBox(v);
     if (v.sealed) h += `<div class="pg-seal">🔒 ${t('pgSealed')}</div>`;
     if (v.iAmObserver) h += `<div class="pg-note">${t('vObserver')}</div>`;
     else if (!v.iAmVoter) h += `<div class="pg-note">${t('vNotJuror')}</div>`;
