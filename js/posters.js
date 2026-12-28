@@ -94,7 +94,7 @@
     ["バック・トゥ・ザ・フューチャー", "dZFaLrpdH2roAt5ZCjAye6DynT1.jpg"],
     ["海賊のフィアンセ", "70lMXuZeHeOoGysQcbNI1fEl0j4.jpg"],
     ["ストレイト・ストーリー", "zXWrUYBtQPAfKGFoDOgoOBsH14y.jpg"],
-    ["愛と哀しみのボレロ", "1hNwf4zvZ3xkVmBsm77Vd5h4B39.jpg"],
+    ["愛と哀しみのボレロ", null],
     ["トニー滝谷", "nyOEwFGFzVu9Smv67fjCrEcpC86.jpg"],
     ["ローラーとバイオリン", "rQILTYttUhFTy715d41SG50Xpfi.jpg"],
     ["スリ（1959）", "rh0A5WoEhRLZlRbWM95bGIkqDHj.jpg"],
