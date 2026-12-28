@@ -535,6 +535,14 @@
   .v-act { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
   .v-st { font-size: 12px; color: var(--mute); } .v-st.ok { color: #2f5d22; } .v-st.dirty { color: #b5562f; }
   /* rank boxes: a fixed label column and a box that always fits the card (iPhone draws its own wide, round box unless told not to) */
+  .vstat { margin: 0 0 18px; border: 1.5px solid var(--ink); background: #fff; padding: 10px 14px; }
+  .vstat summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  .vstat-w { overflow-x: auto; }
+  .vstat table { border-collapse: collapse; width: 100%; min-width: 420px; font-size: 13px; margin-top: 6px; }
+  .vstat th, .vstat td { padding: 6px 4px; border-bottom: 1px solid #e6e0d4; text-align: center; white-space: nowrap; }
+  .vstat th { text-align: left; font-weight: 600; } .vstat th small { color: var(--mute); font-weight: 400; }
+  .vstat thead td { font: 11px "Courier New", monospace; color: var(--mute); }
+  .vstat td.ok { color: var(--ink); font-weight: 700; } .vstat td.no { color: #c4bcae; } .vstat td.tot { color: var(--mute); padding-left: 10px; }
   .v-ranks { display: grid; gap: 8px; margin-top: 10px; }
   .v-ranks label { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; }
   .v-ranks span { color: var(--mute); }
@@ -2044,7 +2052,18 @@ function renderVote() {
     : v.r1.phase === 'open' ? r1Ballot(v) : r1Result(v));
   const part2 = head(2, v.r2) + (v.r2.phase === 'before' ? `<p class="fl-note">${t('vSoon2', jst(v.r2.start))}</p>` : v.r2.phase === 'open' ? r2Ballot(v) : r2Result(v));
   h += r2first ? part2 + part1 : part1 + part2;
-  box.innerHTML = h;
+  box.innerHTML = voteStatusBox(v) + h;
+}
+// the chair alone sees who has voted in which award (not what they voted), for the round that is open (or last closed)
+function voteStatusBox(v) {
+  const vs = DATA.admin && DATA.voteStatus; if (!vs || !vs.length) return '';
+  const r = v.r2.phase !== 'before' ? 'r2' : v.r1.phase !== 'before' ? 'r1' : ''; if (!r) return '';
+  const T = { h: L('📊 投票状況（管理者のみ表示）', '📊 投票狀況（僅管理者可見）', '📊 投票状况（仅管理者可见）', '📊 Who has voted (visible to the admin only)'),
+    p: L('各審査員がどの部門に投票済みかだけを表示します（投票内容は表示しません）。', '只顯示每位評審已在哪些獎項投票（不顯示投票內容）。', '只显示每位评审已在哪些奖项投票（不显示投票内容）。', 'Shows only which awards each juror has voted in, not how they voted.'),
+    j: L('審査員', '評審', '评审', 'Juror'), g: L('特別', '特邀', '特邀', 'guest'), n: L('部門', '獎項', '奖项', 'awards') };
+  for (const k in T) T[k] = esc(T[k][LANG] || T[k].en);
+  const rows = vs.map(j => { const got = new Set(j[r]); return `<tr><th>${esc(j.name)}${j.guest ? ` <small>${T.g}</small>` : ''}</th>${CATS.map((_, i) => `<td class="${got.has(i + 1) ? 'ok' : 'no'}">${got.has(i + 1) ? '✓' : '—'}</td>`).join('')}<td class="tot">${got.size}/8</td></tr>`; }).join('');
+  return `<details class="vstat" open><summary>${T.h}</summary><p class="fl-note">${T.p}</p><div class="vstat-w"><table><thead><tr><th>${T.j}</th>${CATS.map((_, i) => `<td>${String(i + 1).padStart(2, '0')}</td>`).join('')}<td class="tot">${T.n}</td></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 const vcard = (c, meta, body, attrs = '', n = 0) => `<div class="v-cat" ${attrs}><div class="v-l"><div class="v-no">${cno(c)}</div><div class="v-nm">${esc(catName(c))}${n ? `<span class="v-n">${t('vCount', n)}</span>` : ''}</div>${meta ? `<div class="v-meta">${meta}</div>` : ''}</div><div class="v-r">${body}</div></div>`;
 function r1Preview(v) {

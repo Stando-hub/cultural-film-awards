@@ -171,7 +171,7 @@ export async function onRequestGet({ request, env }) {
     // a dummy link, so the preview never opens (and uses up) a real guest's gift
     return json({ ...hideEmails(guestView(out), user), admin: false, previewAsGuest: true, myGift: { url: 'https://giftee.com/', opened_at: null } });
   }
-  if (isAdmin) return json({ ...out, gifts, myGift: mine ? { url: mine.url, opened_at: mine.opened_at } : null });
+  if (isAdmin) return json({ ...out, gifts, voteStatus: await voteStatus(env), myGift: mine ? { url: mine.url, opened_at: mine.opened_at } : null });
   const view = hideEmails((await isGuestJuror(env, user)) ? guestView(out) : out, user);
   return json({ ...view, myGift: mine ? { url: mine.url, opened_at: mine.opened_at } : null });
 }
@@ -314,4 +314,17 @@ export async function onRequestDelete({ request, env, waitUntil }) {
   const r = await env.DB.prepare('UPDATE entries SET deleted_at = ? WHERE id = ? AND email = ? AND deleted_at IS NULL').bind(new Date().toISOString(), id, user).run();
   if (r.meta.changes === 1 && waitUntil) waitUntil(rebuildNow(env, new URL(request.url).origin).catch(() => {})) /* rebuild in its own request (own CPU budget) */;
   return json({ ok: r.meta.changes === 1 });
+}
+
+// who has voted in which award (not what they voted), for the chair only; observers are left out
+async function voteStatus(env) {
+  const all = async (q) => (await env.DB.prepare(q).all()).results || [];
+  const js = await all(`SELECT j.email, COALESCE(p.name, j.name) AS name, r.role FROM jurors j
+    LEFT JOIN juror_roles r ON r.email = j.email LEFT JOIN pledges p ON p.email = j.email ORDER BY j.registered_at`);
+  const bs = await all('SELECT round, email, cat_no FROM ballots');
+  return js.filter(j => !String(j.role || '').split(',').includes('observer')).map(j => ({
+    name: j.name || '—', guest: /guest_juror/.test(j.role || ''),
+    r1: bs.filter(b => b.round === 1 && b.email === j.email).map(b => b.cat_no).sort((a, b) => a - b),
+    r2: bs.filter(b => b.round === 2 && b.email === j.email).map(b => b.cat_no).sort((a, b) => a - b),
+  }));
 }
