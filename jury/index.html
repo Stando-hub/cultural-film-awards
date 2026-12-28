@@ -1427,12 +1427,15 @@ function load() {
   return fetch('/jury/api' + (/[?&]asguest\b/.test(location.search) ? '?as=guest' : ''), { credentials: 'same-origin', cache: 'no-store' })
     .then(r => r.status === 401 ? Promise.reject('auth')
       : r.status === 403 ? r.json().then(j => Promise.reject(j.error === 'not_registered' ? { join: j } : 'http'))
-      : r.ok ? r.json() : Promise.reject('http'))
+      : r.ok ? r.json() : r.text().then(x => Promise.reject('http ' + r.status + ' ' + x.slice(0, 160))))
     .then(d => { DATA = d; JOIN = null; render(); if (!FL.started) loadFilmList(); })
     .catch(e => {
       const st = document.getElementById('state'); st.hidden = false;
       if (e && e.join) { JOIN = e.join; showJoin(e.join); return; }
-      st.innerHTML = esc(e === 'auth' ? t('authErr') : t('loadErr'));
+      console.error(e);
+      // a short technical note under the message, so a problem can be reported and fixed
+      const why = e === 'auth' ? '' : e instanceof Error ? `${e.name}: ${e.message} ${(e.stack || '').split('\n')[1] || ''}` : String(e || '');
+      st.innerHTML = esc(e === 'auth' ? t('authErr') : t('loadErr')) + (why ? `<br><small style="opacity:.6;font-size:11px">${esc(why.slice(0, 300))}</small>` : '');
     });
 }
 
