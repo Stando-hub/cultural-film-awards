@@ -543,6 +543,12 @@
   .vstat th { text-align: left; font-weight: 600; } .vstat th small { color: var(--mute); font-weight: 400; }
   .vstat thead td { font: 11px "Courier New", monospace; color: var(--mute); }
   .vstat td.ok { color: var(--ink); font-weight: 700; } .vstat td.no { color: #c4bcae; } .vstat td.tot { color: var(--mute); padding-left: 10px; }
+  /* keep it a real grid on phones too (the page otherwise stacks table cells on small screens) */
+  .vstat table { display: table !important; } .vstat thead { display: table-header-group !important; } .vstat tbody { display: table-row-group !important; }
+  .vstat tr { display: table-row !important; } .vstat th, .vstat td { display: table-cell !important; }
+  @media (max-width: 640px) { .vstat { padding: 10px; } .vstat table { min-width: 0; font-size: 12px; table-layout: fixed; }
+    .vstat th, .vstat td { padding: 6px 1px; } .vstat th { width: 6.6em; overflow: hidden; text-overflow: ellipsis; } .vstat th small { display: none; }
+    .vstat thead td { font-size: 9.5px; } .vstat td.tot { width: 2.4em; padding-left: 2px; font-size: 11px; } }
   .v-ranks { display: grid; gap: 8px; margin-top: 10px; }
   .v-ranks label { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; }
   .v-ranks span { color: var(--mute); }
