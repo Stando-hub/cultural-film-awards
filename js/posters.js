@@ -152,6 +152,7 @@
   ]);
   // Posters supplied by the distributors with permission (see the permission tracker). They take priority over TMDB.
   const supplied = new Map([
+    ["3670", "/images/posters/1010.jpg"],
     ["少女はアンデスの星を見た", "/images/posters/1012.jpg"],
     ["ただ、やるべきことを", "/images/posters/1014.jpg"],
     ["雲と大地のはざまで", "/images/posters/1056.jpg"],
@@ -179,6 +180,7 @@
     ["クイーンダム 誕生", "配給：Elles Films"],
     ["ただ、やるべきことを", "©Nareun Cinema / Myung Films Lab."],
     ["日泰食堂", "配給：太秦"],
+    ["3670", "© Orot Film"],
     ["アバウトアス ・バット・ノット・アバウトアス", "(C)The IDEAfirst Company, Octobertrain Films, Quantum Films／配給：サムワンズガーデン"],
   ]);
   window.cfaCredit = title => artwork.has(title) ? 'Original artwork by Cultural Film Awards' : credits.get(title) || '';
