@@ -157,6 +157,7 @@
     ["雲と大地のはざまで", "/images/posters/1056.jpg"],
     ["日泰食堂", "/images/posters/1078.jpg"],
     ["京都ALS患者嘱託殺人事件", "/images/posters/1038.jpg"],
+    ["アバウトアス ・バット・ノット・アバウトアス", "/images/posters/1065.jpg"],
     ["クイーンダム 誕生", "/images/posters/1066.jpg"],
     ["ヴィヴァルディと私", "/images/posters/1069.jpg"],
     ["カンダハール", "/images/posters/1118.jpg"],
@@ -178,6 +179,7 @@
     ["クイーンダム 誕生", "配給：Elles Films"],
     ["ただ、やるべきことを", "©Nareun Cinema / Myung Films Lab."],
     ["日泰食堂", "配給：太秦"],
+    ["アバウトアス ・バット・ノット・アバウトアス", "(C)The IDEAfirst Company, Octobertrain Films, Quantum Films／配給：サムワンズガーデン"],
   ]);
   window.cfaCredit = title => artwork.has(title) ? 'Original artwork by Cultural Film Awards' : credits.get(title) || '';
   const root = 'https://image.tmdb.org/t/p/w500/';
