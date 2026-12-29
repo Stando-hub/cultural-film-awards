@@ -93,6 +93,25 @@
   .f-meta .m-line { display: block; }
   .f-tr { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 14px; border: 1px solid var(--ink); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 11.5px; letter-spacing: 1.5px; transition: background .2s, color .2s; }
   .f-tr:hover { background: var(--ink); color: #fbfaf7; }
+  /* results mode (from 12/31): the winner large on top, the other nominees below */
+  .w-only { display: none; } .res .n-only { display: none; } .res .w-only { display: revert; }
+  .win { margin: 0 auto 8px; text-align: center; }
+  .w-tag { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 22px; font-family: var(--font-en); font-size: 13px; letter-spacing: 6px; text-transform: uppercase; color: var(--ink); }
+  .w-tag::before, .w-tag::after { content: ""; width: 48px; height: 6px; background: var(--hatch); border-top: 1px solid rgba(var(--ink-rgb), .85); }
+  .w-tag b { font-family: var(--font-jp); font-weight: 700; letter-spacing: 6px; }
+  .win-grid { display: grid; grid-template-columns: 300px; justify-content: center; }
+  .win-grid .film { grid-column: auto; }
+  .win-grid .poster { width: 300px; }
+  .win-grid .f-jp { font-size: 20px; letter-spacing: 2px; margin-top: 22px; }
+  .win-grid .f-sub { font-size: 19px; }
+  .win-grid .f-meta { font-size: 12.5px; }
+  .o-h { margin: 56px auto 26px; text-align: center; font-size: 12px; letter-spacing: 4px; color: #8a8478; }
+  .o-h::before, .o-h::after { content: "—"; margin: 0 10px; color: #c4bcae; }
+  .no-award { text-align: center; margin: 0 auto 8px; }
+  .no-award b { display: block; font-family: var(--font-jp); font-size: 20px; letter-spacing: 6px; }
+  .no-award span { display: block; margin-top: 10px; font-size: 12.5px; color: #8a8478; line-height: 1.8; }
+  html[data-lang="en"] .no-award b { font-family: var(--font-en); font-size: 24px; letter-spacing: 2px; font-weight: 500; }
+  @media (max-width: 640px) { .win-grid { grid-template-columns: min(64vw, 260px); } .win-grid .poster { width: 100%; } .win-grid .f-jp { font-size: 17px; } .o-h { margin-top: 44px; } }
   .a-msg { text-align: center; color: #8a8478; font-size: 13px; letter-spacing: 1px; padding: 6px 0 20px; }
   .a-pend { max-width: 420px; margin: 34px auto 0; padding: 14px 18px; text-align: center; font-size: 13px; line-height: 1.8; border: 1px dashed #8a8478; color: #4a3a26; background: #fff; }
   .soon { text-align: center; padding: 60px 20px 90px; }
@@ -165,10 +184,11 @@
 
 <main class="wrap">
   <section class="n-head">
-    <p class="n-kicker">Official Nominees · 2026</p>
-    <h2 class="n-title"><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></h2>
+    <p class="n-kicker"><span class="n-only">Official Nominees · 2026</span><span class="w-only">Award Winners · 2026</span></p>
+    <h2 class="n-title"><span class="n-only"><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></span><span class="w-only"><span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></span></h2>
     <div class="n-rule"></div>
-    <p class="n-note"><span data-l="ja">審査員によるノミネート投票（2026年12月21日〜25日）を経て選ばれた、8部門のノミネート作品です。受賞作品は12月31日に発表します。</span><span data-l="en">The nominees in eight awards, chosen by the jury's shortlist vote (21–25 December 2026). The winners will be announced on 31 December.</span><span data-l="zh-Hant">經評審入圍投票（2026年12月21日至25日）選出的八個獎項入圍作品。得獎作品將於12月31日公布。</span><span data-l="zh-Hans">经评审入围投票（2026年12月21日至25日）选出的八个奖项入围作品。得奖作品将于12月31日公布。</span></p>
+    <p class="n-note w-only"><span data-l="ja">審査員による受賞作投票（2026年12月27日〜29日）の結果、2026年の受賞作品が決まりました。受賞作のない部門は「該当作品なし」とし、ノミネート作品をあわせて掲載しています。</span><span data-l="en">The 2026 winners, decided by the jury's winners vote (27–29 December 2026). Where no film won, the award is marked "no award this year"; the nominees are listed in every award.</span><span data-l="zh-Hant">經評審得獎投票（2026年12月27日至29日），2026年的得獎作品已經揭曉。沒有得獎作品的獎項標示為「本屆從缺」，並一併刊登入圍作品。</span><span data-l="zh-Hans">经评审得奖投票（2026年12月27日至29日），2026年的得奖作品已经揭晓。没有得奖作品的奖项标示为“本届从缺”，并一并刊登入围作品。</span></p>
+    <p class="n-note n-only"><span data-l="ja">審査員によるノミネート投票（2026年12月21日〜25日）を経て選ばれた、8部門のノミネート作品です。受賞作品は12月31日に発表します。</span><span data-l="en">The nominees in eight awards, chosen by the jury's shortlist vote (21–25 December 2026). The winners will be announced on 31 December.</span><span data-l="zh-Hant">經評審入圍投票（2026年12月21日至25日）選出的八個獎項入圍作品。得獎作品將於12月31日公布。</span><span data-l="zh-Hans">经评审入围投票（2026年12月21日至25日）选出的八个奖项入围作品。得奖作品将于12月31日公布。</span></p>
     <nav class="n-jump" id="jump"></nav>
   </section>
   <div id="board"></div>
@@ -247,11 +267,22 @@
       board.innerHTML = `<div class="soon"><b>${L({ ja: '12月27日 0:00 発表', en: 'Announced 27 December, 0:00 (Japan)', 'zh-Hant': '12月27日 0:00 公布', 'zh-Hans': '12月27日 0:00 公布' })}</b><span>${L({ ja: 'ノミネート作品は、ここに掲載します。', en: 'The nominees will appear here.', 'zh-Hant': '入圍作品將刊登於此。', 'zh-Hans': '入围作品将刊登于此。' })}</span></div>`;
       return;
     }
-    const total = CATS.reduce((t, c, i) => { const a = d.cats[i + 1]; return t + (a && !a.vacant ? a.films.length : 0); }, 0);
-    jump.innerHTML = `<div class="n-total">${glyph(total)}${L({ ja: '作品', en: 'FILMS', 'zh-Hant': '作品', 'zh-Hans': '作品' })}</div>`
-      + `<div class="n-sq">${CATS.map((c, i) => { const a = d.cats[i + 1]; return `<a class="${a && !a.vacant ? 'on' : 'off'}" href="#a${i + 1}" title="${esc(c.n.ja)}" ${LS.map(l => `data-name-${l}="${esc(c.n[l])}"`).join(' ')}>${glyph(i + 1)}<span>${pad(i + 1)}</span></a>`; }).join('')}</div>`;
+    const res = !!d.results; document.querySelector('.n-head').classList.toggle('res', res);
+    const isOn = a => a && !a.vacant && (!res || !!a.winner);
+    const total = res ? CATS.filter((c, i) => isOn(d.cats[i + 1])).length : CATS.reduce((t, c, i) => { const a = d.cats[i + 1]; return t + (a && !a.vacant ? a.films.length : 0); }, 0);
+    jump.innerHTML = `<div class="n-total">${glyph(total)}${L(res ? { ja: '受賞', en: 'WINNERS', 'zh-Hant': '得獎', 'zh-Hans': '得奖' } : { ja: '作品', en: 'FILMS', 'zh-Hant': '作品', 'zh-Hans': '作品' })}</div>`
+      + `<div class="n-sq">${CATS.map((c, i) => { const a = d.cats[i + 1]; return `<a class="${isOn(a) ? 'on' : 'off'}" href="#a${i + 1}" title="${esc(c.n.ja)}" ${LS.map(l => `data-name-${l}="${esc(c.n[l])}"`).join(' ')}>${glyph(i + 1)}<span>${pad(i + 1)}</span></a>`; }).join('')}</div>`;
     board.innerHTML = CATS.map((c, i) => {
       const n = i + 1, a = d.cats[n] || { films: [], vacant: true };
+      const same = (x, y) => String(x).normalize('NFKC').replace(/[\s・（）()～〜]/g, '') === String(y).normalize('NFKC').replace(/[\s・（）()～〜]/g, '');
+      const NOM = L({ ja: 'ノミネート作品', en: 'NOMINEES', 'zh-Hant': '入圍作品', 'zh-Hans': '入围作品' });
+      if (res && !a.vacant) {
+        const w = a.winner ? a.films.find(f => same(f.jp, a.winner)) : null, others = a.films.filter(f => f !== w);
+        const top = w ? `<div class="win"><p class="w-tag">${L({ ja: '<b>受賞</b>', en: 'Winner', 'zh-Hant': '<b>得獎</b>', 'zh-Hans': '<b>得奖</b>' })}</p><div class="win-grid">${film(w)}</div></div>`
+          : `<div class="no-award">${L({ ja: '<b>該当作品なし</b><span>受賞作投票の結果、この部門の受賞作はありませんでした。</span>', en: '<b>No award this year</b><span>The winners vote did not produce a winner in this award.</span>', 'zh-Hant': '<b>本屆從缺</b><span>得獎投票的結果，這個獎項沒有得獎作品。</span>', 'zh-Hans': '<b>本届从缺</b><span>得奖投票的结果，这个奖项没有得奖作品。</span>' })}</div>`;
+        const rest = others.length ? `<p class="o-h">${NOM}</p><div class="grid">${others.map(film).join('')}</div>` : '';
+        return `<section class="award c${n}" id="a${n}"><header class="a-head"><span class="a-no">${glyph(n)}<small>${pad(n)}</small></span><h3 class="a-name">${L(c.n)}</h3><div class="a-line"></div></header>${top}${rest}</section>`;
+      }
       const body = a.vacant ? `<p class="a-msg">${L({ ja: '該当作品なし', en: 'No nominees this year', 'zh-Hant': '本屆從缺', 'zh-Hans': '本届从缺' })}</p>`
         : `<div class="grid">${a.films.map(film).join('')}</div>` + (a.pending ? `<div class="a-pend">${L({ ja: `同票のため、残り ${a.left} 作品は審査中です。12月27日に発表します。`, en: `${a.left} more nominee${a.left === 1 ? '' : 's'} to be decided after a tie; announced on 27 December.`, 'zh-Hant': `因同票，其餘 ${a.left} 部仍在審議中，將於12月27日公布。`, 'zh-Hans': `因同票，其余 ${a.left} 部仍在审议中，将于12月27日公布。` })}</div>` : '');
       return `<section class="award c${n}" id="a${n}"><header class="a-head"><span class="a-no">${glyph(n)}<small>${pad(n)}</small></span><h3 class="a-name">${L(c.n)}</h3>${a.vacant ? '' : `<span class="a-count">${L(COUNT(a.films.length + (a.pending ? a.left : 0)))}</span>`}<div class="a-line"></div></header>${body}</section>`;
@@ -261,7 +292,7 @@
   // Each film spans two half-columns, so a short last row can start half a column in.
   function layout() {
     const phone = innerWidth <= 640;
-    document.querySelectorAll('#board .grid').forEach(g => {
+    document.querySelectorAll('#board .grid:not(.win-grid)').forEach(g => {
       const films = [...g.children], n = films.length; if (!n) return;
       const most = phone ? 2 : Math.max(1, Math.floor((g.clientWidth + 20) / 216));
       const rows = Math.ceil(n / Math.min(n, most)), c = phone ? 2 : Math.ceil(n / rows);

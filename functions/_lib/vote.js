@@ -355,5 +355,15 @@ export async function publicShortlist(env) {
     const pending = !!(r.tie && r.tie.unresolved);
     cats[c] = { films, pending, left: pending ? r.tie.need : 0, vacant: !films.length && !pending };
   }
+  // the winners, once the winners vote and its tie day are over (published 12/31 0:00): titles only, never counts or names
+  const p2 = phase(env, R2);
+  if (p2 === 'closed') {
+    const t2 = await tallyR2(env, shortOf(t1), jurors, p2, () => '');
+    for (const [c, r] of Object.entries(t2)) if (cats[c]) {
+      cats[c].winner = r && r.winner ? r.winner.title : null;
+      cats[c].noAward = !(r && r.winner);
+    }
+    return { phase: p1, results: true, end: R1.end, tieDay: R1.tie, cats };
+  }
   return { phase: p1, end: R1.end, tieDay: R1.tie, cats };
 }
