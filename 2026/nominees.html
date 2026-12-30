@@ -106,12 +106,14 @@
   .win-grid .f-jp { font-size: 20px; letter-spacing: 2px; margin-top: 22px; }
   .win-grid .f-sub { font-size: 19px; }
   .win-grid .f-meta { font-size: 12.5px; }
-  .o-h { margin: 56px auto 26px; text-align: center; font-size: 12px; letter-spacing: 4px; color: #8a8478; }
-  .o-h::before, .o-h::after { content: "—"; margin: 0 10px; color: #c4bcae; }
-  .no-award { text-align: center; margin: 0 auto 8px; }
-  .no-award b { display: block; font-family: var(--font-jp); font-size: 20px; letter-spacing: 6px; }
-  .no-award span { display: block; margin-top: 10px; font-size: 12.5px; color: #8a8478; line-height: 1.8; }
-  html[data-lang="en"] .no-award b { font-family: var(--font-en); font-size: 24px; letter-spacing: 2px; font-weight: 500; }
+  /* the nominees get the same label style as the winner, so they never look like an afterthought */
+  .o-h { margin: 60px auto 26px; } .o-h.first { margin-top: 30px; }
+  /* a vacancy is a quiet note, not an announcement */
+  .no-award { text-align: center; margin: 0 auto 8px; max-width: 560px; }
+  .no-award b { display: block; font-family: var(--font-jp); font-weight: 500; font-size: 14px; letter-spacing: 4px; color: #6a665e; }
+  .no-award span { display: block; margin-top: 10px; font-size: 12.5px; color: #8a8478; line-height: 1.9; }
+  .no-award a { color: inherit; white-space: nowrap; margin-left: 4px; border-bottom: 1px solid currentColor; text-decoration: none; }
+  html[data-lang="en"] .no-award b { font-family: var(--font-en); font-size: 17px; letter-spacing: 1px; }
   @media (max-width: 640px) { .win-grid { grid-template-columns: min(64vw, 260px); } .win-grid .poster { width: 100%; } .win-grid .f-jp { font-size: 17px; } .o-h { margin-top: 44px; } }
   .a-msg { text-align: center; color: #8a8478; font-size: 13px; letter-spacing: 1px; padding: 6px 0 20px; }
   .a-pend { max-width: 420px; margin: 34px auto 0; padding: 14px 18px; text-align: center; font-size: 13px; line-height: 1.8; border: 1px dashed #8a8478; color: #4a3a26; background: #fff; }
@@ -277,12 +279,12 @@
     board.innerHTML = CATS.map((c, i) => {
       const n = i + 1, a = d.cats[n] || { films: [], vacant: true };
       const same = (x, y) => String(x).normalize('NFKC').replace(/[\s・（）()～〜]/g, '') === String(y).normalize('NFKC').replace(/[\s・（）()～〜]/g, '');
-      const NOM = L({ ja: 'ノミネート作品', en: 'NOMINEES', 'zh-Hant': '入圍作品', 'zh-Hans': '入围作品' });
+      const NOM = L({ ja: '<b>ノミネート作品</b>', en: 'Nominees', 'zh-Hant': '<b>入圍作品</b>', 'zh-Hans': '<b>入围作品</b>' });
       if (res && !a.vacant) {
         const w = a.winner ? a.films.find(f => same(f.jp, a.winner)) : null, others = a.films.filter(f => f !== w);
         const top = w ? `<div class="win"><p class="w-tag">${L({ ja: '<b>受賞</b>', en: 'Winner', 'zh-Hant': '<b>得獎</b>', 'zh-Hans': '<b>得奖</b>' })}</p><div class="win-grid">${film(w)}</div></div>`
-          : `<div class="no-award">${L({ ja: '<b>該当作品なし</b><span>受賞作投票の結果、この部門の受賞作はありませんでした。</span>', en: '<b>No award this year</b><span>The winners vote did not produce a winner in this award.</span>', 'zh-Hant': '<b>本屆從缺</b><span>得獎投票的結果，這個獎項沒有得獎作品。</span>', 'zh-Hans': '<b>本届从缺</b><span>得奖投票的结果，这个奖项没有得奖作品。</span>' })}</div>`;
-        const rest = others.length ? `<p class="o-h">${NOM}</p><div class="grid">${others.map(film).join('')}</div>` : '';
+          : `<div class="no-award">${L({ ja: '<b>該当作品なし</b><span>今年は、選考の条件を満たす比較が成立せず、受賞作の選出には至りませんでした。ノミネート作品は、いずれも審査員の推薦によって選ばれた作品です。<a href="../news.html#selection-2026">選考について →</a></span>', en: '<b>No award this year</b><span>This year the conditions for a valid comparison were not met, so no winner was chosen. Every nominee below was selected on the jury\'s recommendation. <a href="../news.html#selection-2026">About the selection →</a></span>', 'zh-Hant': '<b>本屆從缺</b><span>本屆因評選條件未能成立，未選出得獎作品。以下入圍作品，均為評審推薦選出的作品。<a href="../news.html#selection-2026">關於評選 →</a></span>', 'zh-Hans': '<b>本届从缺</b><span>本届因评选条件未能成立，未选出得奖作品。以下入围作品，均为评审推荐选出的作品。<a href="../news.html#selection-2026">关于评选 →</a></span>' })}</div>`;
+        const rest = others.length ? `<p class="w-tag o-h${w ? '' : ' first'}">${NOM}</p><div class="grid">${others.map(film).join('')}</div>` : '';
         return `<section class="award c${n}" id="a${n}"><header class="a-head"><span class="a-no">${glyph(n)}<small>${pad(n)}</small></span><h3 class="a-name">${L(c.n)}</h3><div class="a-line"></div></header>${top}${rest}</section>`;
       }
       const body = a.vacant ? `<p class="a-msg">${L({ ja: '該当作品なし', en: 'No nominees this year', 'zh-Hant': '本屆從缺', 'zh-Hans': '本届从缺' })}</p>`
