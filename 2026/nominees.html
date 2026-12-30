@@ -95,6 +95,7 @@
   .f-tr:hover { background: var(--ink); color: #fbfaf7; }
   /* results mode (from 12/31): the winner large on top, the other nominees below */
   .w-only { display: none; } .res .n-only { display: none; } .res .w-only { display: revert; }
+  .n-about a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
   .win { margin: 0 auto 8px; text-align: center; }
   .w-tag { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 22px; font-family: var(--font-en); font-size: 13px; letter-spacing: 6px; text-transform: uppercase; color: var(--ink); }
   .w-tag::before, .w-tag::after { content: ""; width: 48px; height: 6px; background: var(--hatch); border-top: 1px solid rgba(var(--ink-rgb), .85); }
@@ -188,6 +189,7 @@
     <h2 class="n-title"><span class="n-only"><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></span><span class="w-only"><span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></span></h2>
     <div class="n-rule"></div>
     <p class="n-note w-only"><span data-l="ja">審査員による受賞作投票（2026年12月27日〜29日）の結果、2026年の受賞作品が決まりました。受賞作のない部門は「該当作品なし」とし、ノミネート作品をあわせて掲載しています。</span><span data-l="en">The 2026 winners, decided by the jury's winners vote (27–29 December 2026). Where no film won, the award is marked "no award this year"; the nominees are listed in every award.</span><span data-l="zh-Hant">經評審得獎投票（2026年12月27日至29日），2026年的得獎作品已經揭曉。沒有得獎作品的獎項標示為「本屆從缺」，並一併刊登入圍作品。</span><span data-l="zh-Hans">经评审得奖投票（2026年12月27日至29日），2026年的得奖作品已经揭晓。没有得奖作品的奖项标示为“本届从缺”，并一并刊登入围作品。</span></p>
+    <p class="n-note w-only n-about"><a href="../news.html#selection-2026"><span data-l="ja">選考について →</span><span data-l="en">About the selection →</span><span data-l="zh-Hant">關於評選 →</span><span data-l="zh-Hans">关于评选 →</span></a></p>
     <p class="n-note n-only"><span data-l="ja">審査員によるノミネート投票（2026年12月21日〜25日）を経て選ばれた、8部門のノミネート作品です。受賞作品は12月31日に発表します。</span><span data-l="en">The nominees in eight awards, chosen by the jury's shortlist vote (21–25 December 2026). The winners will be announced on 31 December.</span><span data-l="zh-Hant">經評審入圍投票（2026年12月21日至25日）選出的八個獎項入圍作品。得獎作品將於12月31日公布。</span><span data-l="zh-Hans">经评审入围投票（2026年12月21日至25日）选出的八个奖项入围作品。得奖作品将于12月31日公布。</span></p>
     <nav class="n-jump" id="jump"></nav>
   </section>
