@@ -490,7 +490,7 @@
       <h3><span data-l="ja">ノミネート作品</span><span data-l="en">Official Nominees</span><span data-l="zh-Hant">入圍作品</span><span data-l="zh-Hans">入围作品</span></h3>
       <div class="status"><span data-l="ja">近日発表</span><span data-l="en">Coming soon</span><span data-l="zh-Hant">即將公布</span><span data-l="zh-Hans">即将公布</span></div>
     </div>
-    <div class="card">
+    <div class="card" id="winCard">
       <h3><span data-l="ja">受賞作品</span><span data-l="en">Award Winners</span><span data-l="zh-Hant">得獎作品</span><span data-l="zh-Hans">得奖作品</span></h3>
       <div class="status"><span data-l="ja">近日発表</span><span data-l="en">Coming soon</span><span data-l="zh-Hant">即將公布</span><span data-l="zh-Hans">即将公布</span></div>
     </div>
@@ -671,6 +671,21 @@
     old.replaceWith(a);
     var sub = document.querySelector('a.card--live[href="2026/submissions.html"]');
     if (sub) { sub.classList.add('quiet'); var l = sub.querySelector('.lamp'); if (l) l.remove(); }
+    /* once the winners are announced (12/31 0:00): the winners card lights up and the nominees card goes quiet */
+    if (d.results) {
+      var w = document.getElementById('winCard'), n = 0;
+      for (var k in d.cats) if (d.cats[k] && d.cats[k].winner) n++;
+      if (w) {
+        var b = document.createElement('a');
+        b.className = 'card card--live'; b.href = '2026/nominees.html'; b.id = 'winCard';
+        b.innerHTML = '<h3>' + w.querySelector('h3').innerHTML + '</h3>' +
+          '<div class="status status--live"><i class="lamp"></i><span data-l="ja">発表</span><span data-l="en">Announced</span><span data-l="zh-Hant">已公布</span><span data-l="zh-Hans">已公布</span></div>' +
+          '<div class="live-sub"><span data-l="ja">' + n + '部門で受賞作が決定</span><span data-l="en">Winners in ' + n + ' awards</span><span data-l="zh-Hant">' + n + ' 個獎項選出得獎作品</span><span data-l="zh-Hans">' + n + ' 个奖项选出得奖作品</span></div>' +
+          '<span class="live-go"><span data-l="ja">▶ 受賞作品はこちら</span><span data-l="en">▶ See the winners</span><span data-l="zh-Hant">▶ 點此查看得獎作品</span><span data-l="zh-Hans">▶ 点此查看得奖作品</span></span>';
+        w.replaceWith(b);
+      }
+      a.classList.add('quiet'); var la = a.querySelector('.lamp'); if (la) la.remove();
+    }
   }).catch(function(){});
 })();
 </script>
