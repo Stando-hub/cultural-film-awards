@@ -1579,6 +1579,7 @@ function renderTabs() {
     (nomOpen ? `<button class="tab main" data-tab="nominate" aria-selected="${TAB === 'nominate'}">${t('tabNom')} <span class="badge" ${DRAFT.length ? '' : 'hidden'}>${DRAFT.length}</span></button>` : '') +
     `<a class="tab main" href="#vote">${t('tabVote')}${voteTodo() ? ` <span class="badge">${voteTodo()}</span>` : ''}</a>` +
     (certFor() ? `<a class="tab main cert-tab" href="#cert">🎖 ${esc(CERT.tab[LANG])}</a>` : '') +
+    (reportFor() ? `<a class="tab main" href="/jury/report">📊 ${esc(({ ja: '検討報告', 'zh-Hant': '檢討報告', 'zh-Hans': '检讨报告', en: 'Review report' })[LANG])}</a>` : '') +
     `<div class="rec-dd" id="recDD"><button type="button" class="tab main rec-btn" aria-haspopup="true" aria-selected="${!!cur}">📋 ${t('records')}${cur ? `<small>${t(keyOf(cur))}</small>` : ''}<i>▾</i></button>` +
     `<div class="rec-menu" role="menu" hidden>` + subs.map(s => `<button type="button" role="menuitem" class="tab" data-tab="${s}" aria-selected="${TAB === s}">${t(keyOf(s))}</button>`).join('') +
     (guest ? '' : `<div class="rec-sep">${t('recTools')}</div><button type="button" role="menuitem" id="csv">${t('csv')}</button><button type="button" role="menuitem" onclick="window.print()">${t('print')}</button>`) + `</div></div>`;
@@ -1771,6 +1772,9 @@ document.getElementById('pg').addEventListener('click', async e => {
    Opens after the winners are announced. The name printed on it is typed by the juror and stays on this device:
    it is never sent to the server, so nobody else (the admin included) can see it. */
 const CERT_FROM = '2026-12-25T00:00:00+09:00';
+// the review report (its own page, /jury/report): jurors from 12/31 0:00 JST, the admin any time to preview
+const REPORT_FROM = '2026-12-31T00:00:00+09:00';
+const reportFor = () => !!DATA && (DATA.admin || Date.parse(DATA.now || new Date().toISOString()) >= Date.parse(REPORT_FROM));
 const certOpen = () => !!DATA && (Date.parse(DATA.now || new Date().toISOString()) >= Date.parse(CERT_FROM) || (DATA.admin && /[?&]certpreview\b/.test(location.search)));
 // the chief advisor does not vote but gets a certificate of their own, thanking them for their advice
 const certAdvisor = () => !!DATA && (!!DATA.advisor || (DATA.admin && /[?&]certpreview=advisor\b/.test(location.search)));
